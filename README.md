@@ -77,9 +77,9 @@
 
 | 用哪个助手 | 点这里开始 | 从哪个界面进入 |
 | --- | --- | --- |
-| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-v1.8.0.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-root-v1.8.0.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-v1.8.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
+| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.1/jxufe-credit-planner-v1.8.1.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.1/jxufe-credit-planner-root-v1.8.1.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.1/jxufe-credit-planner-v1.8.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
 | [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
 
 ### 用 WorkBuddy 做第一次自查

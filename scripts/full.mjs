@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {Workbook,SpreadsheetFile,FileBlob} from '@oai/artifact-tool';
+import {fromRuntime} from './runtime.mjs';
+const {Workbook,SpreadsheetFile,FileBlob}=await import('@oai/artifact-tool').catch(fromRuntime);
 const file=process.argv[2],target=process.argv[3],preview=process.argv[4];
 if(!target)throw Error('node book.mjs audit.json 输出.xlsx [预览目录]');
 const d=JSON.parse((await fs.readFile(file,'utf8')).replace(/^\uFEFF/,''));

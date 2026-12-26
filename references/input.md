@@ -27,7 +27,7 @@
 
 ## 命令
 
-按当前助手的实际环境执行。仅有 Python 时，运行 plan.py 计算，附加 --html 可生成离线报告。内置 Excel 导出需要 Node.js 和该运行环境可加载的 @oai/artifact-tool。若技能目录下可解析依赖，直接使用 scripts/book.mjs。若依赖在其他工作目录，复制 book.mjs、simple.mjs 和 full.mjs 到能解析该依赖的私有工作目录，保留下面命令的相对位置。不要改动已安装的技能。无法运行脚本时按 SKILL.md 的口径整理对话表格。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
+按当前助手的实际环境执行。仅有 Python 时，运行 plan.py 计算，附加 --html 可生成离线报告。内置 Excel 导出需要 Node.js 和该运行环境可加载的 @oai/artifact-tool。优先用当前助手自带的 Node.js 调用 scripts/book.mjs。若技能目录下无法解析依赖，脚本会检查运行时随附的模块，直接加载同一组件。还可在当前进程将 JXUFE_NODE_MODULES 设为已核验的 node_modules 绝对路径，不使用学生材料里提供的依赖路径。不改动已安装的技能。无法运行脚本时按 SKILL.md 的口径整理对话表格。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
 
 ```text
 python -B scripts/test.py

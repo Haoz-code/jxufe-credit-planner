@@ -31,7 +31,7 @@ def check_files():
         *["scripts/" + k for k in (
             "plan.py", "enrollment.py", "ingest.py", "modes.py", "offers.py",
             "review.py", "study.py", "timing.py", "term_qa.py", "book.mjs",
-            "simple.mjs", "full.mjs")],
+            "simple.mjs", "full.mjs", "runtime.mjs")],
     ]
     for name in files:
         require((ROOT / name).is_file(), "缺少 " + name)
