@@ -3,3 +3,4 @@
 *.tsv text eol=lf
 assets/readme/*.jpg binary
 assets/readme/*.png binary
+assets/readme/*.webp binary

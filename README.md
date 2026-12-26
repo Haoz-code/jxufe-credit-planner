@@ -19,11 +19,13 @@
   <a href="./CHANGELOG.md">更新记录</a>
 </p>
 
-**想知道毕业还差几分？** 第一次自查，先准备 **毕业学分要求截图** 和 **入学以来的有效成绩**。想把正在上的课也算进进度，再加本学期选课结果。直接复制教务网页里的表格就行，不用自己做 Excel。
+![小水豚带你查学分。第一步准备材料，第二步发给助手，第三步查看学分。](./assets/readme/quick-start.webp)
 
-默认生成一份有两张表的 Excel。**「学分总览」**告诉你哪一类还差几分，**「课程明细」**列出每门课算到哪里、计了几分、依据是什么。助手不能生成文件时，可以直接在聊天里看这两张表。
+1. **[准备材料](#第一次自查)**　先找毕业学分要求和有效成绩。想把正在上的课算进进度，再加本学期选课结果。
+2. **[发给助手](#教务操作)**　在自己的 AI 对话里贴截图或复制表格。可以分几条发，最后说「[发完了](#发完材料)」。
+3. **[查看学分](#先看一份结果)**　打开 Excel 的「学分总览」看还差几分，切到「课程明细」查每门课计了几分和依据。无法导出文件时，直接在聊天里看这两张表。
 
-> 举个例子，专业选修要求 5 分，已拿到 2 分，还有一门 3 分的课正在上。表里会写「已学 5 分、实得 2 分、还差 3 分、待出分」。这门课通过并获认定后就够了，可以先等成绩。[看完整示例和两张表](#先看一份结果)
+第一次收到链接？可以[让电脑上的助手帮你装](#发给你的助手)，也可以[直接用手机聊天](#免安装)。想先试一遍，就用[虚构同学的完整示例](#先看一份结果)，不用登录或上传成绩。
 
 ## 先选你要查的事
 
@@ -64,6 +66,12 @@
 
 ## 第一次自查
 
+<p align="center">
+  <img src="./assets/readme/what-to-send.webp" width="720" alt="查已获学分，准备毕业学分要求和有效成绩。还想看在学进度，再加本学期选课结果。">
+</p>
+
+**只查已经拿到的学分，准备左边两份。** 毕业学分要求告诉你每类要修多少，有效成绩告诉你已经拿到多少。右边的选课结果用来补充还没出成绩的课程。
+
 ### 第一步　告诉助手你想查什么
 
 把下面这段发到聊天框，把空格换成自己的情况。入学年级指你哪一年进大学，专业方向不清楚就填「不确定」。本学期填**现在正在读的学期**，可以照抄教务网页上的完整学年学期。
@@ -92,7 +100,15 @@
 
 打开 [江西财经大学教务处](https://jwc.jxufe.edu.cn/) → **本科教务系统**，也可以直接打开[学校登录入口](https://jwxt.jxufe.edu.cn/jxcjcaslogin)。自己在学校页面完成登录，进入「主控」。教务网页和 AI 对话各开一个窗口，方便来回切换。
 
-> **个人材料只发到自己的助手对话里。** GitHub 用来下载和看教程，公开留言区里不要贴成绩。先遮住姓名、学号、手机号、带身份信息的水印和地址栏。不要发送登录页、密码、验证码、二维码、Cookie 或验证链接。请保留课程代码，一般在课程名前的方括号里，它用来识别重复课程。
+<p align="center">
+  <img src="./assets/readme/privacy-example.webp" width="670" alt="虚构成绩示意。姓名和学号完全遮住，课程代码 DEMO03 和获得学分 2 保持可见。">
+</p>
+
+**学号要遮，课程代码要留。** 图里用虚构的《市场调研》举例。课程名前的 `DEMO03` 用来辨认同一门课，右侧「获得学分」的 `2` 用来确认拿到了几分。
+
+- **发截图**　先裁掉地址栏、手机号和身份水印。姓名、学号用不透明色块完全盖住，保存后重新打开看一眼。
+- **发文字**　如果复制时带出了个人信息，在记事本里删掉再发。保留学期、列名和原始课程行。
+- **登录信息不用发**　登录页、密码、验证码、二维码、Cookie 和验证链接都留在自己手里。
 
 | 手里有什么 | 怎么发 |
 | --- | --- |
@@ -149,7 +165,11 @@
 
 ### 发完材料
 
-**最后一步**　回到同一个对话，确认所有截图和表格都发出去了。复制下面一段发送。
+**最后一步**　回到同一个对话，检查这三处，再复制下面一段发送。
+
+- [ ] 毕业要求截到了最后一行「合计」。
+- [ ] 有效成绩有课程代码和「获得学分」列，分页内容已经发齐。
+- [ ] 如果发了选课结果，本学期和下学期分别写清楚了。
 
 ```text
 发完了。请按我的毕业要求逐项核对，同一课程代码只算一次。
@@ -163,7 +183,15 @@
 
 ## 先看一份结果
 
-下面是**同一位虚构同学**的输入和结果。课程代码、学期编号和要求只用于演示。想自己试用，可以在一个空白对话里发下面这段，试完后另开对话再查自己的成绩。
+**已经拿了 12 分，为什么表里写着已学 15 分？**
+
+<p align="center">
+  <img src="./assets/readme/credits-explained.webp" width="680" alt="这位虚构同学已获 12 分，在学 3 分，合计已学 15 分。">
+</p>
+
+多出的 3 分来自正在上的《运营管理》。如果通过并获认定，**已获从 12 分变成 15 分，已学仍是 15 分**，这门课只算一次。
+
+下面是这位虚构同学的输入和两张 Excel 结果图。课程代码、学期编号和要求都只用于演示。可以在空白对话里粘贴下面的示例，试完后另开对话再查自己的成绩。
 
 <details>
 <summary><strong>展开复制一份完整示例，无需登录或上传文件</strong></summary>
@@ -208,7 +236,7 @@ DEMO08 城市文化 1 通识选修
 
 ![虚构示例的学分总览，成绩已获 12 分，含在学共 15 分，通识选修还差 1 分](./assets/readme/overview.png)
 
-**这位同学成绩已获 12 分，加上正在修的 3 分，共已学 15 分。** 先看「实得还差」，再结合「进度」决定下一步。
+先看「实得还差」，再结合「进度」决定下一步。留意下面的「有差额」和「待出分」，两种情况的处理方式不同。
 
 | 类别 | 表里怎么写 | 接下来怎么做 |
 | --- | --- | --- |
@@ -292,12 +320,15 @@ DEMO08 城市文化 1 通识选修
 
 ## 选课附件怎么挑
 
+![想知道何时选课就看选课通知，何时上课就看开课表，算哪一类就查培养方案。](./assets/readme/which-file.webp)
+
 如果班群里发来一整个压缩包，先解压，按文件名挑和问题有关的那一两份。问通知时不用上传个人成绩，查撞课才需要自己的上课时段。
 
 | 文件名里常见的字样 | 什么时候需要 |
 | --- | --- |
 | 选课通知、选课时间安排、常见选课问题答疑 | 查轮次、选课资格、时间、退改规则 |
 | 学期课表、预排课表、开课计划 | 查哪门课开了、哪个班、几周几节、哪个校区。个人已选课表用来对照冲突 |
+| 培养方案、教学计划表 | 查课程属于哪一类。优先找本人年级、专业和方向适用的版本，按课程代码对照 |
 | 通识课程库（含外校网课） | 查通识分类。保留适用年级和课程代码 |
 | 线下课程与校级慕课对应课程清单 | 核对网课和线下课是否对应、是否可能重复修读 |
 | 校级慕课或外校网络通识选修课操作指南 | 查在哪里选、怎么学、有哪些限制。学分认定还需适用规则 |
@@ -327,9 +358,9 @@ DEMO08 城市文化 1 通识选修
 
 | 用哪个助手 | 点这里开始 | 从哪个界面进入 |
 | --- | --- | --- |
-| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.2/jxufe-credit-planner-v1.8.2.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.2/jxufe-credit-planner-root-v1.8.2.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.2/jxufe-credit-planner-v1.8.2.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
+| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.3/jxufe-credit-planner-v1.8.3.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.3/jxufe-credit-planner-root-v1.8.3.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.3/jxufe-credit-planner-v1.8.3.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
 | [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
 
 ### 用 WorkBuddy 做第一次自查
@@ -355,6 +386,8 @@ DEMO08 城市文化 1 通识选修
 1. 打开 [最新发布页](https://github.com/Haoz-code/jxufe-credit-planner/releases/latest)。从项目首页进入时，点 **Releases → Latest**。
 2. 展开 **Assets**。标准包名为 `jxufe-credit-planner-vX.Y.Z.zip`，根目录包名为 `jxufe-credit-planner-root-vX.Y.Z.zip`。其中 `X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
 3. 上传技能包时保留 ZIP。若要手动放进项目文件夹，使用标准包，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。找到下面这一层。
+
+**想离线看图文教程？** 完整解压后双击 `学生登录与截图指南.html`，保留它旁边的 `assets` 文件夹，插图就能一起显示。查看指南不需要联网，登录教务系统时需要联网。
 
 ```text
 jxufe-credit-planner/
@@ -456,4 +489,4 @@ node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/report.xlsx
 
 ---
 
-校徽与校名图片取自[江西财经大学党委宣传部《校徽释义》](https://news.jxufe.edu.cn/news-show-77942.html)，仅用于注明适用学校。本项目为非官方学习工具。
+校徽与校名图片取自[江西财经大学党委宣传部《校徽释义》](https://news.jxufe.edu.cn/news-show-77942.html)，仅用于注明适用学校。水豚插图由 AI 为本教程生成，表格数据均为虚构示例。本项目为非官方学习工具。
