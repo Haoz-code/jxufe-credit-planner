@@ -1,19 +1,25 @@
 # 把「江财学分统计助手」装到自己的电脑
 
-想先看看能得到什么？打开[两个示例和 Excel 下载](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)。装好后可直接[复制选课参考或学分核对的问法](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)，任何年级都能选用。
-
-**让电脑上的 AI 助手帮你安装**　如果它能联网、操作本机文件并支持安装技能，新建对话，把整段话连同网址一起发给它。只发网址时，助手可能只会介绍项目。
+**① 把下面两行发给电脑上的 AI 助手，比如豆包、WorkBuddy。**
 
 ```text
-请从 https://github.com/Haoz-code/jxufe-credit-planner 下载「江财学分统计助手」，按 INSTALL.md 安装到我电脑上当前使用的 AI 助手。
-装好后请用自带示例生成一份 Excel 给我。如果需要我手动导入，请告诉我该下载哪个包、点哪里。
+帮我下载安装「江财学分统计助手」
+https://github.com/Haoz-code/jxufe-credit-planner
 ```
 
-**怎么确认装好了？** 在自己的电脑上确认技能已启用，再打开助手用示例生成的 Excel，看看是否有「学分总览」和「课程明细」。只下载了 ZIP 或打开了预制示例，还需要确认安装状态。试用无需登录教务系统。
+如果不能直接安装，按[手动安装教程](https://github.com/Haoz-code/jxufe-credit-planner#第一次怎么用)导入。装好后，在「已安装」里确认技能已启用。
 
-**自己上传 ZIP**　按[助手名称选择安装包](https://github.com/Haoz-code/jxufe-credit-planner#第一次怎么用)，下载后直接上传。WorkBuddy 和 Qoder 用标准包，TraeWork 用根目录包。
+**② 把教务里的表发给它。** 登录教务系统，照着[红框截图](https://github.com/Haoz-code/jxufe-credit-planner#教务操作)找到「毕业学分要求」和「有效成绩」。截图或复制，去掉姓名和学号，发给自己的 AI。想看本学期的课都通过后还差多少，再发「选课结果」。
 
-**装好以后做什么？** 在自己的助手里新建任务，选择 `jxufe-credit-planner`，发[自查开场白](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)。只想看已获总分，发入学以来的主修有效成绩就够。想查各类是否达标，再按[教务红框图](https://github.com/Haoz-code/jxufe-credit-planner#教务操作)截毕业要求、复制有效成绩。想估算何时修够，再分学期发选课结果。最后发「发完了」，打开助手生成的 Excel，看「学分总览」和「课程明细」。
+**③ 告诉它你的入学年份、专业和当前学期，发完后直接问。**
+
+```text
+发完了，帮我看看每类学分拿了多少，还差几分？
+这学期的课都过了，哪些还不够？
+下学期已选的单独列，帮我做成 Excel。
+```
+
+还不想发个人资料？可以先[看一份示例](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)，也可以请助手用自带示例生成 Excel。打开看有没有「学分总览」和「课程明细」。
 
 **想先看图了解怎么用？** 将下载的 ZIP 完整解压，找到和 `SKILL.md` 同一层的 `学生登录与截图指南.html`，双击用浏览器打开。保留旁边的 `assets` 文件夹就能离线看图。从「准备材料」开始，或直接点「读懂结果」看学分算例。查看指南无需登录。
 

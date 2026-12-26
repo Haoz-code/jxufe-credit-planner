@@ -9,20 +9,43 @@
 
 **现在选的课，能满足毕业学分要求吗？** 这个免费 AI 技能帮江西财经大学本科生按自己的入学年、专业和培养方案逐项核对。在一份 Excel 里就能看到**每类要求多少、已经拿到多少、还差几分、哪些课算进去了**。
 
-[看示例](#先看一份结果)　·　[让助手安装](#让助手帮你安装)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[教务截图指南](#教务操作)　·　[转发海报](./assets/readme/wechat-overview.webp)
+[三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[转发海报](./assets/readme/wechat-overview.webp)
 
-## 让助手帮你安装
+<a name="让助手帮你安装"></a>
 
-不熟悉 GitHub？如果电脑上的 AI 助手能联网、能操作本机文件，且支持安装技能，可以直接新建对话，**把下面整段话连同链接一起发给它**。
+## 三步查学分
+
+**① 把链接发给 AI**
+
+打开电脑上的 AI 助手，比如豆包、WorkBuddy，把下面两行一起发给它。
 
 ```text
-请从 https://github.com/Haoz-code/jxufe-credit-planner 下载「江财学分统计助手」，按 INSTALL.md 安装到我电脑上当前使用的 AI 助手。
-装好后请用自带示例生成一份 Excel 给我。如果需要我手动导入，请告诉我该下载哪个包、点哪里。
+帮我下载安装「江财学分统计助手」
+https://github.com/Haoz-code/jxufe-credit-planner
 ```
 
-拿到示例 Excel 后，打开看看有没有「学分总览」和「课程明细」。试用不需要登录教务。想查自己的学分，另开对话[复制提问](#第一次自查)。
+如果它不能直接安装，跟着[手动安装图解](#第一次怎么用)操作。
 
-有的助手只能帮你下载，需要你在客户端点一下导入。若它只能聊天或无法访问本机，按[手动安装步骤](#第一次怎么用)操作。
+**② 把教务里的两张表发给它**
+
+登录[江财本科教务系统](https://jwxt.jxufe.edu.cn/jxcjcaslogin)，点「主控」。把下面两张表截图或复制，遮住姓名和学号，发到自己的 AI 对话里。
+
+- **要修多少分？** 点「培养方案 → 毕业学分要求」，截到最后的「合计」。
+- **已经拿了多少分？** 点「学业成绩 → 学业成绩」，选「有效成绩、入学以来、主修」，保留「获得学分」那一列。
+
+想看这学期的课都过了还差几分？再发一份**「选课结果」**，标清本学期和下学期。[跟着红框找页面](#教务操作)
+
+**③ 让 AI 算好，发你一份 Excel**
+
+告诉 AI 你的入学年份、专业和当前学期。材料发完后，直接问它。
+
+```text
+发完了，帮我看看每类学分拿了多少，还差几分？
+这学期的课都过了，哪些还不够？
+下学期已选的单独列，帮我做成 Excel。
+```
+
+打开 **「学分总览」** 看哪类还差几分，点 **「课程明细」** 查哪门课算了几分。还没出成绩的课会单独列出。
 
 <img src="./assets/readme/selection-example.webp" width="830" alt="大一大二看选课方向，大三大四逐项核对毕业要求。任何年级都能用这两种方式。">
 
@@ -39,7 +62,7 @@
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.2/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -62,7 +85,7 @@
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.2/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -73,15 +96,15 @@
 
 ## 第一次怎么用
 
-### 1　下载安装或手动导入
+### 下载安装或手动导入
 
-已让[AI 助手帮你安装](#让助手帮你安装)并确认启用？直接到[第二步](#第一次自查)。需要自己导入的同学，找到你平时用的助手，**只下载一个 ZIP**。在浏览器右上角的下载记录里找到它，无需解压。
+已按[三步查学分](#三步查学分)装好了？直接看[怎么提问](#第一次自查)。需要自己导入的同学，找到你平时用的助手，**只下载一个 ZIP**。在浏览器右上角的下载记录里找到它，无需解压。
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-v2.0.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-v2.0.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-root-v2.0.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.2/jxufe-credit-planner-v2.0.2.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.2/jxufe-credit-planner-v2.0.2.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.2/jxufe-credit-planner-root-v2.0.2.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
@@ -107,7 +130,7 @@
 
 ## 第一次自查
 
-### 2　选一句发给自己的助手
+### 选一句发给自己的助手
 
 把空格换成自己的情况。年级填入学年份，学期填**现在正在读的学期**。用自己安装了技能的 AI 助手新建对话，选下面一种问法。
 
@@ -138,9 +161,9 @@
 
 ## 教务操作
 
-### 3　自己登录教务系统，按图取材料
+### 自己登录教务系统，按图取材料
 
-如果直接跳到了这里，请先发[第二步的开场白](#第一次自查)。打开 **[本科教务系统](https://jwxt.jxufe.edu.cn/jxcjcaslogin)**，或从[教务处首页](https://jwc.jxufe.edu.cn/)点「本科教务系统」。登录后点上方的「主控」，每查完一项都可以点这里返回。
+打开 **[本科教务系统](https://jwxt.jxufe.edu.cn/jxcjcaslogin)**，或从[教务处首页](https://jwc.jxufe.edu.cn/)点「本科教务系统」。登录后点上方的「主控」，每查完一项都可以点这里返回。
 
 ![主控菜单，红框标出培养方案、学业成绩和选课结果](./assets/readme/portal-home.webp)
 
@@ -168,7 +191,7 @@
 
 点「查看入学以来正选结果」，找到正在读的学期，复制学期标题、表头和课程行。本期和下期分开发，分别标上「本学期在学」「下学期已选」。结课待出分、未开课、候补或退选的课请保留原状态。
 
-### 4　发完后拿到 Excel
+### 发完后拿到 Excel
 
 回到同一个对话。有课程资料时发送下面这句话。
 
