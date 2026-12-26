@@ -430,7 +430,14 @@ def write_reports(data,out,*,excel=False,html=False):
         s=json.dumps(data,ensure_ascii=False,allow_nan=False)
         with (out/'audit.json').open('x',encoding='utf8') as f:f.write(s)
         if html:
+            from base64 import b64encode
             tpl=(ROOT/'assets'/'report.html').read_text('utf8')
+            art=ROOT/'assets/readme/graduation.webp'
+            # Optional artwork should never block a student's report.
+            portrait=''
+            if art.is_file():
+                portrait='<img alt="" width="490" height="392" src="data:image/webp;base64,'+b64encode(art.read_bytes()).decode('ascii')+'">'
+            tpl=tpl.replace('__GRADUATION__',portrait)
             with (out/'学分明细.html').open('x',encoding='utf8') as f:
                 f.write(tpl.replace('___AUDIT___',s.replace('<',r'\u003c')))
     finally:

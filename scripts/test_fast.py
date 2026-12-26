@@ -65,6 +65,22 @@ class Quick(unittest.TestCase):
         self.assertEqual([x['m'] for x in search('创造学',2024)],['哲学、思维与语言'])
         self.assertEqual(len(list(search(kind='尔雅'))),91)
         self.assertTrue(all(r['a'] and r['c']==1 for r in search(credit=1,only262=True)))
+    def test_offline_artwork(self):
+        from base64 import b64decode
+        page=(ROOT/'docs/index.html').read_text('utf8')
+        encoded=page.split('src="data:image/webp;base64,',1)[1].split('"',1)[0]
+        self.assertEqual(b64decode(encoded,validate=True),(ROOT/'assets/readme/campus-study.webp').read_bytes())
+        self.assertNotIn('__CAMPUS__',page)
+        self.assertNotIn('src="http',page)
+        self.assertIn('jxufe-ge-favorites-v1',page)
+    def test_guide_images(self):
+        import re
+        guide=(ROOT/'学生登录与截图指南.html').read_text('utf8')
+        self.assertIn('href="docs/index.html"',guide)
+        for image in re.findall(r'<img [^>]*src="([^"]+)"',guide):
+            self.assertTrue(image.startswith('assets/readme/'))
+            self.assertTrue((ROOT/image).is_file(),image)
+        self.assertTrue((ROOT/'assets/readme/graduation.webp').is_file())
     def test_flow(self):
         self.assertEqual(quick('courses')['need'],[])
         self.assertEqual(quick()['step'],'batch')

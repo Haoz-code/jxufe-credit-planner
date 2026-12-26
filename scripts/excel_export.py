@@ -18,19 +18,19 @@ DASH='—'
 def styles():
     fonts, fills, xfs=[],['<fill><patternFill patternType="none"/></fill>',
         '<fill><patternFill patternType="gray125"/></fill>'],[]
-    def add(bg,fg='1E3B51',align='left',bold=False,size=10,fmt=0):
+    def add(bg,fg='372530',align='left',bold=False,size=10,fmt=0):
         fonts.append(f'<font>{"<b/>" if bold else ""}<sz val="{size}"/><color rgb="FF{fg}"/><name val="Microsoft YaHei"/></font>')
         fills.append(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{bg}"/><bgColor indexed="64"/></patternFill></fill>')
         xfs.append(f'<xf numFmtId="{fmt}" fontId="{len(fonts)-1}" fillId="{len(fills)-1}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="{align}" vertical="center" wrapText="1"/></xf>')
     # 0–5: alternating text, numbers and percentages. 6–8: title, headings and note.
-    for bg in ['FFFFFF','F1F6F9']:
+    for bg in ['FFFFFF','FBF5F2']:
         add(bg)
         add(bg,align='center')
         add(bg,align='center',fmt=164)
-    add('15344D','FFFFFF','left',True,15)
-    add('15344D','FFFFFF','center',True)
-    add('EAF7F3','056960','left',True)
-    for bg,fg in [('FCE6DF','933A1E'),('FFF0CF','835008'),('E5F0FE','1D548D'),('DFF4E9','115F4D'),('E8EEF4','49647B')]:
+    add('811832','FFFFFF','left',True,15)
+    add('811832','FFFFFF','center',True)
+    add('FCEDEF','9A1E3C','left',True)
+    for bg,fg in [('FCE6DF','933A1E'),('FFF0CF','835008'),('E5F0FE','1D548D'),('DFF4E9','115F4D'),('F1E5E1','6C5662')]:
         add(bg,fg,'center',True)
     def section(k,items):return f'<{k} count="{len(items)}">'+''.join(items)+f'</{k}>'
     return (f'<styleSheet xmlns="{NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>'

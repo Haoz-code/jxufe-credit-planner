@@ -11,7 +11,7 @@ const names=['实得与待核','逐课构成','待核与风险','选课安排','
 names.splice(1,0,'模块明细');
 names.unshift("选课总览","未标记","正选对照");
 const [sel,un,ledger,s,parts,c,u,p,a,clash,h,e]=names.map(n=>w.worksheets.add(n));
-const navy='#143653',teal='#006D67',ice='#F1F6FA',mint='#DCF4EF',ink='#1E384E',grey='#486478',amber='#FFF2D5',rose='#FFE8DB',red='#9E3D15';
+const wine='#811832',accent='#9A1E3C',ice='#FBF5F2',blush='#FCEDEF',ink='#372530',grey='#6C5662',amber='#FFF2D5',rose='#FFE8DB',red='#9E3D15';
 const font=(color=ink,bold=false,size=10)=>({name:'Helvetica Neue',size,color,bold});
 const col=i=>String.fromCharCode(65+i),range=(ws,r)=>ws.getRange(r),safe=x=>typeof x==='string'&&x.startsWith('=')?"'"+x:x;
 function row(t,n,arr){t.getRangeByIndexes(n-1,1,1,arr.length).values=[arr.map(safe)]}
@@ -25,15 +25,15 @@ function init(t,widths,n,title,note,freeze=true){
  z.format.font=font();z.format.verticalAlignment='center';z.format.rowHeight=22;
  range(t,'A1').format.columnWidth=2;widths.forEach((v,i)=>t.getCell(0,i+1).format.columnWidthPx=v);
  for(let m of [1,4])range(t,'B'+m).format.rowHeight=6;
- one(t,'B2',title);range(t,'B2').format.font=font(navy,true,14);range(t,'B2').format.rowHeight=29;
- range(t,'B2:'+l+'2').format.borders={bottom:{style:'thin',color:'#83B6C1'}};
- one(t,'B3',t.name);range(t,'B3').format.font=font(teal,true);one(t,'B5',note);range(t,'B5:'+l+'5').merge();range(t,'B5').format.wrapText=true;range(t,'B5').format.rowHeight=lineHeight(note,widths.reduce((a,b)=>a+b,0),22);
+ one(t,'B2',title);range(t,'B2').format.font=font(wine,true,14);range(t,'B2').format.rowHeight=29;
+ range(t,'B2:'+l+'2').format.borders={bottom:{style:'thin',color:'#D59FA4'}};
+ one(t,'B3',t.name);range(t,'B3').format.font=font(accent,true);one(t,'B5',note);range(t,'B5:'+l+'5').merge();range(t,'B5').format.wrapText=true;range(t,'B5').format.rowHeight=lineHeight(note,widths.reduce((a,b)=>a+b,0),22);
  range(t,'B5').format.font={...font(grey),italic:true};
  if(freeze)t.freezePanes.freezeRows(6);
 }
 function head(t,n,items){row(t,n,items);let pos='B'+n+':'+col(items.length)+n;
- paint(t,pos,navy,'#FFFFFF');let x=range(t,pos);x.format.horizontalAlignment='center';x.format.wrapText=true;x.format.rowHeight=31;x.format.borders={insideVertical:{style:'thin',color:'#FFFFFF'}}}
-function band(t,n,l,title){one(t,'A'+n,'');one(t,'B'+n,title);paint(t,'B'+n+':'+l+n,mint,teal);range(t,'B'+(n+1)).format.rowHeight=6}
+ paint(t,pos,wine,'#FFFFFF');let x=range(t,pos);x.format.horizontalAlignment='center';x.format.wrapText=true;x.format.rowHeight=31;x.format.borders={insideVertical:{style:'thin',color:'#FFFFFF'}}}
+function band(t,n,l,title){one(t,'A'+n,'');one(t,'B'+n,title);paint(t,'B'+n+':'+l+n,blush,accent);range(t,'B'+(n+1)).format.rowHeight=6}
 function stripe(t,st,en,l,height=30){if(st>en)return;let r=range(t,'B'+st+':'+l+en);r.format.rowHeight=height;r.format.wrapText=true;
  for(let i=st+1;i<=en;i+=2)range(t,'B'+i+':'+l+i).format.fill=ice}
 function table(t,last,en,name,labels,ht){if(en>6){const b=t.tables.add('B6:'+last+en,true,name);b.showFilterButton=true;b.showBandedRows=false}
@@ -80,7 +80,7 @@ if(d.questions.length){
   const i=start+j;
   const z=range(un,'B'+i+':K'+i);z.merge();z.format.wrapText=true;z.format.rowHeight=32;
   one(un,'B'+i,msg);
-  if(msg.startsWith('我是 '))paint(un,'B'+i+':K'+i,ice,navy,true);
+  if(msg.startsWith('我是 '))paint(un,'B'+i+':K'+i,ice,wine,true);
   else z.format.font=font(grey,false,10);
  }
 }
@@ -123,7 +123,7 @@ for(let i=7;i<=ce;i++){
 }
 mark(c,'B7:B'+ce,'B7="未标记"',rose,red);
 mark(c,'H7:H'+ce,'OR(COUNT(H7)=0,H7<0,H7>D7)',rose,red);
-mark(c,'I7:I'+ce,'I7>0',mint,teal);
+mark(c,'I7:I'+ce,'I7>0',blush,accent);
 mark(c,'G7:G'+ce,'G7="待核"',rose,red);
 let sums=(letter,i)=>"SUMIF('逐课构成'!$B$7:$B$"+ce+",B"+i+",'逐课构成'!$"+letter+"$7:$"+letter+"$"+ce+")";
 for(let [j,x] of d.summary.entries()){
@@ -135,7 +135,7 @@ for(let [j,x] of d.summary.entries()){
  '=IF(OR(C'+i+'<=0,COUNT(C'+i+')=0),"缺要求",IF(G'+i+'=0,"已满足",IF(H'+i+'=0,"预计达标",IF(F'+i+'>0,"认定待核",'+(!d.gradeSeen?'"缺成绩"':x.required?'"学校安排"':unresolved?'"先核实"':'"有缺口"')+'))))']];
 }
 num(s,'C7:H'+se);num(s,'I7:I'+se,'0%');range(s,'J7:J'+se).format.horizontalAlignment='center';
-for(const [val,bg,fg] of [['已满足',mint,teal],['有缺口',rose,red],['先核实',amber,'#835302'],['预计达标','#DFEDFF','#1B5597'],['认定待核',amber,'#80510D'],['缺要求',rose,red]])mark(s,'J7:J'+se,'J7="'+val+'"',bg,fg);
+for(const [val,bg,fg] of [['已满足',blush,accent],['有缺口',rose,red],['先核实',amber,'#835302'],['预计达标','#DFEDFF','#1B5597'],['认定待核',amber,'#80510D'],['缺要求',rose,red]])mark(s,'J7:J'+se,'J7="'+val+'"',bg,fg);
 const paired=!!d.study?.term,checking=d.mode==='check';
 const alert=d.rejected.length?'有 '+d.rejected.length+' 条资料待补，合计仅含已核对行。见“未标记”表。':!d.enrollment.codes?'没有有效正选，暂无法判断已选覆盖。':!d.gradeSeen?'未提供有效成绩，只能核对正选。':'本学期待核。此页汇总全部有效正选，不等于本学期在学。';
 init(sel,[182,86,90,84,92,94,97,107,125,304],se+10,paired?d.year+'级 '+d.major+(checking?'   当前学分自查':'   学分变化对比'):d.profile+'   历次正选统计',paired?d.study.brief:d.scope+'　｜　'+alert,true);
@@ -165,14 +165,14 @@ mark(s,'J7:J'+se,'J7="额度超限"',rose,red);
 fit(sel,7,d.summary.map(x=>[x.tip,x.module]),[304,182],33);
 fit(s,7,d.summary.map(x=>[x.tip,x.module]),[335,199],31);
 num(sel,'C7:C'+se);num(sel,'D7:D'+se,'0');num(sel,'E7:I'+se);range(sel,'J7:J'+se).format.horizontalAlignment='center';
-for(const [v,b,f] of [['已选覆盖',mint,teal],['还需选课',rose,red],['额度超限',rose,red],['缺要求',rose,red],['先核实',amber,'#835302'],['认定待核',amber,'#835302'],['学校安排','#E5EEFD',navy]])mark(sel,'J7:J'+se,'J7="'+v+'"',b,f);
+for(const [v,b,f] of [['已选覆盖',blush,accent],['还需选课',rose,red],['额度超限',rose,red],['缺要求',rose,red],['先核实',amber,'#835302'],['认定待核',amber,'#835302'],['学校安排','#E5EEFD',wine]])mark(sel,'J7:J'+se,'J7="'+v+'"',b,f);
 
 row(sel,ux,['未标记','—',d.unmarked.codes,d.unmarked.enrolled,0,'—','—','—',unknown.length?'建议核实教务':d.rejected.length?'有资料待补':'暂无',unknown.length?'见“未标记”表。保留总数，未分配到模块。':d.rejected.length?'另有字段缺失的行，见“未标记”表。':'有效记录中没有未标记的课程。']);
 paint(sel,'B'+ux+':K'+ux,(unknown.length||d.rejected.length)?amber:ice,(unknown.length||d.rejected.length)?'#774304':grey);
 range(sel,'B'+ux+':K'+ux).format.rowHeight=33;range(sel,'K'+ux).format.wrapText=true;num(sel,'E'+ux+':F'+ux);range(sel,'C'+ux+':J'+ux).format.horizontalAlignment='center';
 one(sel,'B'+end,'正选去重合计');
 formula(sel,'D'+end,"SUM('逐课构成'!S7:S"+ce+")");formula(sel,'E'+end,"SUM('逐课构成'!T7:T"+ce+")");
-one(sel,'F'+end,'正选记录');one(sel,'G'+end,d.enrollment.records);one(sel,'H'+end,'实得合计');if(!d.gradeSeen)one(sel,'I'+end,'待查');else formula(sel,'I'+end,"SUM('逐课构成'!E7:E"+ce+")");paint(sel,'B'+end+':K'+end,mint,teal);range(sel,'D'+end+':I'+end).format.horizontalAlignment='center';
+one(sel,'F'+end,'正选记录');one(sel,'G'+end,d.enrollment.records);one(sel,'H'+end,'实得合计');if(!d.gradeSeen)one(sel,'I'+end,'待查');else formula(sel,'I'+end,"SUM('逐课构成'!E7:E"+ce+")");paint(sel,'B'+end+':K'+end,blush,accent);range(sel,'D'+end+':I'+end).format.horizontalAlignment='center';
 one(sel,'B'+(end+1),'已定位到模块');formula(sel,'D'+(end+1),'SUM(D7:D'+se+')');formula(sel,'E'+(end+1),'SUM(E7:E'+se+')');
 one(sel,'F'+(end+1),'含认定待核的课程，已定位仅代表查到了对应模块。');paint(sel,'B'+(end+1)+':K'+(end+1),ice,grey,false);
 range(sel,'D'+(end+1)+':E'+(end+1)).format.horizontalAlignment='center';
@@ -196,17 +196,17 @@ one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”�
    one(sel,'I'+i,label);
    one(sel,'J'+i,x.noTarget?'只统计':hold?'认定待核':x.now>=x.target?'成绩已达标':x.required?'按计划完成':!d.gradeSeen?'成绩待补':x.studyGap===0?'等成绩':x.newNext>0?'含下期前瞻':'待核对');
    if(budgetLimit&&affected.has(x.module))formula(sel,'J'+i,'IF('+budgetLimit+',"额度超限","'+(hold?'认定待核':'核对分配')+'")');
-   paint(sel,'D'+i,mint,teal);paint(sel,'E'+i,'#E5EEFD',navy);
+   paint(sel,'D'+i,blush,accent);paint(sel,'E'+i,'#E5EEFD',wine);
    const ok=['已达标','已学够'].includes(label);
-   paint(sel,'I'+i,ok?mint:label==='下期已选够'?'#E5EEFD':x.required?ice:amber,ok?teal:label==='下期已选够'?navy:x.required?grey:'#835302');
+   paint(sel,'I'+i,ok?blush:label==='下期已选够'?'#E5EEFD':x.required?ice:amber,ok?accent:label==='下期已选够'?wine:x.required?grey:'#835302');
    if(hold)paint(sel,'J'+i,amber,'#835302');
    range(sel,'B'+i).format.rowHeight=Math.max(35,lineHeight(txt,300,35),lineHeight(x.module,175,35));
  }
  row(sel,ux,['未标记','—',unknown.reduce((a,b)=>a+b.studied,0),shown?unknown.reduce((a,b)=>a+b.newNext,0):'—','—','—','—',unknown.length?'待核实':'暂无','不抵扣模块','详情见「未标记」']);
- paint(sel,'B'+ux+':K'+ux,unknown.length?amber:ice,navy);
+ paint(sel,'B'+ux+':K'+ux,unknown.length?amber:ice,wine);
  row(sel,end,['合计（含未标记）','—',null,null,'—','—','—','同码去重','—','同码仅统计一次。']);
  formula(sel,'D'+end,'SUM(D7:D'+ux+')'); if(shown||checking)formula(sel,'E'+end,'SUM(E7:E'+ux+')');else one(sel,'E'+end,'—');
- paint(sel,'B'+end+':K'+end,navy,'#FFFFFF');num(sel,'C7:H'+end);range(sel,'C7:J'+end).format.horizontalAlignment='center';
+ paint(sel,'B'+end+':K'+end,wine,'#FFFFFF');num(sel,'C7:H'+end);range(sel,'C7:J'+end).format.horizontalAlignment='center';
  let note=(n,msg,fg=grey,bg=ice)=>{const r='B'+n+':K'+n;range(sel,r).merge();paint(sel,r,bg,fg,false);one(sel,'B'+n,msg);range(sel,r).format.wrapText=true;range(sel,r).format.rowHeight=28};
  note(end+1,'已学含学完和本期修读，实得看成绩。每个代码只统计一次。具体贡献见「模块明细」。');
  note(end+2,d.study.shared?'外校网课　'+d.study.shared.note:d.coverage+'。实得看有效成绩，未标记不抵扣。');
@@ -231,7 +231,7 @@ if(budgetLimit){
 band(s,se+2,'K','历史参考  '+(d.asof||'未提供'));
 if(d.official.length){
  head(s,off-1,['审核项目','应修','实修','记录','用途']);
- one(s,'G'+(off-1),'仅供参考，不参与当前学分和选课差额计算');paint(s,'G'+(off-1)+':K'+(off-1),navy,'#FFFFFF');
+ one(s,'G'+(off-1),'仅供参考，不参与当前学分和选课差额计算');paint(s,'G'+(off-1)+':K'+(off-1),wine,'#FFFFFF');
  for(const [j,[name,t,v,z]] of d.official.entries()){
   const i=off+j;row(s,i,[name,t,v,'历史','参考']);
   one(s,'G'+i,z);if(j%2)range(s,'B'+i+':K'+i).format.fill=ice
@@ -241,7 +241,7 @@ if(d.official.length){
 
 one(s,'B'+foot,'实得学分合计');formula(s,'C'+foot,"SUM('逐课构成'!E7:E"+ce+")");
 one(s,'D'+foot,'已定位');formula(s,'E'+foot,'SUM(D7:D'+se+')');one(s,'F'+foot,'未分配');formula(s,'G'+foot,'C'+foot+'-E'+foot);
-one(s,'H'+foot,'实得来自成绩单，未分配为尚未定位至模块的实得学分。');paint(s,'B'+foot+':K'+foot,mint,teal);num(s,'C'+foot);num(s,'E'+foot);num(s,'G'+foot);
+one(s,'H'+foot,'实得来自成绩单，未分配为尚未定位至模块的实得学分。');paint(s,'B'+foot+':K'+foot,blush,accent);num(s,'C'+foot);num(s,'E'+foot);num(s,'G'+foot);
 if(d.limit!=null){
  one(s,'B'+(foot+1),'外校网课参考上限');one(s,'C'+(foot+1),d.limit);
  one(s,'D'+(foot+1),'已分配');formula(s,'E'+(foot+1),"SUMIF('逐课构成'!O7:O"+ce+",\"16*\",'逐课构成'!U7:U"+ce+")");
@@ -263,7 +263,7 @@ for(const [j,x] of d.ledger.entries()){
  range(ledger,'G'+i+':J'+i).merge();one(ledger,'G'+i,notes[j]);range(ledger,'G'+i).format.wrapText=true;
 }
 one(ledger,'B10','分别合计');formula(ledger,'C10','SUM(C7:C8)');formula(ledger,'D10','SUM(D7:D8)');formula(ledger,'E10','SUM(E7:E9)');formula(ledger,'F10','SUM(F7:F9)');
-one(ledger,'G10','课程数按正选去重，获分门数按有效成绩去重。');paint(ledger,'B10:J10',mint,teal);
+one(ledger,'G10','课程数按正选去重，获分门数按有效成绩去重。');paint(ledger,'B10:J10',blush,accent);
 num(ledger,'D7:E10');num(ledger,'C7:C10','0');num(ledger,'F7:F10','0');range(ledger,'C7:F10').format.horizontalAlignment='center';
 one(ledger,'B11',!d.gradeSeen?'没有获得学分的有效记录，本页实得按零作核算起点。':!d.enrollment.codes?'缺少正选材料，本页正选总数不代表从未选课。':'下表列出只在一份表出现的课程、多次正选、学分差异及未通过课程。');
 band(ledger,13,'J','需查看的课程   ·   原始行和处理结果见“修读记录”');
@@ -316,7 +316,7 @@ for(const [j,x] of d.summary.entries()){
  const top=cursor,src=j+7;one(parts,'A'+top,'');
  one(parts,'B'+top,x.module);one(parts,'C'+top,'要求');one(parts,'E'+top,'已计');one(parts,'G'+top,'实得差额');
  for(const [dst,key] of [['D','C'],['F','D'],['H','G'],['I','J']])formula(parts,dst+top,"'实得与待核'!"+key+src);
- one(parts,'J'+top,x.tip);paint(parts,'B'+top+':J'+top,mint,teal);range(parts,'B'+top+':J'+top).format.rowHeight=lineHeight(x.tip,241,33);range(parts,'J'+top).format.wrapText=true;range(parts,'C'+top+':I'+top).format.horizontalAlignment='center';
+ one(parts,'J'+top,x.tip);paint(parts,'B'+top+':J'+top,blush,accent);range(parts,'B'+top+':J'+top).format.rowHeight=lineHeight(x.tip,241,33);range(parts,'J'+top).format.wrapText=true;range(parts,'C'+top+':I'+top).format.horizontalAlignment='center';
  head(parts,top+1,['课程名称','课程代码','课面','实得','已计','占要求','占已计','修读状态','认定情况']);
  let xs=d.rows.filter(r=>r.module===x.module);cursor+=2;
  if(!xs.length)one(parts,'B'+cursor++,unresolved?'暂无匹配，先核实未标记课程':'未匹配到课程');

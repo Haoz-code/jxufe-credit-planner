@@ -9,8 +9,8 @@ const d=JSON.parse((await fs.readFile(input,'utf8')).replace(/^\uFEFF/,''));
 const w=Workbook.create({defaultFont:'Helvetica Neue'});
 const [front,detail]=['学分总览','课程明细'].map(n=>w.worksheets.add(n));
 const st=d.study,seen=!!st?.seen,shown=!!st?.available;
-const navy='#15344D',teal='#056960',ink='#1E3B51',grey='#49647B',pale='#F1F6F9',white='#FFFFFF';
-const green=['#DFF4E9','#115F4D'],blue=['#E5F0FE','#1D548D'],amber=['#FFF0CF','#835008'],pink=['#FCE6DF','#933A1E'],gray=['#E8EEF4',grey];
+const wine='#811832',accent='#9A1E3C',ink='#372530',grey='#6C5662',pale='#FBF5F2',white='#FFFFFF';
+const green=['#DFF4E9','#115F4D'],blue=['#E5F0FE','#1D548D'],amber=['#FFF0CF','#835008'],pink=['#FCE6DF','#933A1E'],gray=['#F1E5E1',grey];
 const R=(t,a)=>t.getRange(a),txt=x=>typeof x==='string'&&x.startsWith('=')?"'"+x:x;
 const put=(t,a,v)=>R(t,a).values=[[txt(v)]],fx=(t,a,v)=>R(t,a).formulas=[['='+v]],center=(t,a)=>R(t,a).format.horizontalAlignment='center';
 const row=(t,i,A)=>t.getRangeByIndexes(i-1,1,1,A.length).values=[A.map(txt)];
@@ -25,11 +25,11 @@ function base(t,widths,n,title,subtitle,note,headers){
  const last=String.fromCharCode(65+widths.length),z=R(t,'A1:'+last+n);
  t.showGridLines=false;z.format.font=font(ink,false);z.format.verticalAlignment='center';z.format.wrapText=true;
  R(t,'A1').format.columnWidth=2;widths.forEach((v,i)=>t.getCell(0,i+1).format.columnWidthPx=v);height(t,1,6);
- bar(t,2,last,'  '+title,navy,white,true,33,15);height(t,3,23);
- put(t,'B3',t.name);paint(t,'B3',green[0],teal);center(t,'B3');
+ bar(t,2,last,'  '+title,wine,white,true,33,15);height(t,3,23);
+ put(t,'B3',t.name);paint(t,'B3','#FCEDEF',accent);center(t,'B3');
  const sub='C3:'+last+'3';R(t,sub).merge();put(t,'C3','  '+subtitle);paint(t,sub,pale,grey,false);
- height(t,4,6);bar(t,5,last,'  '+note,'#EAF7F3',teal,true,28);
- row(t,6,headers);paint(t,'B6:'+last+'6',navy,white);center(t,'B6:'+last+'6');height(t,6,27);
+ height(t,4,6);bar(t,5,last,'  '+note,'#FCEDEF',accent,true,28);
+ row(t,6,headers);paint(t,'B6:'+last+'6',wine,white);center(t,'B6:'+last+'6');height(t,6,27);
  t.freezePanes.freezeRows(6);
 }
 const checking=d.mode==='check',compare=!checking,forward=compare&&shown,baseOld=st.baseline;
@@ -87,7 +87,7 @@ const heads=['所属模块','课程名称','学期',...(checking?['课面','已�
 const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),missing.length?388:298],dz=letter(heads.length);
 const detailNote='每门课只列一次。占要求按实得计入学分计算。横线表示暂无成绩或暂不适用，待核课程保留原始学分。';
 base(detail,width,last,'课程明细   /   '+title,label+'     ·     '+known+'     ·     '+rows.length+' 条去重记录'+(rows.some(r=>r.status==='计划未修')?'（含计划项目）':''),detailNote,heads);
-const table=detail.tables.add('B6:'+dz+last,true,'Evidence');table.showFilterButton=true;table.showBandedRows=false;row(detail,6,heads);paint(detail,'B6:'+dz+'6',navy,white);
+const table=detail.tables.add('B6:'+dz+last,true,'Evidence');table.showFilterButton=true;table.showBandedRows=false;row(detail,6,heads);paint(detail,'B6:'+dz+'6',wine,white);
 for(const [j,r] of rows.entries()){
  const i=j+7,m=mp.get(r.module);
  const duplicate=r.selectedNext&&!r.newNext;
@@ -125,18 +125,18 @@ for(const [j,x] of order.entries()){
   else fx(front,gap+i,'MAX(0,ROUND(C'+i+'-F'+i+(forward?'-G'+i:'')+'+'+excluded+',6))');
  }
  if(j%2)R(front,'B'+i+':'+z+i).format.fill=pale;
- paint(front,'B'+i,null,navy);paint(front,state+i,...x.bg);
+ paint(front,'B'+i,null,wine);paint(front,state+i,...x.bg);
  if(x.score<2&&x.bg===pink)paint(front,gap+i,...pink);
  if(forward&&x.newNext)paint(front,'G'+i,...blue);
  if(compare&&x.added)paint(front,'E'+i,...blue);
- if(x.required)R(front,'B'+i+':'+z+i).format.borders={top:{style:'thin',color:'#84A7B9'}};
+ if(x.required)R(front,'B'+i+':'+z+i).format.borders={top:{style:'thin',color:'#D59FA4'}};
  height(front,i,Math.max(30,Math.max(lines(x.note,widths.at(-1)),lines(x.module,widths[0]))*16+7));
 }
 if(order.length){center(front,'C7:'+state+end);num(front,'C7:'+gap+end)}
 height(front,end+1,6);
 let n=end+2;
 const info=(s,c=[pale,grey])=>bar(front,n++,z,'  '+s,...c,false,25);
-if(overview&&!d.statsOnly)info(overview.message,[green[0],teal]);
+if(overview&&!d.statsOnly)info(overview.message,['#FCEDEF',accent]);
 if(overview&&compare)info(split);
 if(d.statsOnly)info('仅统计已有课程。未提供毕业学分要求，暂不判断达标或差额。请到「课程明细」逐门核对。',amber);
 if(st.change)info(st.change.note,green);

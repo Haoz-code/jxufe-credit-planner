@@ -1,5 +1,6 @@
 """Compile the public course directory. Only catalog fields and timetable matches are emitted."""
 import json,re
+from base64 import b64encode
 from collections import defaultdict
 from pathlib import Path
 from ingest import load,sheets,catalog
@@ -51,7 +52,10 @@ def render(library,timetable):
     data=index(library,timetable)
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     tpl=(ROOT/'assets/catalog.html').read_text('utf8')
-    assert tpl.count('__COURSES__')==1
+    assert tpl.count('__COURSES__')==1 and tpl.count('__CAMPUS__')==1
+    # Keep the downloadable catalog self-contained, including the illustration.
+    art=(ROOT/'assets/readme/campus-study.webp').read_bytes()
+    tpl=tpl.replace('__CAMPUS__',b64encode(art).decode('ascii'))
     return tpl.replace('__COURSES__',raw).strip()+'\n'
 
 def search(query='',year=None,module='',kind='',credit=None,only262=False):

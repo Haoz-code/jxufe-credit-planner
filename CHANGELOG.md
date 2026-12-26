@@ -1,5 +1,12 @@
 # 更新记录
 
+## v3.1.0 · 2026-12-27
+
+- 通识课查询、学分报告和新手指南换上江财红与银杏小龙娘，手机和电脑都能用。
+- [在线查课](https://haoz-code.github.io/jxufe-credit-planner/)保留原网址和收藏方式。[新版离线页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.1.0/jxufe-courses.html)内置课程和插画，保存一份 HTML 即可断网查询。
+- Excel 和两份示例同步换色，保留达标、待核和缺口的不同标识。课程库、去重、学分认定和两张表的结构保持不变。
+- 原有离线文件可以继续使用。换用新文件前请记下收藏，浏览器可能按文件路径单独保存。
+
 ## v3.0.0 · 2026-12-27
 
 - [在线查通识课](https://haoz-code.github.io/jxufe-credit-planner/)或[下载离线网页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.0.0/jxufe-courses.html)。支持入学年、模块、类型、参考学分、课名、代码和 262 课表筛选。收藏只留在当前浏览器。

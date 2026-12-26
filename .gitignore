@@ -11,6 +11,8 @@ __pycache__/
 *.png
 *.jpg
 *.webp
+!/assets/readme/campus-study.webp
+!/assets/readme/graduation.webp
 !/assets/readme/wechat-overview.webp
 !/assets/readme/beginner-guide.webp
 !/assets/readme/wechat-support.jpg
