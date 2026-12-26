@@ -200,6 +200,13 @@ def build(cfg,base):
             if not m:
                 m,why,hold=new,'学生补充 · '+(info[1].strip() or '本人说明')+'。原记录：'+why,False
         if m and m not in target:raise ValueError('模块不在要求内 '+m)
+        # A screenshot can cover electives only. Keep explicit compulsory evidence
+        # separate, without inferring a degree requirement from the student's sum.
+        kinds_here=[a['kind'] for a in basis if a.get('kind')]
+        if (not m and not required_modules and kinds_here and all(compulsory(v) for v in kinds_here)
+                and k not in blocked and k not in disputed and k not in mapping
+                and k not in cfg.get('pending',{}) and not k.startswith('16')):
+            m,why,hold='必修课','原表标注必修，未提供必修总要求，仅统计修读记录。',False
         names=present_names if protect else byname
         if len({(namekey(a['name']),a['credit']) for a in basis})>1 or len(names[namekey(n)])>1 or len({a['got'] for a in passed})>1:
             if not override:
@@ -240,7 +247,7 @@ def build(cfg,base):
                     r['why']=r['why'].rstrip('。')+'。校方列作对应课，先核实允许计入的课程。'
         if a in groups and any(x['role']!='missing' for x in groups[a]):skip.add(b)
         if b in groups and any(x['role']!='missing' for x in groups[b]):skip.add(a)
-    order=list(target)+[UNMARKED]
+    order=list(target)+(['必修课'] if '必修课' not in target else [])+[UNMARKED]
     rows.sort(key=lambda r:(order.index(r['module']),r['term'],r['id']))
     for r in rows:
         r['count']=min(r['allow'],r['got'] or 0) if not r['hold'] else 0
@@ -262,7 +269,9 @@ def build(cfg,base):
     unresolved=bool(rejected or operation_counts.get('状态待核') or blocked) or any(r['status'] not in ('未通过','计划未修') for r in unknown)
     unmarked=dict(num=len(unknown),credits=sum(r['credit'] for r in unknown),codes=sum(1 for r in unknown if r['repeat']),
         enrolled=sum(r['credit'] for r in unknown if r['repeat']),earned=sum(r['got'] or 0 for r in unknown),unresolved=unresolved)
-    assert abs(sum(x['enrolled'] for x in summary)+unmarked['enrolled']-enrollment['credits'])<1e-6
+    extra=[r for r in rows if r['module']=='必修课' and '必修课' not in target]
+    extra_enrolled=total(r['credit'] for r in extra if r['repeat'])
+    assert abs(sum(x['enrolled'] for x in summary)+extra_enrolled+unmarked['enrolled']-enrollment['credits'])<1e-6
     earned_total=total(r['got'] or 0 for r in rows)
     ledger=reconcile(rows,hist)
     if abs(sum(x['earned'] for x in ledger)-earned_total)>1e-6:raise ValueError('正选、成绩交叉核算未通过')
@@ -312,6 +321,14 @@ def build(cfg,base):
     if len(good) and not semester and not checking:
         issues.append(['目标学期未指定','仅作统计','未核实学期，不能筛选当期课程与时间。'])
     progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,rejected)
+    if extra:
+        sums={k:total(r[k] for r in extra) for k in ('studied','selectedNext','newNext','thisTerm',
+              'usable','future','possible','before','added','undated','inStudy','netNext')}
+        summary.append(dict(module='必修课',label='必修课',required=True,noTarget=True,target=None,
+            enrolled=extra_enrolled,num=sum(bool(r['repeat']) for r in extra),now=total(r['count'] for r in extra),
+            ref='原始课程类别',tip=f'原表标注必修 {len(extra)} 门。未提供必修总要求，暂不计算差额。',
+            gap=None,planGap=None,after=None,studyGap=None,projectedGap=None,leftStudy=None,
+            leftNext=None,forecast=None,review=any(r['hold'] for r in extra),incomplete=True,state='学校安排',**sums))
     study['shared']=shared_limit(rows,summary,limit,budget,grade_seen)
     if study['shared']:
         study['shared']['basis']=str(cfg.get('external_cap_basis','')).strip()
@@ -348,5 +365,6 @@ def main():
     print('模块 要求 实得计入 已学 实得差额 状态' if data['mode']=='check' else '模块 要求 此前 新增 已学 下期新增 预计差额 状态')
     for m in data['summary']:
         values=[m['now'] if data['gradeSeen'] else '待查',m['studied'],m['gap'] if data['gradeSeen'] else '待查'] if data['mode']=='check' else [m['before'],m['added'],m['studied'],m['newNext'] if data['study']['available'] else '—',m['forecast'] if m['forecast'] is not None else '待核']
-        print(m['module'],m['target'],*values,m['state'])
+        if m.get('noTarget'):values[-1]='—'
+        print(m['module'],m['target'] if m['target'] is not None else '未提供',*values,m['state'])
 if __name__=='__main__': main()

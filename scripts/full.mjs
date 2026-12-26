@@ -185,13 +185,14 @@ one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”�
    const i=j+7, mods=d.rows.filter(a=>a.module===x.module),hold=mods.some(a=>a.hold&&(a.studied||a.selectedNext));
    const txt=x.tip||mods.filter(z=>z.studied||z.selectedNext).slice(0,2).map(z=>z.name+' '+(z.studied||z.selectedNext)).join('、')+(mods.length>2?' 等，详见模块明细':'');
    row(sel,i,[x.module,x.target,x.studied,checking?Math.max(0,x.inStudy-x.now):shown?x.newNext:'—',null,null,null,null,null,txt]);
-   one(sel,'F'+i,x.review?'待核':x.leftStudy);
-   if(checking)one(sel,'G'+i,d.gradeSeen?x.gap:'待查');else if(shown)one(sel,'G'+i,x.forecast??'待核');
+   one(sel,'F'+i,x.noTarget?'—':x.review?'待核':x.leftStudy);
+   if(x.noTarget)one(sel,'G'+i,'—');
+   else if(checking)one(sel,'G'+i,d.gradeSeen?x.gap:'待查');else if(shown)one(sel,'G'+i,x.forecast??'待核');
    else one(sel,'G'+i,'—');
    if(d.gradeSeen)formula(sel,'H'+i,"'实得与待核'!D"+i);else one(sel,'H'+i,'待查');
    const label=x.state;
    one(sel,'I'+i,label);
-   one(sel,'J'+i,hold?'认定待核':x.now>=x.target?'成绩已达标':x.required?'按计划完成':!d.gradeSeen?'成绩待补':x.studyGap===0?'等成绩':x.newNext>0?'含下期前瞻':'待核对');
+   one(sel,'J'+i,x.noTarget?'只统计':hold?'认定待核':x.now>=x.target?'成绩已达标':x.required?'按计划完成':!d.gradeSeen?'成绩待补':x.studyGap===0?'等成绩':x.newNext>0?'含下期前瞻':'待核对');
    if(budgetLimit&&affected.has(x.module))formula(sel,'J'+i,'IF('+budgetLimit+',"额度超限","'+(hold?'认定待核':'核对分配')+'")');
    paint(sel,'D'+i,mint,teal);paint(sel,'E'+i,'#E5EEFD',navy);
    const ok=['已达标','已学够'].includes(label);
@@ -333,7 +334,7 @@ const compare=(t,cell,val)=>{
 };
 function check(book){
  const sum=book.worksheets.getItem(s.name),det=book.worksheets.getItem(c.name);
- d.summary.forEach((x,j)=>[x.now,x.future,x.possible,x.gap,x.after].forEach((v,l)=>compare(sum,col(3+l)+(j+7),v)));
+ d.summary.forEach((x,j)=>[x.now,x.future,x.possible,x.gap,x.after].forEach((v,l)=>compare(sum,col(3+l)+(j+7),v??'—')));
  const cross=book.worksheets.getItem(ledger.name);
  const ss=book.worksheets.getItem('选课总览');
  d.ledger.forEach((x,j)=>['codes','enrolled','earned','passed'].forEach((k,l)=>compare(cross,col(l+2)+(j+7),x[k])));
@@ -342,7 +343,7 @@ function check(book){
  if(paired){
  compare(ss,'D'+end,d.study.totals.studied.credits);
  if(d.study.available)compare(ss,'E'+end,d.study.totals.newNext.credits);
- d.summary.forEach((x,j)=>{if(!x.review)compare(ss,'F'+(j+7),x.leftStudy);if(d.study.available&&x.forecast!=null)compare(ss,'G'+(j+7),x.forecast)});
+ d.summary.forEach((x,j)=>{if(!x.review)compare(ss,'F'+(j+7),x.leftStudy??'—');if(d.study.available&&x.forecast!=null)compare(ss,'G'+(j+7),x.forecast)});
  }else{
  compare(ss,'E'+(end+1),d.enrollment.credits-d.unmarked.enrolled);compare(ss,'D'+(end+1),d.enrollment.codes-d.unmarked.codes);compare(ss,'E'+ux,d.unmarked.enrolled);compare(ss,'E'+end,d.enrollment.credits);compare(ss,'D'+end,d.enrollment.codes);
  d.summary.forEach((x,j)=>{

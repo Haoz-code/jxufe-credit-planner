@@ -61,7 +61,7 @@ function detail(x){
  const stage=r.converted?'上次在学，本次出分':r.newlyEarned?'新获学分':check?'':r.stage;
  return row([cell(esc(r.name)+'<br><small>'+esc(r.id)+'　'+esc(r.displayTerm||r.term)+'　'+esc(stage)+'</small>'),ncell(r.credit),ncell(r.got),ncell(count),ncell(valid?pct(count,x.target):'—'),ncell(valid?pct(count,x.now):'—'),cell(toggle+(!check&&r.future+r.possible>0&&!r.linkHold?'<br><small>'+esc(r.status)+'</small>':'')),cell(esc(r.why),'wrap')])
  }).join('');
- return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+(d.gradeSeen?x.now:'待查')+' / '+x.target+' 分</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计',check?'修读状态':'状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
+ return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+(d.gradeSeen?x.now:'待查')+(x.noTarget?' 分，要求待补':' / '+x.target+' 分')+'</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计',check?'修读状态':'状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
 }
 const colNames=()=>['模块','要求',...(check?['实得计入','已学','实得还差']:[earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差',...(simulated.size||picked.size?['模拟后差']:[])]),'进度'];
 function modules(){
@@ -70,7 +70,7 @@ function modules(){
  d.summary.map(calc).forEach((x,i)=>{
   if(filter==='gap'&&(x.required||x.state==='已达标')||filter==='hold'&&!x.review)return;
   const show=expanded.has(i),tag=badge(x.state,x.state==='已达标'?'':['学校安排','下期已选够','待出分'].includes(x.state)?'future':['有差额','需补选'].includes(x.state)?'miss':'warn');
-  const vals=check?[d.gradeSeen?x.now:'待查',x.studied,d.gradeSeen?x.gap:'待查']:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),x.forecast??'待核',...(simulated.size||picked.size?[d.gradeSeen?num(x.left):'待查']:[])];
+  const vals=check?[d.gradeSeen?x.now:'待查',x.studied,x.noTarget?'—':d.gradeSeen?x.gap:'待查']:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),x.noTarget?'—':x.forecast??'待核',...(simulated.size||picked.size?[x.noTarget?'—':d.gradeSeen?num(x.left):'待查']:[])];
   html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),...vals.map(ncell),cell(tag)],'expand')+(show?detail(x).replace('colspan="10"','colspan="'+head.length+'"'):'');
  });
  if(unknown.length&&!filter)html+='<tr class="unknown"><td colspan="'+head.length+'"><button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门　核实归属后再计入模块</button></td></tr>';

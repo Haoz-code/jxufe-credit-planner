@@ -41,6 +41,8 @@ node ../work/book.mjs ../work/run/audit.json ../work/run/学分核对.xlsx ../wo
 
 ## 配置
 
+只有选修和限选要求截图时，按截图原样录入 targets 或 requirements，requirement_total 只核对截图项目。没有明确必修目标且原始课程类别一致标明必修时，脚本补充一行仅统计的必修课，noTarget 为 true，目标与差额留空，计入总量但不参加达标率判断。不要用已获分合计反推应修总量。已提供必修要求时仍按本人计划映射。
+
 输入路径相对于 student.json 所在目录。年级和专业是独立字段，不从学号猜测。
 
 | 字段 | 含义 |

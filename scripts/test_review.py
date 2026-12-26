@@ -8,6 +8,25 @@ class Review(unittest.TestCase):
     setUp=Cases.setUp
     write=Cases.write
     audit=Cases.audit
+    def test_elective_screenshot_with_compulsory_courses(self):
+        self.write('s','学期\t课程\t学分\t选课状态\t课程类别\n251\t[A]甲\t2\t正选\t公共课/必修课\n262\t[A]甲\t2\t正选\t公共课/必修课')
+        d=self.run_mode(plan=[],targets={'专业选修':4},requirement_total=4)
+        self.assertEqual(d['unmarked']['num'],0)
+        x=d['summary'][-1]
+        self.assertTrue(x['required'] and x['noTarget'])
+        self.assertEqual((x['now'],x['studied'],x['newNext'],x['num']),(2,2,0,1))
+        self.assertEqual((x['target'],x['forecast'],x['gap']),(None,None,None))
+        self.assertEqual(sum(r['enrolled'] for r in d['summary']),d['enrollment']['credits'])
+    def test_compulsory_ambiguous_stays_unmarked(self):
+        self.write('s','学期\t课程\t学分\t选课状态\t课程类别\n251\t[A]甲\t2\t正选\t公共课/必修课\n252\t[A]甲\t2\t正选\t公共课/选修课')
+        d=self.run_mode(plan=[],targets={'专业选修':4})
+        self.assertEqual(d['unmarked']['num'],1)
+        self.assertEqual(len(d['summary']),1)
+    def test_required_explicit_target_unchanged(self):
+        self.write('s','学期\t课程\t学分\t选课状态\t课程类别\n251\t[A]甲\t2\t正选\t公共课/必修课')
+        d=self.run_mode(plan=[],targets={'必修课':6},mapping={'A':['必修课','示例教学计划']})
+        self.assertEqual(len(d['summary']),1)
+        self.assertEqual((d['summary'][0]['gap'],d['summary'][0]['now']),(4,2))
     def run_mode(self,**kw):
         return self.audit(study_term='261',next_term='262',**kw)
     def previous(self,*,year=2024,size=2,date='2026-01-02',earned=2,units=4):
