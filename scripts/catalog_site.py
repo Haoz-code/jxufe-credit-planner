@@ -7,19 +7,66 @@ from ingest import load,sheets,catalog
 from online import RULES,title,agreement
 from plan import ROOT,REF,norm
 
+CAMPUSES=('蛟桥园','麦庐园','枫林园')
+DAYS='一二三四五六日'
+
+def campus_name(value):
+    text=value.strip().removesuffix('校区')
+    return next((name for name in CAMPUSES if text in (name,name[:-1])), '')
+
+def schedule_title(code,source,listed):
+    # Punctuation varies between the catalog and schedule. Never relax the code check.
+    return agreement(code,source.replace('：',':'),listed.replace('：',':'))
+
+def offerings(rows):
+    """Only export reviewed fields from the public elective schedule, never rooms or people."""
+    groups={}
+    for pos,_,_,number,_,when,where,kind,_ in rows:
+        if kind.strip()!='任选课/公共课':continue
+        campus=campus_name(where)
+        number=number.strip()
+        if not re.fullmatch(r'\d{1,4}',number) or not isinstance(pos,int):continue
+        item=groups.setdefault((campus,number),dict(site=campus,no=number,times=[],lines=[]))
+        if pos not in item['lines']:item['lines'].append(pos)
+        for slot in re.split('[,，;；]',when):
+            # The private timetable can include the room after the closing bracket.
+            m=re.match(r'^\s*([0-9周单双,\- ]+周)\s*([一二三四五六日])\[([\d\-]+)\]',slot)
+            if m:
+                day=m[2]
+                moment=m[1].strip()+' 周'+day+' 第'+m[3]+'节'
+                if moment not in item['times']:item['times'].append(moment)
+    return list(groups.values())
+
+def matching_sections(row,campus='',day=''):
+    site=campus_name(campus) if campus else ''
+    if campus and not site:return []
+    day=day.removeprefix('星期').removeprefix('周')
+    return [b for b in row.get('sections',[]) if b['site'] and (not site or site==b['site'])
+            and (not day or any('周'+day+' ' in t for t in b['times']))]
+
+def totals(rows,campus='',day=''):
+    groups={(r['id'],b['site'],b['no']) for r in rows for b in matching_sections(r,campus,day)}
+    return len({key[0] for key in groups}),len(groups)
+
 def index(library, timetable):
     classes=defaultdict(list)
     for row in load(timetable):
         match=re.match(r'^\[(\d+)\]\s*(.+)$',row[1].strip())
-        if match:classes[match[1]].append((match[2],float(row[2])))
+        if match:classes[match[1]].append((match[2],row))
     rows={}
     def add(k,n,module,credit,scope,line,duplicate=False,grouped=False):
         if not grouped and not re.fullmatch(r'\d{10}',k):raise ValueError('Unexpected course ID '+k)
         key=k,n,module,credit
         tag=title(n)[1]
         via=tag if tag in ('尔雅','智慧树') else '校级慕课' if tag=='慕课' or k.startswith('15') else '校内课'
-        amounts=sorted({v for nm,v in classes[k] if agreement(k,n,nm)})
+        hits=[row for nm,row in classes[k] if schedule_title(k,n,nm)]
+        amounts=sorted({float(row[2]) for row in hits})
         record=rows.setdefault(key,dict(id=k,n=n,m=norm(module),c=credit,t=via,s={},a=amounts))
+        if hits and via=='校内课':
+            record['sections']=offerings(hits)
+            if any(r[7].strip()!='任选课/公共课' for r in hits):record['restricted']=True
+        if any(nm!=n and nm.replace('：',':')==n.replace('：',':') for nm,_ in classes[k]):
+            record['punctuation']=True
         record['s'][scope]=line
         if duplicate:record.setdefault('conflicts',[]).append(scope)
         if grouped:record['bundle']=True
@@ -46,7 +93,7 @@ def index(library, timetable):
     assert sum(r['t']=='尔雅' for r in entries)==91 and sum(r['t']=='智慧树' for r in entries)==71
     assert sum('A' in r['s'] for r in entries)==302 and sum('B' in r['s'] for r in entries)==304
     assert len(notes)==2
-    return dict(date=RULES['catalog_date'],courses=entries,notes=notes)
+    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,campuses=CAMPUSES)
 
 def render(library,timetable):
     data=index(library,timetable)
@@ -58,7 +105,7 @@ def render(library,timetable):
     tpl=tpl.replace('__CAMPUS__',b64encode(art).decode('ascii'))
     return tpl.replace('__COURSES__',raw).strip()+'\n'
 
-def search(query='',year=None,module='',kind='',credit=None,only262=False):
+def search(query='',year=None,module='',kind='',credit=None,only262=False,campus='',day=''):
     """Use only the small, pre-built public data block. No HTML execution or schedule scan."""
     html=(ROOT/'docs/index.html').read_text('utf8')
     courses=json.loads(html.split('<script type="application/json" id="data">',1)[1].split('</script>',1)[0])['courses']
@@ -67,6 +114,10 @@ def search(query='',year=None,module='',kind='',credit=None,only262=False):
         if year and not ('E' in r['s'] or group in r['s']):continue
         if module and norm(module)!=r['m'] or kind and kind!=r['t']:continue
         if credit is not None and r['c']!=credit or only262 and not r['a']:continue
+        if campus or day:
+            sections=matching_sections(r,campus,day)
+            if not sections:continue
+            r=dict(r,sections=sections)
         if query and query.casefold() not in (r['id']+r['n']+r['t']).casefold():continue
         yield r
 
@@ -80,15 +131,31 @@ def main():
     p.add_argument('--kind',default='')
     p.add_argument('--credit',type=float)
     p.add_argument('--only262',action='store_true')
+    p.add_argument('--campus',default='',help='262 校内公共任选课，可填蛟桥、麦庐、枫林或校区全称')
+    p.add_argument('--day',default='',help='上课日，如周三或星期三')
     p.add_argument('--page',type=int,default=1)
     a=p.parse_args()
     if not a.build:
-        rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262))
+        if a.campus and not campus_name(a.campus):p.error('校区未收录，请选蛟桥园、麦庐园或枫林园。')
+        if a.day and not re.fullmatch(r'(?:周|星期)?[一二三四五六日]',a.day):p.error('请填写周一至周日。')
+        rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus,a.day))
         start=12*max(0,a.page-1)
         print(len(rows),'条记录，参考学分以本人教务为准。A 为 2021–2023 级，B 为 2024–2025 级，E 为各年级。')
+        if a.campus or a.day or a.only262:
+            print('262 校内公共任选课（按代码、班次分别去重，网课另查）')
+            for site in [a.campus] if a.campus else CAMPUSES:
+                courses,sections=totals(rows,site)
+                print(campus_name(site),courses,'门',sections,'个班')
+            if not a.campus:print('跨校区去重后共 %d 门、%d 个班'%totals(rows))
+            print('课表 v4 仅供参考，余量及选课资格看教务。')
         for r in rows[start:start+12]:
             refs='、'.join(k+' 第'+str(v)+'行' for k,v in r['s'].items())
             print(r['id'],r['n'],r['m'],r['t'],r['c'],refs,'同码待核' if r.get('conflicts') else '')
+            if r.get('restricted'):print('  课表含非公共任选班次，已排除这些班次。')
+            if r.get('punctuation'):print('  课名全半角冒号不同，已按代码和规范课名对应。')
+            if a.campus or a.day:
+                for b in r['sections']:
+                    print(' ',b['site'],b['no']+'班','、'.join(b['times']) or '时间待核','课表行',*b['lines'])
         if a.year and not 2021<=a.year<=2025:print('本年级只有适用各年级的外校表。')
         return
     page=render((REF/'course-library.json'),REF/'262.json')

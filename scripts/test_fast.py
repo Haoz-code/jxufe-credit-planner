@@ -1,7 +1,7 @@
 """Quick intake, teaching-record priority, and provenance. All students are fictional."""
 import unittest,io
 from contextlib import redirect_stdout
-from catalog_site import search,render
+from catalog_site import search,render,totals,offerings,matching_sections,CAMPUSES
 from online import catalog_match
 from plan import ROOT,REF,norm
 from guide import quick
@@ -65,6 +65,50 @@ class Quick(unittest.TestCase):
         self.assertEqual([x['m'] for x in search('创造学',2024)],['哲学、思维与语言'])
         self.assertEqual(len(list(search(kind='尔雅'))),91)
         self.assertTrue(all(r['a'] and r['c']==1 for r in search(credit=1,only262=True)))
+    def test_campus_totals(self):
+        rows=list(search())
+        self.assertEqual(totals(rows),(99,467))
+        self.assertEqual([totals(rows,c) for c in CAMPUSES],[(84,224),(82,195),(33,48)])
+        cohort=list(search(year=2023))
+        self.assertEqual(totals(cohort),(97,463))
+        self.assertEqual([totals(cohort,c) for c in CAMPUSES],[(82,222),(80,193),(33,48)])
+        self.assertEqual(totals(search(year=2024,campus='麦庐园校区')),(82,195))
+        self.assertEqual(totals(search(year=2023,campus='麦庐',day='周三')),(11,16))
+    def test_campus_scope(self):
+        self.assertEqual(totals(search('创造学')),(1,39))
+        self.assertEqual(totals(search('创造学',campus='枫林园',day='星期二')),(1,3))
+        r,=search('创造学',year=2023,campus='麦庐',day='周三')
+        self.assertEqual([s['no'] for s in r['sections']],['019','020','029'])
+        self.assertEqual(r['sections'][0]['times'],['1-12周 周三 第1-2节'])
+        self.assertEqual(r['sections'][0]['lines'],[1135])
+        self.assertEqual(list(search('创造学',campus='蛟桥',day='三')),[])
+        self.assertFalse(list(search(campus='未收录校区')))
+        self.assertFalse(list(search(year=2026,campus='麦庐')))
+    def test_campus_restricted_and_online(self):
+        for t in ['尔雅','智慧树','校级慕课']:
+            self.assertFalse(list(search(campus='蛟桥',kind=t)))
+            self.assertTrue(list(search(kind=t,only262=True)))
+        item,=search('习近平党建思想',year=2023,only262=True)
+        self.assertTrue(item['restricted'])
+        self.assertFalse(list(search('习近平党建思想',campus='麦庐')))
+        item,=search('1005601312',year=2023,campus='枫林')
+        self.assertTrue(item['punctuation'])
+        self.assertEqual(item['sections'][0]['lines'],[4745])
+    def test_campus_privacy_and_repeats(self):
+        first=[3,'[1111111111]测试','1','001','老师甲','1-8周 二[3-4]不公开教室','蛟桥园校区','任选课/公共课','不公开名单']
+        second=first[:]
+        second[0],second[5]=4,'9-12周 三[3-4]'
+        missing=first[:]
+        missing[0],missing[3],missing[6]=5,'002',''
+        bare=first[:]
+        bare[0],bare[3],bare[5]=6,'003','1-8周 []'
+        x={'id':'test','sections':offerings([first,first,second,missing,bare])}
+        self.assertEqual(totals([x,x]),(1,2))
+        self.assertEqual(totals([x],day='二'),(1,1))
+        self.assertEqual(totals([x],day='三'),(1,1))
+        self.assertEqual(matching_sections(x)[0]['lines'],[3,4])
+        self.assertNotIn('不公开',str(x))
+        self.assertNotIn('老师甲',str(x))
     def test_offline_artwork(self):
         from base64 import b64decode
         page=(ROOT/'docs/index.html').read_text('utf8')

@@ -146,6 +146,39 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 @media(max-width:389px){.scene{right:-22px}.lede{font-size:11px}}
 @media(max-width:359px){dialog{padding:19px}dialog h2{font-size:18px;margin-right:27px}.scene{mask-image:linear-gradient(to right,transparent 45%,black 68%)}tr{gap:8px 10px}td:nth-child(4){white-space:nowrap}.grade,.tag{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){button,.find{transition:color .14s,background-color .14s,box-shadow .14s}}
+.campuses{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#fffcf8;padding:12px 21px}
+.campus-label{color:var(--ink);font-size:14px;font-weight:700;line-height:1.45}
+#campusTotal{display:block;color:var(--muted);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+#sites{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+#sites button{font-size:14px;border:1px solid transparent;padding:6px 11px;border-radius:9px;white-space:nowrap;min-height:37px}
+#sites button[aria-pressed=true]{background:var(--blush);border-color:#edc4cb;color:var(--accent);font-weight:bold}
+#sites small{font-size:12px;color:var(--muted);padding-left:5px;font-variant-numeric:tabular-nums}
+#sites button:hover{color:var(--accent);background:#fef1ec}
+#sites [aria-pressed=true] small{color:inherit}
+.site-info{display:block;color:#77533a;font-size:12px;line-height:1.5;margin-top:3px}
+.site-info.restricted{color:#9a3c21}
+.schedule{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.schedule h3{font-size:14px;padding:9px 12px;color:var(--accent);background:#fdf2ef}
+.class-list{max-height:245px;overflow:auto;overscroll-behavior:contain}
+.period{font-size:13px;padding:10px 12px;line-height:1.55;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.period+.period{border-top:1px solid var(--line)}
+.period small{font-size:11px;color:var(--muted);white-space:nowrap}
+.period b{font-size:13px;display:block}
+#empty p{max-width:36em;margin:auto}
+#empty button{max-width:95%}
+.bar>.flex{flex-wrap:wrap}
+@media(max-width:1080px){.campuses{padding:11px 15px;gap:10px}#sites{gap:3px}#sites button{padding:5px 7px}}
+@media(max-width:690px){
+ .campuses{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 11px 10px}
+ .campus-label{font-size:13px}#campusTotal{display:inline-block;font-size:12px;margin-left:8px}
+ #sites{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:3px}
+ #sites button{font-size:13px;padding:4px 2px;min-height:34px}#sites button:first-child{padding:4px 9px}
+ #sites small{font-size:11px;padding-left:4px}
+ .campuses .sel{min-height:32px;font-size:12px}.campuses select{height:30px}
+ .site-info{font-size:11px}.period{padding:9px}.class-list{max-height:204px}
+ .bar>.flex{min-width:0}.bar h2{font-size:15px}#reset{flex:none}.bar{gap:6px}
+}
+@media(max-width:375px){#campusTotal{display:block;margin:0}#sites button{font-size:12px}#sites button:first-child{padding:4px 6px}.period{gap:4px}.period small{font-size:10px}}
 </style>
 </head>
 <body>
@@ -169,7 +202,7 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 <section class="layout" id="results">
 <aside>
 <section class="panel side"><h2>课程模块</h2><div id="modules"></div></section>
-<section class="tips sidehint"><h3><i data-icon="bulb"></i>选课小提示</h3>课程库只说明归属，不代表本学期开放选课。点课名可以查看来源、适用年级及认定提示。</section>
+<section class="tips sidehint"><h3><i data-icon="bulb"></i>选课小提示</h3>校区旁是课程门数。同一门课可在多个校区开班，合计只算一门。点课名看班号、上课时间和课表行号。</section>
 </aside>
 <section class="panel">
 <div class="filters"><div class="tabs" id="types" role="group" aria-label="授课类型"></div>
@@ -178,6 +211,11 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 <label class="sel"><select id="credits" aria-label="参考学分"><option value="">全部学分</option></select><i data-icon="down"></i></label>
 <label class="switch"><input type="checkbox" id="term">仅看 262 课表</label>
 </div></div>
+<div class="campuses" id="campusPanel">
+<div class="campus-label">262 校内任选<span id="campusTotal" aria-live="polite"></span></div>
+<div id="sites" role="group" aria-label="上课校区"></div>
+<label class="sel"><select id="day" aria-label="上课星期"><option value="">不限星期</option></select><i data-icon="down"></i></label>
+</div>
 <div class="bar"><div class="flex" aria-live="polite"><h2 id="heading">全部课程</h2><span id="count"></span></div><button class="mini" id="reset"><i data-icon="reset"></i>重置筛选</button></div>
 <div id="note" hidden></div>
 <div id="more" hidden></div>
@@ -217,11 +255,68 @@ mods.forEach((m,i)=>{menu.add(new Option(m,i));group.insertAdjacentHTML('beforee
 tabs.innerHTML=kinds.map((m,i)=>'<button data-kind="'+i+'">'+m+'</button>').join('');
 let category=0,kind=0,onlySaved=false,current=1,order=0;
 const pageSize=15;
+const sites=$('#sites'),day=$('#day'),termBox=$('#term');
+let campus='',explicitTerm=false;
+for(const d of '一二三四五六日'){
+ if(list.some(x=>(x.sections||[]).some(b=>onDay(b,d))))day.add(new Option('周'+d,d));
+}
+for(const name of ['',...data.campuses]){
+ const b=document.createElement('button');b.dataset.site=name;b.textContent=name||'不限';
+ if(name)b.append(document.createElement('small'));sites.append(b);
+}
+function onDay(b,d){return !d||b.times.some(t=>t.includes('周'+d+' '))}
+function sections(x,site=campus,d=day.value){
+ return (x.sections||[]).filter(b=>b.site&&(!site||site===b.site)&&onDay(b,d));
+}
+function counts(rows,site){
+ const courses=new Set(),classes=new Set();
+ for(const x of rows)for(const b of sections(x,site)){
+  courses.add(x.id);classes.add([x.id,b.site,b.no].join('|'));
+ }
+ return [courses.size,classes.size];
+}
+function scoped(){return !!(campus||day.value)}
+function clearSite(){campus='';day.value=''}
+function updateSites(rows){
+ const [n,k]=counts(rows,campus);
+ $('#campusTotal').textContent=n+' 门 · '+k+' 个班';
+ sites.querySelectorAll('button').forEach(b=>{
+  const name=b.dataset.site;
+  b.setAttribute('aria-pressed',name===campus);
+  if(!name)return;
+  const [a,z]=counts(rows,name),label=name+'校区，'+a+' 门，'+z+' 个班';
+  b.querySelector('small').textContent=a+'门';b.title=label;b.setAttribute('aria-label',label)
+ });
+}
+function campusLine(x){
+ if(x.t!=='校内课')return '';
+ const bs=sections(x);
+ if(!bs.length)return x.restricted?'<span class="site-info restricted">非公共任选班次 · 请核实</span>':x.a.length?'<span class="site-info">校区待核</span>':'';
+ const names=data.campuses.filter(n=>bs.some(b=>b.site===n)).join(' / ');
+ return '<span class="site-info">'+esc(names)+' · '+bs.length+' 个班</span>';
+}
+function classLabel(b){
+ return b.site+' '+b.no+' 班';
+}
+function timeLabel(b){return b.times.join('、')||'上课时间待核'}
+function schedule(x){
+ const bs=sections(x);
+ if(!bs.length)return '';
+ const rows=bs.map(b=>'<div class="period"><div><b>'+esc(classLabel(b))+'</b>'+esc(timeLabel(b))+'</div><small>第 '+esc(b.lines.join('、'))+' 行</small></div>').join('');
+ return '<section class="schedule"><h3>262 课表 v4 · '+(scoped()?'符合筛选的':'公共任选')+' '+bs.length+' 个班</h3><div class="class-list" tabindex="0" aria-label="上课班次">'+rows+'</div></section>';
+}
 function view(reset=true){
  if(reset)current=1;
- const y=scope(),c=$('#credits').value,q=norm($('#q').value),term=$('#term').checked;
- const pool=list.filter(x=>(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t==kinds[kind])&&(!c||x.c==Number(c))&&(!onlySaved||favorite.has(key(x)))&&(!term||x.a.length));
- const items=category?pool.filter(x=>x.m===mods[category]):pool;
+ const y=scope(),c=$('#credits').value,q=norm($('#q').value);
+ const hideSites=kind>1||y==='E';
+ $('#campusPanel').hidden=hideSites;
+ if(hideSites)clearSite();
+ const term=termBox.checked=explicitTerm||scoped();
+ const base=list.filter(x=>(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t==kinds[kind])&&(!c||x.c==Number(c))&&(!onlySaved||favorite.has(key(x)))&&(!term||x.a.length));
+ const inModule=x=>!category||x.m===mods[category];
+ if(!hideSites)updateSites(base.filter(inModule));
+ const pool=scoped()?base.filter(x=>sections(x).length):base;
+ const items=pool.filter(inModule);
  if(order)items.sort((a,b)=>order*(a.c-b.c));
  const size=items.length,pages=Math.max(1,Math.ceil(size/pageSize));
  current=Math.min(current,pages);
@@ -239,7 +334,9 @@ function view(reset=true){
  if(!y)notes.push('不同年级的课程归属可能不同。请选择入学年级，查看适用记录。');
  if(y=='E')notes.push('校内表暂未覆盖该年级，仅显示标注适用各年级的外校网课。');
  if(y=='B'&&category==1)notes.push('2024–2025 级表未单列发展指导，请按本人培养方案核实。');
- if(term)notes.push('仅显示与 262 学期课表 v4 的代码、课名相符的记录，不代表实时余量或选课资格。');
+ if(scoped())notes.push('只看 262 课表 v4 的校内公共任选班次。点课名查时间，余量和资格看教务。');
+ else if(term)notes.push('262 课表 v4 有对应记录，含非任选课。请核对班次和选课资格。');
+ if(kind>1)notes.push('网课单列，课表登记校区不代表线下上课地点。');
  if(kind>=3)notes.push('外校网课的共享上限和具体抵扣由学校认定。');
  if(onlySaved)notes.push('收藏保存在当前浏览器，仍受筛选条件限制，不代表已选课。');
  $('#note').hidden=!notes.length;$('#note').textContent=notes.join(' ');
@@ -249,10 +346,13 @@ function view(reset=true){
  $('#rows').innerHTML=items.slice((current-1)*pageSize,current*pageSize).map(x=>{
  const bad=x.conflicts&&(!y||x.conflicts.includes(y));
  const f=favorite.has(key(x));
- return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button></td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+grade(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
+ return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button>'+campusLine(x)+'</td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+grade(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
  }).join('');
  $('table').hidden=!size;$('#empty').hidden=!!size;
- $('#empty p').textContent=onlySaved&&!favorite.size?'暂无收藏，点课程旁的星星即可收藏。':'没有符合条件的课程，可以换个关键词或重置筛选。';
+ const elsewhere=scoped()&&base.some(inModule);
+ $('#empty p').textContent=onlySaved&&!favorite.size?'暂无收藏，点课程旁的星星即可收藏。':elsewhere?'当前校区或星期没有匹配的校内任选班次。可取消校区和星期限制，继续查这门课的归属。':'没有符合条件的课程，可以换个关键词或重置筛选。';
+ $('#empty button').dataset.action=elsewhere?'clearSite':'reset';
+ $('#empty button').textContent=elsewhere?'取消校区和星期限制':'重置筛选';
  let btn=(i,s,d=false)=>'<button data-page="'+i+'" '+(i===current?'aria-current="page"':'')+(d?' disabled':'')+'>'+s+'</button>';
  let html=btn(current-1,'上一页',current===1);
  for(let i=1,prev=0;i<=pages;i++){if(i!==1&&i!==pages&&Math.abs(i-current)>1)continue;if(i>prev+1)html+='<span>…</span>';html+=btn(i,i);prev=i}
@@ -265,17 +365,23 @@ async function copy(text){try{await navigator.clipboard.writeText(text);notify('
  const el=document.createElement('textarea');el.value=text;el.style.cssText='position:fixed;left:0;bottom:0';(dialog.open?dialog:document.body).appendChild(el);el.select();
  try{if(!document.execCommand('copy'))throw Error();notify('已复制')}catch{window.prompt('请手动复制',text)}finally{el.remove()}
 }}
-function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;dialog.showModal()}
+function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;dialog.showModal();dialog.scrollTop=0}
 function show(x){
  const refs=Object.entries(x.s).map(([k,v])=>({A:'2021–2023 级校内表',B:'2024–2025 级校内表',E:'外校网课表'}[k])+' 第 '+v+' 行').join('、');
  const warn=[];
  if(x.conflicts)warn.push('2024–2025 级表中同一代码还对应其他课名，请同时核对名称并咨询教务。');
  if(x.bundle)warn.push('原表合并列示多个代码，请核对具体课名和对应代码。');
+ if(x.restricted)warn.push('课表包含非公共任选班次，未计入校区统计。请向教务核实能否选修。');
+ if(x.punctuation)warn.push('原表课名的冒号全半角不同，已按相同代码和规范课名对应。');
+ if(x.sections?.some(b=>!b.site))warn.push('校区不明确的班次未计入校区统计。');
+ if(x.t!=='校内课')warn.push('网课的登记校区不代表线下上课地点。');
  if(x.t=='校级慕课')warn.push('核对当学期校内对应课程，避免重复选修。');
  if(x.s.E)warn.push('261、262 学期附件 3 提到外校网课共享 2 学分上限，具体适用范围与额度分配请向教务处核实。');
  const fields=[['课程代码',x.id],['所属模块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],['适用年级',grade(x)],['262 课表',x.a.length?'有对应记录，课表 '+x.a.join(' / ')+' 分':'未找到代码和课名同时匹配的记录'],['课程库来源',refs]];
- modal(x.n,'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p class="tips">'+warn.join('')+'学分以教务系统实际显示为准。分类按适用课程库展示，具体认定看本人培养方案。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
- $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+grade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+refs+'。实际学分以教务系统为准。');
+ modal(x.n,'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+schedule(x)+'<p class="tips">'+warn.join('')+'学分以教务系统实际显示为准。分类按适用课程库展示，具体认定看本人培养方案。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
+ const extra=sections(x).map(b=>classLabel(b)+' · '+timeLabel(b)+'（课表第 '+b.lines.join('、')+' 行）');
+ const lines=extra.length?'\n262 课表 v4'+(scoped()?'（已筛选）':'')+'\n'+extra.join('\n'):'';
+ $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+grade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+refs+lines+'\n'+warn.join('')+'实际学分及资格以教务系统为准。');
 }
 $('#rows').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -288,14 +394,20 @@ $('#rows').onclick=e=>{
 };
 $('#q').oninput=()=>view();
 $('#clear').onclick=()=>{$('#q').value='';view();$('#q').focus()};
-$('#credits').onchange=$('#term').onchange=$('#year').onchange=()=>view();
+$('#credits').onchange=day.onchange=$('#year').onchange=()=>view();
+termBox.onchange=()=>{explicitTerm=termBox.checked;if(!explicitTerm)clearSite();view()};
+sites.onclick=e=>{const b=e.target.closest('[data-site]');if(b){campus=b.dataset.site;view()}};
 menu.onchange=()=>{category=+menu.value;view()};
 group.onclick=e=>{const b=e.target.closest('button');if(b){category=+b.dataset.module;view()}};
 tabs.onclick=e=>{const b=e.target.closest('button');if(b){kind=+b.dataset.kind;view()}};
 $('#saved').onclick=()=>{onlySaved=!onlySaved;view()};
 $('#sort').onclick=()=>{order=order===0?1:order===1?-1:0;view()};
 $('.pager').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;current=+b.dataset.page;view(false);$('#results').scrollIntoView({block:'start'})};
-$('#reset').onclick=$('#empty button').onclick=()=>{$('#q').value=$('#credits').value='';category=kind=order=0;onlySaved=$('#term').checked=false;view()};
+$('#reset').onclick=()=>{$('#q').value=$('#credits').value='';category=kind=order=0;onlySaved=explicitTerm=false;clearSite();view()};
+$('#empty button').onclick=()=>{
+ if($('#empty button').dataset.action==='clearSite'){clearSite();view()}
+ else $('#reset').click()
+};
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 $('#audit').onclick=()=>{
