@@ -2,22 +2,53 @@
   <img src="./assets/readme/jxufe-logo.jpg" width="288" alt="江西财经大学">
 </p>
 
-<h1 align="center">江财学分规划与选课助手</h1>
+<h1 align="center">江财学分统计与选课助手</h1>
 
 ## 项目简介
 
-这款 AI 技能帮**江西财经大学本科生**核对毕业学分、规划选课。你能在一份 Excel 里看到**每类已拿多少学分、分别来自哪些课、还差多少分**。
+**我已经拿了多少学分？哪一类还没修够？每门课算了几分？**
 
-把教务系统里的毕业学分要求、有效成绩和选课结果发给助手，它会按你的年级和专业核算，估算本学期或下学期能否修够。再发当学期的开课表和选课通知，还能查哪些课可以补、什么时候选、是否撞课。
+这款免费 AI 技能帮**江西财经大学本科生**对照自己的毕业要求统计学分。打开 Excel 的「学分总览」看各类还差多少，点「课程明细」看每门课归到哪类、计了几分、依据是什么。相同课程代码只算一次，归属不明的先列为「未标记」。
 
-**[下载技能](#第一次怎么用)**　·　**[开始自查](#第一次自查)**　·　**[看结果图](#先看一份结果)**　·　**[下载示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.2/jxufe-example.xlsx)**
+只统计已获学分，发有效成绩就行。要查缺口，再发毕业学分要求。补上选课结果，还能分开看**本学期在学**和**下学期已选**，两者都不算已获学分。
+
+**选课时**，可以对照当期开课表和自己的课表，查能补哪门、哪个班不撞课。发当期选课通知，还能问哪天开始选、什么时候截止。
+
+**[下载技能](#第一次怎么用)**　·　**[开始自查](#第一次自查)**　·　**[看结果图](#先看一份结果)**　·　**[下载示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.11.0/jxufe-example.xlsx)**
+
+<p align="center">
+  <img src="./assets/readme/credits-explained.webp" width="580" alt="示例中美育要求 2 学分，《中国书法》已获 1.5 分，完成 75%，还差 0.5 分。">
+  <br><sub>以上为试算示例。你的学分要求以本年级、本专业的培养方案为准。</sub>
+</p>
 
 <details>
-<summary>一图看懂 · 还差 4 学分，为什么可能只用再选 1 分？</summary>
+<summary>展开项目概览图 · 可以直接转发给同学</summary>
 
-<img src="./assets/readme/wechat-overview.webp" width="540" alt="专业选修差 3 分且正在修，通识选修差 1 分还没选。若在学的课通过并获认定，只需再补 1 分通识选修。">
+<img src="./assets/readme/wechat-overview.webp" width="510" alt="假设美育要求 2 分，《中国书法》已获 1.5 分，占要求的 75%，还差 0.5 分。在学和下学期已选单独列出。">
 
-想发给同学？把这张图和[项目链接](https://github.com/Haoz-code/jxufe-credit-planner)一起转发就好。图中是假设的学分缺口，下方的 Excel 示例另用两门通识课演示。
+想发给同学？把这张图和[项目链接](https://github.com/Haoz-code/jxufe-credit-planner)一起转发就好。图里的数字可以在[示例 Excel](#先看一份结果)里核对。
+
+</details>
+
+<details>
+<summary>选课助手怎么用 · 美育还差 0.5 分，能选哪门、会不会撞课？</summary>
+
+**试着这样问**
+
+> 我是 2023 级，262 学期在蛟桥园。美育还差 0.5 分，第 3–8 周周二第 6–7 节已经有课。有哪些课可以补？帮我排除冲突的班次。
+
+**用示例课表试查的结果**
+
+| 可查的美育课 | 班次时间 | 对照你提供的时段 |
+| --- | --- | --- |
+| 《围棋艺术》003 班，1 学分 | 第 9–16 周，周五第 1–2 节 | 未见冲突，可以考虑 |
+| 《刺绣入门》002 班，1 学分 | 第 1–8 周，周二第 6–7 节 | 第 3–8 周撞课 |
+
+<img src="./assets/readme/selection-example.webp" width="510" alt="按美育缺口、校区和时段筛选，围棋艺术 003 班未见冲突，刺绣入门 002 班在第 3 至 8 周冲突。">
+
+这里用虚构的个人课表对照 262 学期开课表 v4 第 1199、2484 行和 2021–2023 级通识课程库。换学期请发当期课表，换年级或专业要重新查课程归属。只问撞课无需成绩单。
+
+助手不会替你选课。名额、选课资格、考试安排和最终认定要到教务系统核实。
 
 </details>
 
@@ -29,9 +60,9 @@
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.2/jxufe-credit-planner-v1.10.2.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.2/jxufe-credit-planner-v1.10.2.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.2/jxufe-credit-planner-root-v1.10.2.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.11.0/jxufe-credit-planner-v1.11.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.11.0/jxufe-credit-planner-v1.11.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.11.0/jxufe-credit-planner-root-v1.11.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
@@ -123,7 +154,7 @@
 
 ## 先看一份结果
 
-打开助手发来的 `.xlsx` 附件，用 Excel 或 WPS 查看底部两张表。**[下载这份课程库试算表](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.2/jxufe-example.xlsx)**
+打开助手发来的 `.xlsx` 附件，用 Excel 或 WPS 查看底部两张表。**[下载这份课程库试算表](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.11.0/jxufe-example.xlsx)**
 
 **学分总览**　按 2023 级适用的通识课程库试算。假设美育和发展指导各要求 2 分，《中国书法》已通过，《创造学》正在修。现在美育差 **0.5 分**。发展指导目前差 **2 分**，若《创造学》通过并获认定，就只差 **0.5 分**。
 
@@ -138,6 +169,8 @@
 看见「未标记」，可以从「培养方案 → 查看教学计划表」补发模块标题和对应课程行。下次出分后，把这次的 Excel 原件和最新成绩发给助手，就能对比变化。只提供了部分毕业要求时，结果也只覆盖这些项目，最终认定以学校为准。
 
 [选课附件怎么挑](./references/manual.md#选课附件怎么挑)　·　[常见问题](./references/manual.md#常见问题)
+
+校园版白龙娘插图受 [ZipZipPipe《大AI和小AI们》](https://www.bilibili.com/video/BV1tE9XBbErS/) 中的 GPT 拟人形象启发，使用 AI 重新绘制。本项目由同学自制，与学校及 OpenAI 无官方关联。
 
 <!-- project-page-only -->
 ## 试用反馈

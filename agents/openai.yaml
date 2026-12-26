@@ -1,4 +1,4 @@
 interface:
-  display_name: "江财学分规划与选课助手"
-  short_description: "自查学分、用上次 Excel 对比进度、核对网课额度和选课安排"
-  default_prompt: "请用 $jxufe-credit-planner 阅读我提供的选课安排和课程材料。选课问题直接回答并标出依据，核对学分时默认自查，想看变化再对比。给我两页 Excel，同码课程只列一次。"
+  display_name: "江财学分统计与选课助手"
+  short_description: "查每类已获学分、还差几分和计入的课程，也能查选课时间和撞课"
+  default_prompt: "请用 $jxufe-credit-planner 统计我已获得的学分。有毕业要求时，列出每类还差几分、哪些课计入、各计多少。同码课程只算一次，在学和下学期已选分开看。给我两页 Excel。只问选课时直接回答并标明依据。"

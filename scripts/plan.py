@@ -308,7 +308,7 @@ def build(cfg,base):
     valid=sum(r['status']=='已获分' for r in rows)
     if 'grade_count' in cfg and valid!=cfg['grade_count']:raise ValueError('有效成绩门数不符')
     grade_seen=any(x['role']=='grades' and x['got'] is not None for x in hist)
-    if not grade_seen:issues.insert(0,['缺少有效成绩','材料不足','未读取到获得学分证据，实得信息待补。仅按正选规划。'])
+    if not grade_seen:issues.insert(0,['缺少有效成绩','材料不足','缺少“获得学分”记录，只统计已选课程，实际拿到的学分待核实。'])
     current=[x for x in good if semester and x['term']==semester]
     limit=amount(cfg['external_cap']) if cfg.get('external_cap') is not None else None
     budget=total(r['usable'] for r in rows if r['id'].startswith('16'))

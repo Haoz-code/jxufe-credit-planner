@@ -97,7 +97,7 @@ head(s,6,['毕业模块','要求','已计','未获分正选','待核','实得差
 stripe(s,7,se,'K',31);
 if(!d.summary.length)one(s,'B7','毕业要求待补');
 init(c,[171,260,73,78,108,88,91,77,80,76,90,101,85,126,395,174,160,90,94,105,127,97],ce,'每门课计了多少分','黄色栏可更新认定和上限。未标记课程请到“未标记”表补充归属。单门占比按实际计入的学分计算。');
-const ch=['所属模块','课程名称','课面','实得','修读状态','认定','可计上限','已计','未获分正选','待核','占要求','占已计','学期','课程代码','归属依据','记录位置','选课学期','正选标记','历次正选','规划可计','对照分类','已获分标记'];
+const ch=['所属模块','课程名称','课面','实得','修读状态','认定','可计上限','已计','未获分正选','待核','占要求','占已计','学期','课程代码','归属依据','记录位置','选课学期','正选标记','历次正选','预计计入','对照分类','已获分标记'];
 head(c,6,ch);
 c.getRangeByIndexes(6,1,d.rows.length,ch.length).values=d.rows.map(x=>[x.module,x.name,x.credit,x.got??'—',x.status,x.module==='未标记'?'未标记':x.hold?'待核':'计入',x.allow,null,null,null,null,null,x.term,x.id,x.why,x.ref,x.history,x.repeat?1:0,null,null,x.ledger,null].map(safe));
 table(c,'W',ce,'CourseParts',ch,43);
@@ -132,10 +132,10 @@ for(let [j,x] of d.summary.entries()){
  '=IF(C'+i+'>0,MAX(0,ROUND(C'+i+'-D'+i+',6)),"—")',
  '=IF(C'+i+'>0,MAX(0,ROUND(C'+i+'-D'+i+'-E'+i+',6)),"—")',
  '=IF(C'+i+'>0,MIN(1,D'+i+'/C'+i+'),"—")',
- '=IF(OR(C'+i+'<=0,COUNT(C'+i+')=0),"缺要求",IF(G'+i+'=0,"已满足",IF(H'+i+'=0,"规划已够",IF(F'+i+'>0,"认定待核",'+(!d.gradeSeen?'"缺成绩"':x.required?'"学校安排"':unresolved?'"先核实"':'"有缺口"')+'))))']];
+ '=IF(OR(C'+i+'<=0,COUNT(C'+i+')=0),"缺要求",IF(G'+i+'=0,"已满足",IF(H'+i+'=0,"预计达标",IF(F'+i+'>0,"认定待核",'+(!d.gradeSeen?'"缺成绩"':x.required?'"学校安排"':unresolved?'"先核实"':'"有缺口"')+'))))']];
 }
 num(s,'C7:H'+se);num(s,'I7:I'+se,'0%');range(s,'J7:J'+se).format.horizontalAlignment='center';
-for(const [val,bg,fg] of [['已满足',mint,teal],['有缺口',rose,red],['先核实',amber,'#835302'],['规划已够','#DFEDFF','#1B5597'],['认定待核',amber,'#80510D'],['缺要求',rose,red]])mark(s,'J7:J'+se,'J7="'+val+'"',bg,fg);
+for(const [val,bg,fg] of [['已满足',mint,teal],['有缺口',rose,red],['先核实',amber,'#835302'],['预计达标','#DFEDFF','#1B5597'],['认定待核',amber,'#80510D'],['缺要求',rose,red]])mark(s,'J7:J'+se,'J7="'+val+'"',bg,fg);
 const paired=!!d.study?.term,checking=d.mode==='check';
 const alert=d.rejected.length?'有 '+d.rejected.length+' 条资料待补，合计仅含已核对行。见“未标记”表。':!d.enrollment.codes?'没有有效正选，暂无法判断已选覆盖。':!d.gradeSeen?'未提供有效成绩，只能核对正选。':'本学期待核。此页汇总全部有效正选，不等于本学期在学。';
 init(sel,[182,86,90,84,92,94,97,107,125,304],se+10,paired?d.year+'级 '+d.major+(checking?'   当前学分自查':'   学分变化对比'):d.profile+'   历次正选统计',paired?d.study.brief:d.scope+'　｜　'+alert,true);
@@ -144,7 +144,7 @@ const budgetLimit=d.limit!=null?("'实得与待核'!E"+(foot+1)+">'实得与待�
 const affected=new Set(d.rows.filter(x=>x.id.startsWith('16')).map(x=>x.module));
 const end=se+2,ux=se+1;
 if(!paired){
-head(sel,6,['模块','要求','已选门数','历次正选','已计实得','规划未获分','认定待核','账面差额','选课判断','核对提示']);
+head(sel,6,['模块','要求','已选门数','历次正选','已计实得','未获分正选','认定待核','账面差额','选课判断','核对提示']);
 stripe(sel,7,se,'K',33);
 for(const [j,x] of d.summary.entries()){
  const i=j+7;one(sel,'B'+i,x.module);
