@@ -3,6 +3,7 @@ import argparse,json,re,collections
 from pathlib import Path
 from timing import times
 from study import split_periods,rank
+from modes import scope,progress
 from enrollment import resolve_selection,reconcile
 from offers import screen
 from ingest import term as canonical_term
@@ -93,6 +94,21 @@ def build(cfg,base):
                 r['role']=role
                 if role=='selection':r['got']=None
                 hist.append(r)
+    mode,dropped=scope(cfg,hist,rejected)
+    checking=mode=='check'
+    cfg=dict(cfg,mode=mode)
+    if checking:
+        semester=canonical_term(cfg.get('study_term',''))
+        active={semester} if semester else set()
+        cfg.update(term=semester,next_term='',advice=[],alerts=cfg.get('check_alerts',[]),
+                   scope='当前学分自查',sources=cfg.get('check_sources',[]),
+                   coverage=cfg.get('check_coverage','按所提供的成绩和修读记录核对'))
+        notes={}
+    elif cfg.get('study_term') and not semester and cfg.get('next_term'):
+        semester=canonical_term(cfg['next_term'])
+    cutoff=rank(canonical_term(cfg.get('study_term','')))
+    if cutoff and any(rank(r['term']) and rank(r['term'])>cutoff and (r['got'] or 0)>0 for r in hist):
+        raise ValueError('有效成绩晚于当前学期，请核对成绩和学期')
     good,operation_counts,blocked,ambiguous=resolve_selection(hist,issues)
     for r in good:groups[r['id']].append(r)
     for r in hist:
@@ -100,8 +116,6 @@ def build(cfg,base):
     for r in rejected:
         if r['id']:blocked.add(r['id'])
         issues.append([r['name'] or r['id'] or '待补课程','资料待补',r['ref']+' · '+r['reason']+'，该行未进入总量。'])
-    if cfg.get('selection_count') is not None and len(good)!=cfg['selection_count']:
-        raise ValueError(f"有效正选条数与原表不一致，读取 {len(good)} 条。请核对分页、班号和退选状态")
     if any(x['role']=='selection' for x in hist) and not good:
         issues.append(['正选记录','未确认正选','本次正选原表未发现最终有效的课程，请核对当前学期和状态。'])
     if not groups:raise ValueError('没有可识别的有效正选或成绩，不能把材料不足当成 0 分。请核对状态、代码、学分和表头。')
@@ -182,7 +196,8 @@ def build(cfg,base):
         rows.append(dict(id=k,name=n,credit=c,got=got,term=r['term'],kind=kind,module=m,why=why,hold=hold,status=st,allow=allow,
             ledger='两表都有' if sel and grades else '只见成绩' if grades else '只见正选' if sel else '计划条目',
             gradeRef=g['ref'] if g else '',selectionRef=latest['ref'] if sel else '',repeat=len(sel),ref=r['ref'],teacher=latest['teacher'],history='、'.join(a['term'] for a in sel),section=latest['section'],time=latest['time']))
-    if set(fixes)-set(groups):raise ValueError('补充代码未见于本人资料 '+','.join(sorted(set(fixes)-set(groups))))
+    unmatched=set(fixes)-set(groups)-dropped
+    if unmatched:raise ValueError('补充代码未见于本人资料 '+','.join(sorted(unmatched)))
     pair_data=load(path(cfg['pair_file'])) if cfg.get('pair_file') else load(REF/'pairs.json') if semester=='262' else []
     pairs=sorted({tuple(sorted((str(a),str(b)))) for a,b in pair_data if a!=b})
     skip={k for k,ar in groups.items() if any(x['role']!='missing' for x in ar)}|set(cfg.get('exclude',[]))
@@ -237,7 +252,7 @@ def build(cfg,base):
     skip.update(required_ids)
     skip.update(r['id'] for r in rejected if r['id'])
     data=[]
-    if semester and campus and any(not x['required'] and x['planGap'] for x in summary):
+    if not checking and semester and campus and any(not x['required'] and x['planGap'] for x in summary):
         if cfg.get('schedule_term') and canonical_term(cfg['schedule_term'])!=semester:
             issues.append(['排课','课表学期不符','没有使用其他学期的班次，请核实课表文件与学期。'])
         elif cfg.get('schedule'):
@@ -249,7 +264,7 @@ def build(cfg,base):
     doubtful=any(r['role']=='selection' and r['term'] in ('',semester) for r in rejected)
     doubtful=doubtful or any(term==semester for term,k in ambiguous)
     doubtful=doubtful or any(not r['term'] or r['id'] in blocked for r in good if r['term'] in ('',semester))
-    candidates,options,conflicts,screening=screen(data,summary=summary,current=current,skip=skip,byname=byname,match=match,
+    candidates,options,conflicts,screening=([],[],[],{}) if checking else screen(data,summary=summary,current=current,skip=skip,byname=byname,match=match,
         compulsory=compulsory,pairs=pairs,issues=issues,semester=semester,campus=campus,unresolved=unresolved,
         enrollment_known=bool(good),confirmed_empty=cfg.get('current_empty') is True,uncertain_events=doubtful,
         async_ids=set(map(str,many('async_ids'))))
@@ -265,20 +280,26 @@ def build(cfg,base):
         questions.append(f"我是 {year} 级{major}学生。以下 {len(web)} 门外校网课是否共用学分上限？共可计多少学分，如何在模块间分配？")
         for r in web:
             questions.append(f"{r['term']} 学期　{r['id']}　{r['name']}　{r['credit']:g} 学分　课程库列为{r['module']}")
-    if len(good) and not semester:
+    if len(good) and not semester and not checking:
         issues.append(['目标学期未指定','仅作统计','未核实学期，不能筛选当期课程与时间。'])
-    return dict(scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
+    progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,rejected)
+    return dict(mode=mode,scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
         rejected=rejected,conflicts=conflicts,externalUsed=budget,profile=f'{year}级 {major}   {campus}   {semester}',scope=cfg.get('scope','已提供的毕业要求'),semester=semester,
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
         official=cfg.get('official',[]),asof=cfg.get('asof',''),sources=cfg.get('sources',[]),current=current,
         candidates=candidates,options=options,coverage=cfg.get('coverage','成绩覆盖范围待核'),limit=limit,advice=cfg.get('advice',[]))
 def main():
     p=argparse.ArgumentParser();p.add_argument('config',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--html',action='store_true')
+    p.add_argument('--mode',choices=['auto','check','compare'],help='自动选择、当前自查或进度对比')
+    p.add_argument('--baseline-grades',type=Path,help='同一学生上一次的完整有效成绩表')
     a=p.parse_args()
     if a.out.resolve().is_relative_to(ROOT):
         p.error('请把学生报告输出到技能目录之外的私有工作目录')
     try:
-        data=build(load(a.config),a.config.resolve().parent)
+        cfg=load(a.config)
+        if a.mode:cfg['mode']=a.mode
+        if a.baseline_grades:cfg['baseline_grades']=str(a.baseline_grades.resolve())
+        data=build(cfg,a.config.resolve().parent)
     except (ValueError,FileNotFoundError,KeyError) as exc:
         p.error('未生成新报告，原输出可能属于之前的运行。请核实材料。 '+str(exc))
     a.out.mkdir(parents=True,exist_ok=True)
@@ -289,5 +310,8 @@ def main():
         (a.out/'学分明细.html').write_text(tpl.replace('___AUDIT___',s.replace('<',r'\u003c')),'utf8')
     print(data['valid'],data['total'],len(data['rows']),len(data['candidates']))
     print(UNMARKED,data['unmarked'])
-    for m in data['summary']:print(m['module'],m['target'],m['now'],m['future'],m['possible'],m['after'])
+    print('模块 要求 实得计入 已学 实得差额 状态' if data['mode']=='check' else '模块 要求 此前 新增 已学 下期新增 预计差额 状态')
+    for m in data['summary']:
+        values=[m['now'] if data['gradeSeen'] else '待查',m['studied'],m['gap'] if data['gradeSeen'] else '待查'] if data['mode']=='check' else [m['before'],m['added'],m['studied'],m['newNext'] if data['study']['available'] else '—',m['forecast'] if m['forecast'] is not None else '待核']
+        print(m['module'],m['target'],*values,m['state'])
 if __name__=='__main__': main()

@@ -31,101 +31,131 @@ function base(t,widths,n,title,subtitle,note,headers){
  row(t,6,headers);paint(t,'B6:'+last+'6',navy,white);center(t,'B6:'+last+'6');height(t,6,27);
  t.freezePanes.freezeRows(6);
 }
-const raw=d.rows,missing=raw.filter(r=>r.module==='未标记');
-const fw=!!d.rejected.length||d.unmarked.unresolved;
+const checking=d.mode==='check',compare=!checking,forward=compare&&shown,baseOld=st.baseline;
+const raw=d.rows,missing=raw.filter(r=>r.module==='未标记'),t=st.totalsByPeriod;
+assert.equal(new Set(raw.map(r=>r.id)).size,raw.length,'重复课程代码');
+const earlier=baseOld?'上次已获':'此前已学',added=baseOld?'本次新增':'本期新增';
+const priorities=['需补选','有差额','先核归属','待认定','待核记录','待查成绩','待出分','下期已选够','已达标','学校安排'];
+const colors=[pink,pink,amber,amber,amber,amber,blue,blue,green,gray];
+const desc=a=>a.slice(0,2).map(r=>r.name.replace(/[（(]尔雅网络课程[）)]/g,'')+' '+r.credit+' 分').join('、')+(a.length>2?' 等 '+a.length+' 门':'');
 const order=d.summary.map((x,j)=>{
- const a=raw.filter(r=>r.module===x.module),hold=a.some(r=>r.hold&&(r.studied||r.selectedNext));
- const uncertain=a.some(r=>r.status==='状态待核')||d.rejected.length>0;
- const real=x.now>=x.target;
- const ok=real||x.studied>=x.target;
- const score=x.required?9:real?7:hold?2:ok?5:!seen||uncertain?3:shown&&!x.projectedGap?4:fw?1:!shown?3:0;
- const status=['需补选','先核归属','待认定','待补资料','下期已选够','本期已够','','已达标','','学校安排'][score];
- const bg=[pink,amber,amber,amber,blue,green,green,green,gray,gray][score];
- let note=x.tip||'';
- const desc=a=>a.slice(0,2).map(r=>r.name.replace(/[（(]尔雅网络课程[）)]/g,'')+' '+r.credit).join('、')+(a.length>2?' 等 '+a.length+' 门':'');
- const next=a.filter(r=>r.newNext>0),dup=a.filter(r=>r.selectedNext&&!r.newNext);
- if(score===4)note='现差 '+x.studyGap+' 分。'+desc(next)+(next.length>1&&next.every(r=>r.allow>=x.studyGap)?'，任一门通过并计入即可。':'，通过并计入后学分够。');
- else if(score===5)note=desc(a.filter(r=>r.studied&&!r.got))+'，还需核对成绩。';
- else if(score===2)note=desc(a.filter(r=>r.studied||r.selectedNext))+'，可计学分待核实。';
- else if(score===1)note=missing.length?'先确认未标记课程能否计入，再决定是否补选。':'部分记录待核实，先确认选课状态。';
- else if(score===3)note=!seen?'请补本学期正选和学期。':uncertain?'有未确认的课程记录，请核对学期、正选或成绩。':'未提供下学期正选，暂不推算。';
- else if(score===0)note='按现有记录预计还需选 '+x.projectedGap+' 分。可提供学期安排表查班次。';
- else if(score===7)note=desc(a.filter(r=>r.count))||'已达到本模块要求。';
- else if(score===9)note=(dup.length?desc(dup)+' 已修读，重复正选不加分。':'')+(a.some(r=>r.status==='计划未修')?'其他未完成项目按学校安排。':'按学校安排核对。');
- return {...x,j,score,bg,status,note,a,hold,uncertain,real,ok};
+ const a=raw.filter(r=>r.module===x.module),score=priorities.indexOf(x.state),bg=colors[score];
+ const next=a.filter(r=>r.netNext>0),wait=a.filter(r=>r.studied&&!r.got&&!r.hold),held=a.filter(r=>r.hold&&(r.studied||r.newNext));
+ let note='';
+ if(score===7)note='现差 '+x.leftStudy+' 分。'+desc(next)+(next.length>1&&next.every(r=>r.netNext>=x.leftStudy)?'，任选一门通过并计入即可。':'，通过并计入后够分。');
+ else if(score===6)note=desc(wait)+'，通过并计入后够分。';
+ else if(score===3)note=desc(held)+'，可计学分待核实。';
+ else if(score===2)note=missing.length?'先核实未标记课程的归属，再判断差额。':'部分记录待核，请先查原表。';
+ else if(score===4)note='核对缺失学期、修读状态或成绩。';
+ else if(score===5)note='仅有修读记录，请查有效成绩。';
+ else if(score===0)note='假设通过并认定，仍差 '+x.leftNext+' 分。';
+ else if(score===8)note=desc(a.filter(r=>r.count))||'已达到本模块要求。';
+ else if(score===9){
+  const remaining=a.filter(r=>r.status==='计划未修');
+  note=remaining.length?remaining.slice(0,3).map(r=>r.name+' '+r.credit+' 分').join('、')+(remaining.length>3?' 等 '+remaining.length+' 项':''):'按学校计划核对。';
+ }
+ else if(score===1)note=wait.length?'含待出分课程。通过后还差 '+x.leftStudy+' 分。':(desc(a.filter(r=>r.count))||'尚无可计入的通过记录。');
+ if(x.undated&&compare)note='有 '+x.undated+' 分学期待核，已保留在已学。';
+ if(x.inStudy<x.studied&&!x.review&&score!==8)note+=' 按认定额度计算。';
+ return {...x,j,score,bg,note,a};
 }).sort((a,b)=>a.score-b.score||a.j-b.j);
 const rows=[...missing,...order.flatMap(x=>x.a)];assert.equal(rows.length,raw.length);
 const last=6+rows.length,end=6+order.length,mp=new Map(order.map((x,j)=>[x.module,j+7]));
 const range=(k)=>"'课程明细'!$"+k+"$7:$"+k+"$"+last;
 const sum=(k,i)=>'SUMIF('+range('B')+',B'+i+','+range(k)+')';
-const numformat=rows.some(r=>[r.credit,r.got].some(v=>v!=null&&Math.abs(v*10-Math.round(v*10))>1e-7))?'0.00':'0.0';
-const num=(t,a,code=numformat)=>R(t,a).setNumberFormat(code);
-const label=st.term?'本学期 '+st.term+(st.next?'   /   下学期 '+st.next:''):'本学期待确认';
-const follow=order.filter(x=>x.score<4&&!x.required),done=order.filter(x=>x.real&&!x.required).length;
-const plans=order.filter(x=>[4,5].includes(x.score)).length;
-const note=d.rejected.length?'有 '+d.rejected.length+' 条记录缺少必要字段。以下只统计可核对的内容，请补原表。':!seen?'缺本学期正选信息。先按已有成绩核对，空缺项不表示学分不足。':
- '选修和限选共 '+order.filter(x=>!x.required).length+' 项     /     '+done+' 项已达标     ·     '+plans+' 项已安排     ·     '+follow.length+' 项还需处理'+(!shown?'     ·     下学期正选待补':'');
-base(front,[157,65,68,97,90,110,470],end+11,'江西财经大学   /   学分与选课',d.year+' 级  '+d.major+'     ·     '+label+(st.date?'     ·     '+st.date:''),note,['毕业模块','要求','已学','下学期已选','预计还差','进度','课程与下一步']);
-const heads=['所属模块','课程名称','学期','已学','下期已选','已获','已计入','占要求','课程代码','依据或待核原因'];
-base(detail,[158,246,82,69,88,69,76,76,112,292],last,'课程明细   /   每个代码只计一次',label+'     ·     '+d.coverage,'未标记的课排在最前。已获看成绩，已计入看模块认定。占要求按单课已计入学分计算。',heads);
-const table=detail.tables.add('B6:K'+last,true,'Evidence');table.showFilterButton=true;table.showBandedRows=false;row(detail,6,heads);paint(detail,'B6:K6',navy,white);
+const num=(t,a,code='General')=>R(t,a).setNumberFormat(code);
+const label=(st.term?'截至 '+st.term+' 学期':'按所提供记录')+(forward?'   /   前瞻 '+st.next+' 学期':'');
+const title=checking?'当前学分自查':baseOld?'两次记录对比':'学分变化对比';
+const done=order.filter(x=>x.state==='已达标').length,modules=order.filter(x=>!x.required).length;
+const S=st.totals,stamp=st.date?'     ·     '+st.date:'';
+const known=d.gradeSeen?'成绩已获 '+d.total+' 分':'成绩待查';
+const split=earlier+' '+t.before+' 分     +     '+added+' '+t.added+' 分'+(t.undated?'     +     学期待核 '+t.undated+' 分':'');
+const lead=checking?known+'      /      已学 '+S.studied.credits+' 分'+(seen?'（含修读中）':'（按现有记录）')+(d.gradeSeen&&modules?'      /      选修及限选 '+modules+' 项中 '+done+' 项已达标':''):
+ split+'     =     已学 '+S.studied.credits+' 分'+(forward?'      /      下期新增 '+S.newNext.credits+' 分':'');
+const head=checking?['毕业模块','要求','实得计入','已学','实得还差','进度','课程与说明']:['毕业模块','要求',earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差','进度','课程与说明'];
+const widths=checking?[158,65,92,74,94,102,468]:[150,62,82,82,62,...(forward?[82]:[]),85,101,389];
+const letter=i=>String.fromCharCode(65+i),z=letter(head.length),state=letter(head.length-1),gap=letter(head.length-2);
+base(front,widths,end+12,'江西财经大学   /   '+title,d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
+const heads=['所属模块','课程名称','学期',...(checking?['课面','已学']:[earlier,added]),'已获','实得计入','占要求','课程代码',...(forward?['下期新增']:[]),'状态与认定依据'];
+const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),298],dz=letter(heads.length);
+const detailNote='同一代码仅列一次。未标记课程置顶。占要求按单课实得计入学分计算。'+(forward?'下期新增排除已学课程。':'');
+base(detail,width,last,'课程明细   /   '+title,label+'     ·     '+known+'     ·     '+rows.length+' 条去重记录（含计划项目）',detailNote,heads);
+const table=detail.tables.add('B6:'+dz+last,true,'Evidence');table.showFilterButton=true;table.showBandedRows=false;row(detail,6,heads);paint(detail,'B6:'+dz+'6',navy,white);
 for(const [j,r] of rows.entries()){
- const i=j+7,m=mp.get(r.module),status=r.selectedNext&&!r.newNext?'重复正选，已去重':r.status;
- const why=(status==='已获分'?'':status+' · ')+(r.why||r.ref);
- const tm=r.history||r.term||'—';
- row(detail,i,[r.module,r.name,tm,r.studied,shown?r.selectedNext:'—',r.got??'—',r.count,null,r.id,why]);
- if(m)fx(detail,'I'+i,"H"+i+"/'学分总览'!$C$"+m);else put(detail,'I'+i,'—');
- if(j%2)R(detail,'B'+i+':K'+i).format.fill=pale;
- if(!m||r.hold)paint(detail,'B'+i,...amber);else if(r.selectedNext)paint(detail,'F'+i,...blue);
- height(detail,i,Math.max(27,Math.max(lines(r.name,246),lines(r.module,158),lines(why,292),lines(tm,82))*15+7));
+ const i=j+7,m=mp.get(r.module);
+ const duplicate=r.selectedNext&&!r.newNext;
+ const status=(r.undated&&compare?'学期待核 '+r.undated+' 分 · ':'')+(duplicate?'同码已去重 · ':'')+(r.status==='已获分'?'':r.status+' · ');
+ const why=status+(r.why||r.ref);
+ const tm=r.status==='计划未修'?'—':r.displayTerm||r.term||'—';
+ row(detail,i,[r.module,r.name,tm,...(checking?[r.credit,r.studied]:[r.before,r.added]),r.got??'—',d.gradeSeen?r.count:'—',null,r.id,...(forward?[r.newNext]:[]),why]);
+ if(m&&d.gradeSeen)fx(detail,'I'+i,"H"+i+"/'学分总览'!$C$"+m);else put(detail,'I'+i,'—');
+ if(j%2)R(detail,'B'+i+':'+dz+i).format.fill=pale;
+ if(!m||r.hold)paint(detail,'B'+i,...amber);
+ if(forward&&r.newNext)paint(detail,'K'+i,...blue);
+ if(compare&&r.added)paint(detail,'F'+i,...blue);
+ height(detail,i,Math.max(27,Math.max(lines(r.name,232),lines(r.module,148),lines(why,298),lines(tm,86))*15+7));
 }
-num(detail,'E7:H'+last,'General');num(detail,'I7:I'+last,'0.0%');center(detail,'D7:J'+last);
+num(detail,'E7:H'+last);num(detail,'I7:I'+last,'0.0%');center(detail,'D7:'+(forward?'K':'J')+last);
+const gradeGap=x=>d.gradeSeen?x.gap:'待查';
+const projected=x=>x.forecast??'待核';
 for(const [j,x] of order.entries()){
  const i=7+j;
- row(front,i,[x.module,x.target,null,null,null,x.status,x.note]);
- fx(front,'D'+i,sum('E',i));
- if(shown)fx(front,'E'+i,sum('F',i));else put(front,'E'+i,'—');
- if(x.real)put(front,'F'+i,0);
- else if(x.hold||[1,2,3].includes(x.score))put(front,'F'+i,'待核');
- else if(!shown&&!x.ok)put(front,'F'+i,'—');
- else fx(front,'F'+i,'MAX(0,ROUND(C'+i+'-D'+i+(shown?'-E'+i+'+'+(x.selectedNext-x.newNext):'')+',6))');
- if(j%2)R(front,'B'+i+':H'+i).format.fill=pale;
- paint(front,'B'+i,null,navy);paint(front,'G'+i,...x.bg);
- if(x.score===0)paint(front,'F'+i,...pink);
- if(x.selectedNext)paint(front,'E'+i,...blue);
- if(x.required)R(front,'B'+i+':H'+i).format.borders={top:{style:'thin',color:'#84A7B9'}};
- height(front,i,Math.max(30,Math.max(lines(x.note,470),lines(x.module,157))*16+7));
+ row(front,i,[x.module,x.target,...Array(head.length-4).fill(null),x.state,x.note]);
+ if(checking){
+  if(d.gradeSeen){fx(front,'D'+i,sum('H',i));fx(front,'F'+i,'MAX(0,ROUND(C'+i+'-D'+i+',6))')}
+  else {put(front,'D'+i,'待查');put(front,'F'+i,'待查')}
+  fx(front,'E'+i,sum('F',i));
+ }else{
+  fx(front,'D'+i,sum('E',i));fx(front,'E'+i,sum('F',i));
+  fx(front,'F'+i,'ROUND(D'+i+'+E'+i+'+'+x.undated+',6)');
+  if(forward)fx(front,'G'+i,sum('K',i));
+  const excluded=Number((x.studied-x.inStudy+(forward?x.newNext-x.netNext:0)).toFixed(6));
+  if(x.forecast==null)put(front,gap+i,'待核');
+  else fx(front,gap+i,'MAX(0,ROUND(C'+i+'-F'+i+(forward?'-G'+i:'')+'+'+excluded+',6))');
+ }
+ if(j%2)R(front,'B'+i+':'+z+i).format.fill=pale;
+ paint(front,'B'+i,null,navy);paint(front,state+i,...x.bg);
+ if(x.score<2)paint(front,gap+i,...pink);
+ if(forward&&x.newNext)paint(front,'G'+i,...blue);
+ if(compare&&x.added)paint(front,'E'+i,...blue);
+ if(x.required)R(front,'B'+i+':'+z+i).format.borders={top:{style:'thin',color:'#84A7B9'}};
+ height(front,i,Math.max(30,Math.max(lines(x.note,widths.at(-1)),lines(x.module,widths[0]))*16+7));
 }
-center(front,'C7:G'+end);num(front,'C7:F'+end,'General');
-for(const [j,x] of order.entries())if(!x.selectedNext&&shown)paint(front,'E'+(7+j),null,'#758B9A',false);
+center(front,'C7:'+state+end);num(front,'C7:'+gap+end);
 height(front,end+1,6);
 let n=end+2;
-if(missing.length)bar(front,n++,'H','  未标记 '+missing.length+' 门    '+missing.slice(0,2).map(x=>x.name+' '+x.credit+' 分').join('、')+(missing.length>2?' 等':'')+'。暂未分配到模块，原因见「课程明细」。',amber[0],amber[1],false,26);
-const online=rows.filter(r=>r.hold&&r.id.startsWith('16')&&r.module!=='未标记'&&(r.studied||r.selectedNext));
-if(online.length)bar(front,n++,'H','  外校网课    '+online.length+' 门已有模块依据。'+(d.limit!=null?'参考上限共 '+d.limit+' 分，':'')+'先核实学校如何分配，再决定是否补选。',amber[0],amber[1],false,25);
-bar(front,n++,'H','  已学包含已学完和本学期修读。下学期已选只作前瞻，预计差额假设通过并计入。成绩与模块认定以学校记录为准。',pale,grey,false);
-if(d.gradeSeen&&seen)bar(front,n++,'H','  已获 '+d.total+' 分    ·    已学 '+st.totals.studied.credits+' 分，含本学期修读'+(shown?'    ·    下学期已选 '+st.totals.selectedNext.credits+' 分，去重新增 '+st.totals.newNext.credits+' 分':''),pale,grey,false);
-if(d.rejected.length)bar(front,n++,'H','  待补原表    '+d.rejected.slice(0,3).map(r=>r.ref+' '+r.reason).join('、'),pink[0],pink[1],false);
-if(!d.gradeSeen)bar(front,n++,'H','  当前缺有效成绩，已计入列的零值只供计算，请补充获得学分列。',pale,grey,false);
+const info=(s,c=[pale,grey])=>bar(front,n++,z,'  '+s,...c,false,25);
+if(missing.length)info('未标记 '+missing.length+' 门    '+missing.slice(0,2).map(x=>x.name+' '+x.credit+' 分').join('、')+(missing.length>2?' 等':'')+'。暂未分配到模块。',amber);
+const online=rows.filter(r=>r.hold&&r.id.startsWith('16')&&r.module!=='未标记'&&(r.studied||r.newNext));
+if(online.length)info('外校网课    '+online.length+' 门有模块依据。'+(d.limit!=null?'共享上限暂按 '+d.limit+' 分参考，':'')+'具体可计学分和分配方式待教务确认。',amber);
+if(!d.gradeSeen)info('缺有效成绩，实得和实得差额待查。仅统计有修读依据的课程。',amber);
+if(!seen&&d.enrollment.codes&&!baseOld)info('本学期修读信息不全。只汇总有依据的部分，空缺不能视为未修。',amber);
+if(compare&&forward&&S.selectedNext.credits>S.newNext.credits)info('已去重    下期有 '+(S.selectedNext.codes-S.newNext.codes)+' 门课程已在「已学」中，保留原记录，新增学分只计算其余课程。');
+if(checking)info('实得还差按已确认计入的成绩计算。待出分、待认定和未标记的课程可能改变差额，核实后再决定是否补修。');
+else info(known+'。已学含修读中。'+(forward?'下期新增只作前瞻。':'')+'差额按课程通过并获认定估算，待核项目请查「课程明细」。');
+if(d.rejected.length)info('待补原表    '+d.rejected.slice(0,3).map(r=>r.ref+' '+r.reason).join('、'),pink);
 function validate(b){
  const s=b.worksheets.getItemAt(0),t=b.worksheets.getItemAt(1);
  assert.equal(s.name,'学分总览');assert.equal(t.name,'课程明细');
  function check(ws,addr,x){const v=R(ws,addr).values[0][0];if(typeof x==='number')assert(typeof v==='number'&&Math.abs(x-v)<1e-6,addr+' expected '+x+' got '+v);else assert.equal(v,x)}
  for(const [j,x] of order.entries()){
-  const i=j+7;check(s,'D'+i,x.studied);check(s,'E'+i,shown?x.selectedNext:'—');
-  check(s,'F'+i,x.real?0:(x.hold||[1,2,3].includes(x.score))?'待核':!shown&&!x.ok?'—':x.projectedGap);
+  const i=j+7;
+  const vals=checking?[d.gradeSeen?x.now:'待查',x.studied,gradeGap(x)]:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),projected(x)];
+  vals.forEach((v,k)=>check(s,letter(k+3)+i,v));check(s,state+i,x.state);
  }
  for(const [j,r] of rows.entries()){
-  const m=order.find(x=>x.module===r.module);check(t,'H'+(7+j),r.count);check(t,'I'+(7+j),m?r.count/m.target:'—');
+  const m=order.find(x=>x.module===r.module);check(t,'H'+(7+j),d.gradeSeen?r.count:'—');check(t,'I'+(7+j),m&&d.gradeSeen?r.count/m.target:'—');
+  check(t,'J'+(7+j),r.id);if(forward)check(t,'K'+(7+j),r.newNext);
  }
- for(const [sheet,a] of [[s,'B1:H'+n],[t,'B1:K'+last]])assert(!R(sheet,a).values.flat().some(v=>typeof v==='string'&&/^#(REF!|N\/A|DIV\/0!|NAME\?|VALUE!|NULL!|NUM!)/.test(v)));
+ for(const [sheet,a] of [[s,'B1:'+z+n],[t,'B1:'+dz+last]])assert(!R(sheet,a).values.flat().some(v=>typeof v==='string'&&/^#(REF!|N\/A|DIV\/0!|NAME\?|VALUE!|NULL!|NUM!)/.test(v)));
 }
+
 w.recalculate();validate(w);
 await fs.mkdir(path.dirname(output),{recursive:true});
 await (await SpreadsheetFile.exportXlsx(w)).save(output);
 if(preview){
  await fs.mkdir(preview,{recursive:true});
- for(const [t,a,file] of [[front,'A1:H'+n,'overview'],[detail,'A1:K'+Math.min(last,21),'details']]){
+ for(const [t,a,file] of [[front,'A1:'+z+n,'overview'],[detail,'A1:'+dz+Math.min(last,21),'details']]){
   const img=await w.render({sheetName:t.name,range:a,scale:1,format:'png'});
   await fs.writeFile(path.join(preview,file+'.png'),new Uint8Array(await img.arrayBuffer()));
  }

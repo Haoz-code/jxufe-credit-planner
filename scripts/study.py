@@ -20,10 +20,10 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
     take=defaultdict(list)
     for r in good:take[r['id']].append(r)
     scored={(r['term'],r['id']):r['got'] for r in hist if r['role']=='grades' and r['got'] is not None}
-    if not now:issues.append(['本学期待确认','无法拆分','请粘贴当前学期正选表头或说明本学期，不能按最新选课学期倒推。'])
+    if not now and (good or (cfg.get('mode')=='compare' and not cfg.get('baseline_grades'))):issues.append(['本学期待确认','无法拆分','请粘贴当前学期正选表头或说明本学期，不能按最新选课学期倒推。'])
     if target and not any(v['term']==target for v in good) and not cfg.get('next_empty'):
         issues.append([target,'下学期正选待补','未提供下学期正选。空白不等于没有选课。'])
-    if now and not any(v['term']==now for v in good) and not cfg.get('study_empty'):
+    if now and good and not any(v['term']==now for v in good) and not cfg.get('study_empty'):
         issues.append([now,'本学期正选待补','只有已获分记录时，不能认定当期没有在学课程。'])
     for r in rows:
         k=r['id'];sels=take[k]
@@ -40,6 +40,7 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
         past=any(rank(v['term']) and rank(now) and rank(v['term'])<rank(now)
                  and v.get('study') in ('已学','已结课','已学完','已修完','已结课待出分')
                  and (v['term'],k) not in scored for v in sels) and k not in blocked
+        r['pastComplete']=past
         r['studied']=r['got'] if earned else r['credit'] if valid or past else 0
         r['selectedNext']=later[-1]['credit'] if later else 0
         r['newNext']=0 if r['studied'] else r['selectedNext']
@@ -50,7 +51,7 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
             issues.append([r['name'],'未纳入已学或已选','请补充课程修读学期、状态或成绩，原始正选仍保留。'])
         if now and r['status'] not in ('已获分','未通过','计划未修'):
             r['status']='本期修读' if valid else '结课待分' if past else '下期已选' if later else '状态待核'
-            r['future']=r['allow'] if (r['studied'] or later) and not r['hold'] else 0
+            r['future']=min(r['allow'],r['studied'] or r['newNext']) if not r['hold'] else 0
             r['usable']=r['future']
     def stats(key,rr):
         return dict(codes=sum(bool(x[key]) for x in rr),credits=round(sum(x[key] for x in rr),6))

@@ -35,9 +35,13 @@ const simulated=new Set, picked=new Set,expanded=new Set;
 let more=false,tab=0,filter='',query='',scope='',search='',showPicked=false;
 const unknown=d.rows.filter(r=>r.module==='未标记'),unresolved=d.unmarked.unresolved;
 const names=['模块与课程','历史参考','待核事项','补选模拟','修读记录','依据与联系','未标记 · '+unknown.length,'正选对照','冲突明细 · '+d.conflicts.length];
-const tabOrder=[0,6,3,8,7,2,4,5,1],primary=[0,6,3];
-$('#profile').textContent=d.profile+'　'+d.scope;
-$('#foot').textContent=d.coverage+'。本页离线运行，模拟仅保留在本窗口中，不会提交选课或更改 Excel。';
+const check=d.mode==='check',forward=!check&&d.study.available,period=d.study.totalsByPeriod;
+const earlier=d.study.baseline?'上次已获':'此前已学',added=d.study.baseline?'本次新增':'本期新增';
+const tabOrder=check?[0,6,7,2,4,5,1]:[0,6,3,8,7,2,4,5,1],primary=check?[0,6]:[0,6,3];
+if(check){document.querySelector('h1').textContent='当前学分自查';$('#reset').textContent='重置筛选'}
+else document.querySelector('h1').textContent='学分变化对比';
+$('#profile').textContent=d.year+' 级 '+d.major+(d.study.term?'　截至 '+d.study.term+' 学期':'')+(forward?'　前瞻 '+d.study.next+' 学期':'');
+$('#foot').textContent=d.coverage+(check?'。本页离线核对，不会修改原记录。':'。离线模拟不会提交选课或更改 Excel。');
 const cell=(s,cls='')=>'<td class="'+cls+'">'+s+'</td>',ncell=s=>cell(esc(s),'num'),row=(arr,cls='')=>'<tr class="'+cls+'">'+arr.join('')+'</tr>';
 const table=(head,html)=>'<div class="scroll" tabindex="0"><table><thead><tr>'+head.map(x=>'<th class="'+(x.startsWith('#')?'num':'')+'">'+esc(x.replace(/^#/,''))+'</th>').join('')+'</tr></thead><tbody>'+(html||'<tr><td colspan="'+head.length+'">没有符合条件的记录</td></tr>')+'</tbody></table></div>';
 const badge=(s,c='')=>'<span class="badge '+c+'">'+esc(s)+'</span>';
@@ -52,22 +56,24 @@ function calc(x){
 }
 function detail(x){
  const inner=x.courses.map(r=>{
- let toggle=r.future+r.possible>0&&!r.linkHold?'<label><input type="checkbox" data-sim="'+esc(r.id)+'" '+(simulated.has(r.id)?'checked':'')+'> 假设计入 '+(r.future+r.possible)+'</label>':esc(r.status);
- return row([cell(esc(r.name)+'<br><small>'+esc(r.id)+'　'+esc(r.term)+'</small>'),ncell(r.credit),ncell(r.got),ncell(r.count),ncell(pct(r.count,x.target)),ncell(pct(r.count,x.now)),cell(toggle+(r.future+r.possible>0?'<br><small>'+esc(r.status)+'</small>':'')),cell(esc(r.why),'wrap')])
+ let toggle=!check&&r.future+r.possible>0&&!r.linkHold?'<label><input type="checkbox" data-sim="'+esc(r.id)+'" '+(simulated.has(r.id)?'checked':'')+'> 假设计入 '+(r.future+r.possible)+'</label>':esc(r.status);
+ return row([cell(esc(r.name)+'<br><small>'+esc(r.id)+'　'+esc(r.displayTerm||r.term)+'　'+esc(check?'':r.stage)+'</small>'),ncell(r.credit),ncell(r.got),ncell(d.gradeSeen?r.count:'待查'),ncell(d.gradeSeen?pct(r.count,x.target):'—'),ncell(d.gradeSeen?pct(r.count,x.now):'—'),cell(toggle+(!check&&r.future+r.possible>0&&!r.linkHold?'<br><small>'+esc(r.status)+'</small>':'')),cell(esc(r.why),'wrap')])
  }).join('');
- return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+x.now+' / '+x.target+' 分</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计','状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
+ return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+(d.gradeSeen?x.now:'待查')+' / '+x.target+' 分</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计',check?'修读状态':'状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
 }
+const colNames=()=>['模块','要求',...(check?['实得计入','已学','实得还差']:[earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差',...(simulated.size||picked.size?['模拟后差']:[])]),'进度'];
 function modules(){
+ const head=colNames();
  let html='';
  d.summary.map(calc).forEach((x,i)=>{
- if(filter==='gap'&&(!x.planGap||x.required)||filter==='hold'&&!x.possible)return;
- const ratio=Math.min(100,Math.round(x.now/x.target*100)),show=expanded.has(i);
- let tag=d.study.term?(x.required?badge('学校安排','future'):x.possible?badge('认定待核','warn'):!x.studyGap?badge(x.now>=x.target?'已达标':'已学够'):!d.study.seen?badge('待补本期','warn'):d.study.available&&!x.projectedGap?badge('下期已选够','future'):!d.study.available||unresolved?badge('待核实','warn'):badge('需补选','miss')):x.required?badge('学校安排','future'):!d.enrollment.codes?badge('缺正选','warn'):x.possible?badge('认定待核','warn'):x.planGap?(unresolved?badge('先核实','warn'):badge('还需选课','miss')):badge('已选覆盖');
- html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),ncell(d.study.term?x.studied:(d.enrollment.codes?x.enrolled:'—')),ncell(d.study.term?(d.study.available?x.selectedNext:'—'):x.future),ncell(d.gradeSeen?x.now:'待查'),ncell(x.possible),ncell(x.now>=x.target?0:!d.enrollment.codes||!d.study.seen?'—':x.possible||(!x.required&&unresolved&&x.planGap)?'待核':!d.study.available&&x.planGap?'—':num(x.planGap)),cell('<b class="n">'+(d.gradeSeen?num(x.left):'待查')+'</b>','num'),cell(d.gradeSeen?'<span class="bar"><i style="width:'+ratio+'%"></i></span>'+ratio+'%':'待查','num'),cell(tag)],'expand')+(show?detail(x):'')
+  if(filter==='gap'&&(x.required||x.state==='已达标')||filter==='hold'&&!x.review)return;
+  const show=expanded.has(i),tag=badge(x.state,x.state==='已达标'?'':['学校安排','下期已选够','待出分'].includes(x.state)?'future':['有差额','需补选'].includes(x.state)?'miss':'warn');
+  const vals=check?[d.gradeSeen?x.now:'待查',x.studied,d.gradeSeen?x.gap:'待查']:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),x.forecast??'待核',...(simulated.size||picked.size?[d.gradeSeen?num(x.left):'待查']:[])];
+  html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),...vals.map(ncell),cell(tag)],'expand')+(show?detail(x).replace('colspan="10"','colspan="'+head.length+'"'):'');
  });
- if(unknown.length&&!filter)html+=row([cell('<button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门</button>'),ncell('—'),ncell(d.study.term?unknown.reduce((v,r)=>v+r.studied,0):d.unmarked.enrolled),ncell(d.study.available?unknown.reduce((v,r)=>v+r.selectedNext,0):'—'),ncell(0),ncell('—'),ncell('—'),ncell('—'),ncell('—'),cell(badge('建议核实教务','warn'))],'unknown');
- return art('每个模块由哪些课组成？','点击模块查看逐门学分。勾选课程可以模拟通过后的结果。',
- (d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配或模拟 '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+'<div class="tool">'+[['','全部'],['gap','需核实或补选'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(['模块','#要求',d.study.term?'#已学':'#历次正选',d.study.term?'#下学期已选':'#未获分正选','#成绩已计','#待核','#预计还差','#模拟实得差','#实得进度','选课判断'],html)+'<div class="note">各项按课程可定位部分计算，不能将模块缺口相加。选课依据为正选记录。已选和实得分开统计，历史审核仅供参考。</div>')
+ if(unknown.length&&!filter)html+='<tr class="unknown"><td colspan="'+head.length+'"><button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门　核实归属后再计入模块</button></td></tr>';
+ return art('每个模块由哪些课组成？',check?'点击模块查看课程。实得差额按已确认计入的成绩计算。':'已学含修读中。点击展开课程，勾选后可单独模拟实得差额。'+(period.undated?'有 '+period.undated+' 分学期待核，已保留在已学。':''),
+ (d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+'<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
 }
 function overlap(a,b){
  if(a[2]!==b[2]||a[3]>b[4]||a[4]<b[3])return false;
@@ -96,7 +102,7 @@ function candidateTable(){
  return table(['加入','模块','课程和代码','#学分','班号','教师','时间及地点','检查结果','课表行'],list)
 }
 function choices(){
- const actual=plainTable(['课程','班级','学分','上课时间','时间核查'],d.current.map(x=>[x.name,x.section,x.credit,x.time||'—',x.timeCheck]));
+ const actual=plainTable(['课程','班级','学分','上课时间','时间核查'],[...new Set(d.current.map(x=>x.id))].map(id=>{const a=d.current.filter(x=>x.id===id),list=k=>[...new Set(a.map(x=>x[k]||'—'))].join('、');return [a[0].name,list('section'),a[0].credit,list('time'),list('timeCheck')]}));
  const sel=chosen();
  const chips='<div class="chips">'+[...picked].map(i=>'<button data-remove="'+i+'" aria-label="取消 '+esc(d.candidates[i].name)+'">'+esc(d.candidates[i].name)+' '+esc(d.candidates[i].section)+'　×</button>').join('')+'</div>';
  const ready=sel.length?'<div class="summaryline">已模拟 '+sel.length+' 个班次，共 '+num(sel.reduce((n,x)=>n+x.credit,0))+' 分。点击课程名可移除。'+chips+'</div>':'';
@@ -115,12 +121,13 @@ function overlaps(){
 }
 function render(){
  let sim=d.summary.map(calc).reduce((s,x)=>s+x.add,0);
- $('#stats').innerHTML=(d.study.term?box('已学（含本期）',d.study.totals.studied.credits,'含有成绩和本学期修读的课')+box('已选（下学期）',d.study.available?d.study.totals.selectedNext.credits:'待补','前瞻，不提前算实得'):box('正选去重门数',d.enrollment.codes||'待提供',d.enrollment.records+' 条正选记录')+box('已选课面学分',d.enrollment.codes?d.enrollment.credits:'待提供','含选中后尚未出分的课程'))+box('成绩单实得',d.gradeSeen?d.total:'待查',d.valid+' 门已获分，独立核算')+box('模拟增加',num(sim),'含超出门槛的学分');
+ const grade=box('成绩单实得',d.gradeSeen?d.total:'待查',d.gradeSeen?d.valid+' 门已获分':'待补有效成绩'),studied=box('已学',d.study.totals.studied.credits,'含已完成和本期修读');
+ $('#stats').innerHTML=check?grade+studied+box('已达标',d.summary.filter(x=>x.state==='已达标').length,'仅统计选修和限选')+box('未标记',unknown.length,'未分配到模块'):box(earlier,period.before,'按已有记录统计')+box(added,period.added,'已排除重复修读')+studied+(simulated.size||picked.size?box('模拟增加',num(sim),'仅在本页模拟'):forward?box('下期新增',d.study.totals.newNext.credits,'去重后，仅作前瞻'):grade);
  $('#tabs').innerHTML=(more?tabOrder:primary).map(i=>'<button aria-pressed="'+(tab===i)+'" class="'+(tab===i?'on':'')+'" data-tab="'+i+'">'+esc(names[i])+'</button>').join('')+'<button id="extraTabs" aria-expanded="'+more+'">'+(more?'收起':'更多核对')+'</button>';
  let first=d.issues[0];$('#status').textContent=unknown.length?'未标记 '+unknown.length+' 门，实得 '+d.unmarked.earned+' 分。保留原始总数，暂不计入模块。请在“未标记”中核实归属，再决定是否补选。':first?first.join('　'):'';
  if(d.rejected.length)$('#status').textContent='有 '+d.rejected.length+' 条关键字段不完整，暂未计入。请查“未标记”末尾的待补原始行。';
- else if(!d.enrollment.codes)$('#status').textContent='暂缺有效正选，先查看成绩。补齐正选后才能判断补选。';
- else if(!d.gradeSeen)$('#status').textContent='缺少有效成绩，暂按正选规划。实得待查，不能视为未通过。';
+ else if(!check&&!d.enrollment.codes&&!d.study.baseline)$('#status').textContent='暂缺有效正选，先查看成绩。补齐正选后才能判断补选。';
+ else if(!d.gradeSeen)$('#status').textContent='缺少有效成绩，暂按现有记录统计。实得待查，不能视为未通过。';
  let html='';
  if(!tab)html=modules();
  if(tab===7)html=ledger();
@@ -129,30 +136,23 @@ function render(){
  if(tab===6&&d.questions.length)html+=art('给学院教务办的咨询内容','可复制所需文字。请自行核对后再发送。',d.questions.map(x=>'<p class="'+(x.startsWith('我是 ')?'note':'')+'">'+esc(x)+'</p>').join(''));
  if(tab===6&&d.rejected.length)html+=art('资料待补','以下行尚未计算。补齐原始记录后再重算，无须猜测代码。',plainTable(['课程代码','课程','学期','课面学分','原始位置','原因'],d.rejected.map(x=>[x.id||'缺代码',x.name,x.term,x.credit,x.ref,x.reason])));
  if(tab===1)html=art('毕业审核记录 '+d.asof,'仅保留当时数据，可能滞后，不用于当前选课和缺口判断。',table(['项目','#应修','#实修','说明'],d.official.map(([m,x,y,z])=>row([cell(esc(m)),ncell(x),ncell(y),cell(esc(z),'wrap')])).join('')));
- if(tab===2)html=art('需核实的记录','先处理会影响补选的学分和认定问题。',plainTable(['事项','类别','说明'],d.issues));
+ if(tab===2)html=art('需核实的记录','先核实影响课程归属与学分认定的问题。',plainTable(['事项','类别','说明'],d.issues));
  if(tab===3)html=choices();
- if(tab===4)html=art('成绩与正选记录','同一门课可有多次修读记录，此处不作加总。','<div class="tool"><input aria-label="找课" type="search" id="q" placeholder="搜索课程代码、课名或学期" value="'+esc(query)+'"></div><div id="history"></div>');
+ if(tab===4)html=art('修读记录','同一课程代码只列一次。','<div class="tool"><input aria-label="找课" type="search" id="q" placeholder="搜索课程代码、课名或学期" value="'+esc(query)+'"></div><div id="history"></div>');
  if(tab===5)html=art('资料与咨询','课程归类使用个人年级和专业的材料。',table(['来源','位置','说明'],d.sources.map(([n,z,x,url])=>row([cell(esc(n)),cell(/^https:\/\//.test(url)?'<a rel="noreferrer" target="_blank" href="'+esc(url)+'">'+esc(z)+'</a>':esc(z)),cell(esc(x),'wrap')])).join('')));
  $('#app').innerHTML=html;
  if(!tab){
   const parent=document.querySelector('#app article>.scroll');
   if(parent){
    parent.classList.add('matrix');
-   const captions=['','要求',d.study.term?'已学':'历次正选',d.study.term?'下学期已选':'未获分正选','成绩已计','待核','预计还差','模拟实得差','实得进度',''];
-   parent.querySelectorAll('tr.expand').forEach(tr=>[...tr.cells].forEach((c,i)=>{if(captions[i])c.dataset.caption=captions[i]}));
-   if(!more){
-    const hide=simulated.size||picked.size?[8,5,4]:[8,7,5,4];
-    for(const tr of parent.querySelector('table').rows){
-      if(tr.cells.length===1)tr.cells[0].colSpan=10-hide.length;
-      else for(const col of hide)tr.deleteCell(col);
-    }
-   }
+   const captions=colNames();
+   parent.querySelectorAll('tr.expand').forEach(tr=>[...tr.cells].forEach((c,i)=>{if(i&&i<captions.length-1)c.dataset.caption=captions[i]}));
   }
  }
  const activeTab=$('#tabs [aria-pressed="true"]');
  if(activeTab&&$('#tabs').scrollWidth>$('#tabs').clientWidth)$('#tabs').scrollLeft=activeTab.offsetLeft-$('#tabs').offsetLeft-20;
  if(tab===3)$('#courseSearch').oninput=ev=>{search=ev.target.value;$('#offers').innerHTML=candidateTable()};
- if(tab===4){let update=()=>$('#history').innerHTML=plainTable(['学期','课程','代码','来源','学分','实得','原始类别','状态','处理结果'],d.history.filter(x=>(x.name+x.id+x.term).toLowerCase().includes(query.toLowerCase())).map(x=>[x.term,x.name,x.id,x.role==='grades'?'成绩':'正选',x.credit,x.got,x.kind,x.status||'—',x.decision]));update();$('#q').oninput=ev=>{query=ev.target.value;update()}}
+ if(tab===4){let update=()=>$('#history').innerHTML=plainTable(['学期','课程','代码','记录来源','学分','实得','所属模块','状态'],d.rows.filter(x=>(x.name+x.id+x.term+x.history).toLowerCase().includes(query.toLowerCase())).map(x=>[x.displayTerm||x.term,x.name,x.id,x.ledger,x.credit,x.got,x.module,x.status]));update();$('#q').oninput=ev=>{query=ev.target.value;update()}}
 }
 document.addEventListener('click',ev=>{
  let b=ev.target.closest('button');if(!b)return;let z=b.dataset;

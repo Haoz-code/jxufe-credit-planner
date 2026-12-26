@@ -134,9 +134,9 @@ for(let [j,x] of d.summary.entries()){
 }
 num(s,'C7:H'+se);num(s,'I7:I'+se,'0%');range(s,'J7:J'+se).format.horizontalAlignment='center';
 for(const [val,bg,fg] of [['已满足',mint,teal],['有缺口',rose,red],['先核实',amber,'#835302'],['规划已够','#DFEDFF','#1B5597'],['认定待核',amber,'#80510D'],['缺要求',rose,red]])mark(s,'J7:J'+se,'J7="'+val+'"',bg,fg);
-const paired=!!d.study?.term;
+const paired=!!d.study?.term,checking=d.mode==='check';
 const alert=d.rejected.length?'有 '+d.rejected.length+' 条资料待补，合计仅含已核对行。见“未标记”表。':!d.enrollment.codes?'没有有效正选，暂无法判断已选覆盖。':!d.gradeSeen?'未提供有效成绩，只能核对正选。':'本学期待核。此页汇总全部有效正选，不等于本学期在学。';
-init(sel,[182,86,90,84,92,94,97,107,125,304],se+10,paired?d.year+'级 '+d.major+'   已学与下学期选课':d.profile+'   历次正选统计',paired?d.study.brief:d.scope+'　｜　'+alert,true);
+init(sel,[182,86,90,84,92,94,97,107,125,304],se+10,paired?d.year+'级 '+d.major+(checking?'   当前学分自查':'   学分变化对比'):d.profile+'   历次正选统计',paired?d.study.brief:d.scope+'　｜　'+alert,true);
 if(d.rejected.length||!d.gradeSeen||!d.enrollment.codes)paint(sel,'B5:K5',amber,red);
 const budgetLimit=d.limit!=null?("'实得与待核'!E"+(foot+1)+">'实得与待核'!C"+(foot+1)):'';
 const affected=new Set(d.rows.filter(x=>x.id.startsWith('16')).map(x=>x.module));
@@ -179,17 +179,17 @@ one(sel,'B'+(end+3),'正选与实得的差异见“正选对照”。必修只�
 one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”表填写补充模块和依据，再交给助手生成新版。');
  }else{
  const sc=d.study, shown=sc.available;
- head(sel,6,['模块','要求','已学','已选','现在还差','下期后差','成绩已计','选课判断','计分情况','课程与提示']);
+ head(sel,6,['模块','要求','已学',checking?'待出分':'下期新增','已学差额',checking?'实得还差':'下期后差','成绩已计','进度','计分情况','课程与提示']);
  stripe(sel,7,se,'K',36);
  for(const [j,x] of d.summary.entries()){
    const i=j+7, mods=d.rows.filter(a=>a.module===x.module),hold=mods.some(a=>a.hold&&(a.studied||a.selectedNext));
    const txt=x.tip||mods.filter(z=>z.studied||z.selectedNext).slice(0,2).map(z=>z.name+' '+(z.studied||z.selectedNext)).join('、')+(mods.length>2?' 等，详见模块明细':'');
-   row(sel,i,[x.module,x.target,x.studied,shown?x.selectedNext:'—',null,null,null,null,null,txt]);
-   formula(sel,'F'+i,'MAX(0,C'+i+'-D'+i+')');
-   if(shown)formula(sel,'G'+i,'MAX(0,F'+i+'-E'+i+'+'+(x.selectedNext-x.newNext)+')');
+   row(sel,i,[x.module,x.target,x.studied,checking?Math.max(0,x.inStudy-x.now):shown?x.newNext:'—',null,null,null,null,null,txt]);
+   one(sel,'F'+i,x.review?'待核':x.leftStudy);
+   if(checking)one(sel,'G'+i,d.gradeSeen?x.gap:'待查');else if(shown)one(sel,'G'+i,x.forecast??'待核');
    else one(sel,'G'+i,'—');
    if(d.gradeSeen)formula(sel,'H'+i,"'实得与待核'!D"+i);else one(sel,'H'+i,'待查');
-   const label=x.required?'学校安排':x.studyGap===0?(x.now>=x.target?'已达标':'已学够'):!sc.seen?'待补本期':shown&&x.projectedGap===0?'下期已选够':unresolved||hold?'待核实':shown?'尚未选够':'待补下期';
+   const label=x.state;
    one(sel,'I'+i,label);
    one(sel,'J'+i,hold?'认定待核':x.now>=x.target?'成绩已达标':x.required?'按计划完成':!d.gradeSeen?'成绩待补':x.studyGap===0?'等成绩':x.newNext>0?'含下期前瞻':'待核对');
    if(budgetLimit&&affected.has(x.module))formula(sel,'J'+i,'IF('+budgetLimit+',"额度超限","'+(hold?'认定待核':'核对分配')+'")');
@@ -199,17 +199,17 @@ one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”�
    if(hold)paint(sel,'J'+i,amber,'#835302');
    range(sel,'B'+i).format.rowHeight=Math.max(35,lineHeight(txt,300,35),lineHeight(x.module,175,35));
  }
- row(sel,ux,['未标记','—',unknown.reduce((a,b)=>a+b.studied,0),shown?unknown.reduce((a,b)=>a+b.selectedNext,0):'—','—','—','—',unknown.length?'待核实':'暂无','不抵扣模块','详情见「未标记」']);
+ row(sel,ux,['未标记','—',unknown.reduce((a,b)=>a+b.studied,0),shown?unknown.reduce((a,b)=>a+b.newNext,0):'—','—','—','—',unknown.length?'待核实':'暂无','不抵扣模块','详情见「未标记」']);
  paint(sel,'B'+ux+':K'+ux,unknown.length?amber:ice,navy);
- row(sel,end,['合计（含未标记）','—',null,null,'—','—','—','去重新增',shown?sc.totals.newNext.credits:'—','已学与已选有重复时不能直接相加。']);
- formula(sel,'D'+end,'SUM(D7:D'+ux+')'); if(shown)formula(sel,'E'+end,'SUM(E7:E'+ux+')');else one(sel,'E'+end,'—');
+ row(sel,end,['合计（含未标记）','—',null,null,'—','—','—','同码去重','—','同码仅统计一次。']);
+ formula(sel,'D'+end,'SUM(D7:D'+ux+')'); if(shown||checking)formula(sel,'E'+end,'SUM(E7:E'+ux+')');else one(sel,'E'+end,'—');
  paint(sel,'B'+end+':K'+end,navy,'#FFFFFF');num(sel,'C7:H'+end);range(sel,'C7:J'+end).format.horizontalAlignment='center';
  let note=(n,msg,fg=grey,bg=ice)=>{const r='B'+n+':K'+n;range(sel,r).merge();paint(sel,r,bg,fg,false);one(sel,'B'+n,msg);range(sel,r).format.wrapText=true;range(sel,r).format.rowHeight=28};
- note(end+1,'已学含已经学完和本学期修读。已选只看下学期。差额按课程通过且能认定估算，同码只增加一次。具体贡献见「模块明细」。');
+ note(end+1,'已学含学完和本期修读，实得看成绩。每个代码只统计一次。具体贡献见「模块明细」。');
  note(end+2,d.coverage+'。实得看有效成绩，未标记不抵扣。受外校课共享上限影响的模块须确认可计额度。');
  const repeat=d.rows.filter(v=>v.selectedNext&&!v.newNext).map(v=>v.name);
  note(end+3,repeat.length?'下学期重复选课，不新增学分的有 '+repeat.slice(0,6).join('、'):'历次正选含退选处理记录，详见「修读记录」。');
- if(d.rejected.length||!sc.seen||!shown||!d.gradeSeen)note(end+4,[d.rejected.length?'部分行资料待补':'',!sc.seen?'本学期正选待补':'',!shown?'下学期正选待补':'',!d.gradeSeen?'实得待查':''].filter(Boolean).join('。')+'。仅按已有记录汇总。',red,amber);
+ if(d.rejected.length||!sc.seen||(!shown&&!checking&&sc.next)||!d.gradeSeen)note(end+4,[d.rejected.length?'部分行资料待补':'',!sc.seen?'本学期正选待补':'',!shown&&!checking&&sc.next?'下学期正选待补':'',!d.gradeSeen?'实得待查':''].filter(Boolean).join('。')+'。仅按已有记录汇总。',red,amber);
 }
 if(budgetLimit){
  one(sel,'B'+(end+5),'外校网课参考上限');
@@ -241,7 +241,7 @@ if(d.limit!=null){
  formula(s,'F'+(foot+1),'IF(E'+(foot+1)+'>C'+(foot+1)+',"超限，请撤销多计并核实模块分配","待核项未计入上限，按所选学期指南复核。")');
  mark(s,'E'+(foot+1),'E'+(foot+1)+'>C'+(foot+1),rose,red);
 }
-one(s,'B'+(foot+3),'逐课构成可筛选模块。通过后差只扣除无需再核归属的正选课程，含下学期。历史数据只作参考。');
+one(s,'B'+(foot+3),'逐课构成可筛选模块。通过后差只扣除无需再核归属的正选课程。历史数据只作参考。');
 const differences=d.rows.filter(x=>x.ledger!=='计划条目'&&(x.ledger!=='两表都有'||x.repeat>1||x.status!=='已获分'||x.credit!==x.got));
 init(ledger,[155,265,128,117,119,110,94,164,222],18+differences.length,'正选与成绩如何对上','按唯一课程代码核对。两表的合计各算一次。只有成绩没有正选的项目可参与实得核算，未出分课程保留在正选。',false);
 head(ledger,6,['记录来源','课程数','正选学分','实得学分','获分门数','核对说明','','','']);
@@ -272,13 +272,17 @@ differences.forEach((x,j)=>{
 if(differences.length){fit(ledger,16,differences.map(x=>[x.name,x.history]),[229,117],39);num(ledger,'G16:H'+(15+differences.length))}
 const ue=frame(u,d.issues,['课程或事项','核查原因','依据和处理建议'],[315,155,616],'需要先核实的事项','归属不明请在“未标记”表反馈。模块明确但认定待核，可在“逐课构成”核对认定和可计上限。',45,'ReviewItems');
 if(ue>6)paint(u,'C7:C'+ue,amber,'#795113');
-const start=d.current.length+11;
+const timetable=[...new Set(d.current.map(r=>r.id))].map(id=>{
+ const group=d.current.filter(r=>r.id===id),join=k=>[...new Set(group.map(r=>r[k]).filter(Boolean))].join('、');
+ return {...group[0],section:join('section'),teacher:join('teacher'),time:join('time')};
+});
+const start=timetable.length+11;
 init(p,[198,118,93,109,154,365],start+d.options.length+9,d.semester+' 学期已选和备选方案','必修课由学校安排，只做统计。选修、限选方案按模块独立筛选，跨模块搭配要另查冲突。');
 head(p,6,['已选课程','课程代码','学分','班号','任课教师','上课时间及地点']);
 if(!d.current.length)one(p,'B7','未读到目标学期正选记录');
-stripe(p,7,6+d.current.length,'G',36);
-d.current.forEach((x,j)=>row(p,7+j,[x.name,x.id,x.credit,x.section,x.teacher,x.time||x.timeCheck]));
-fit(p,7,d.current.map(x=>[x.name,x.time]),[198,365],36);
+stripe(p,7,6+timetable.length,'G',36);
+timetable.forEach((x,j)=>row(p,7+j,[x.name,x.id,x.credit,x.section,x.teacher,x.time||x.timeCheck]));
+fit(p,7,timetable.map(x=>[x.name,x.time]),[198,365],36);
 band(p,start-3,'G','选修与限选备选方案');
 head(p,start-1,['对应模块','方案','假设缺口','组合学分','适用条件','候选课程和时间']);
 stripe(p,start,start+d.options.length-1,'G',62);
@@ -293,7 +297,7 @@ const fp=Math.max(xc+2,9);
 band(clash,fp,'I','课表筛选过程  ·  各行按先后顺序筛除，不重复计数');
 if(!Object.keys(d.screening).length)one(clash,'B'+(fp+2),'本次未运行班次筛选。请核对校区、学期、个人正选和课程要求。');
 for(const [j,[k,v]] of Object.entries(d.screening).entries())row(clash,fp+2+j,[k,v]);
-const he=frame(h,d.history.map(x=>[x.term,x.name,x.id,x.credit,x.got??'—',x.role==='selection'?'选课':'成绩',x.status||'—',x.kind,x.section,x.teacher,x.ref,x.decision]),['学期','课程','课程代码','学分','实得','来源','状态','原始类别','班级','教师','位置','处理结果'],[96,260,127,78,80,89,105,313,134,120,170,145],'按学期保留的原始记录','选课与成绩可以指向同一门课。本页保留多次修读和重复记录，统计使用逐课构成的唯一代码。',36,'Attempts');
+const he=frame(h,d.rows.map(x=>[x.displayTerm||x.term,x.name,x.id,x.credit,x.got??'—',x.ledger,x.status||'—',x.kind,x.section,x.teacher,x.ref,x.stage]),['学期','课程','课程代码','学分','实得','来源','状态','原始类别','班级','教师','位置','处理结果'],[96,260,127,78,80,89,105,313,134,120,170,145],'去重修读记录','正选、成绩和多次修读按课程代码合并，每门课仅保留一行。',36,'Attempts');
 const refs=d.summary.map(x=>[x.module,x.label,x.ref,'']).concat(d.sources.map(r=>[r[0],r[1],r[2],r[3]||'']));
 frame(e,refs,['资料','位置或原始项目','适用范围及说明','公开链接'],[190,264,424,392],'来源与核查路径','个人材料只列页面和字段。教务系统请本人登录后查看。',43,'Evidence');
 for(const [i,z] of refs.entries())if(/^https:\/\//.test(z[3]))range(e,'E'+(7+i)).format.font={...font('#145AA1'),underline:'single'};
@@ -336,8 +340,8 @@ function check(book){
  if(d.limit!=null)compare(sum,'E'+(foot+1),d.externalUsed);
  if(paired){
  compare(ss,'D'+end,d.study.totals.studied.credits);
- if(d.study.available)compare(ss,'E'+end,d.study.totals.selectedNext.credits);
- d.summary.forEach((x,j)=>{compare(ss,'F'+(j+7),x.studyGap);if(d.study.available)compare(ss,'G'+(j+7),x.projectedGap)});
+ if(d.study.available)compare(ss,'E'+end,d.study.totals.newNext.credits);
+ d.summary.forEach((x,j)=>{if(!x.review)compare(ss,'F'+(j+7),x.leftStudy);if(d.study.available&&x.forecast!=null)compare(ss,'G'+(j+7),x.forecast)});
  }else{
  compare(ss,'E'+(end+1),d.enrollment.credits-d.unmarked.enrolled);compare(ss,'D'+(end+1),d.enrollment.codes-d.unmarked.codes);compare(ss,'E'+ux,d.unmarked.enrolled);compare(ss,'E'+end,d.enrollment.credits);compare(ss,'D'+end,d.enrollment.codes);
  d.summary.forEach((x,j)=>{
