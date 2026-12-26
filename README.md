@@ -20,12 +20,19 @@
 |---|---|---|
 | 自己还差多少 | “只做自查，看看哪些已达标。” | 毕业要求和有效成绩。要看在学时加本学期正选 |
 | 本期增加多少 | “和以前比，列出这学期新学的课。” | 有学期的历史成绩和本期记录 |
+| 已有上次 Excel | “这是上次的表，哪些课新出分了？” | 上次双页原件和本次完整资料 |
 | 两次成绩变化 | “这是上次和这次的完整成绩单，请对比。” | 同一主修范围的新旧成绩单 |
 | 下期选完还差多少 | “再看下学期选的课能补多少。” | 加上标明学期的下期正选 |
 
 自查不需要下学期课表。**同一课程代码只列一行、只计一次。** 已学包括学完和本学期修读。比如此前已学 10 分，本期新学 3 分，下学期选的课程里有 2 分已经学过、另有 2 分首次修读。当前已学为 13 分，下期新增为 2 分。成绩是否通过、学分能否计入对应模块需要分别核实。
 
 第一页「学分总览」先列需要处理的事项。第二页「课程明细」可查代码、学分、占比和依据，未标记课程置顶。认定上限未确认时保留「待核」。必修只统计。需要逐条查错、手动回填或离线模拟时，再向助手索取完整复核版或网页。
+
+## 下次继续用
+
+保留自己上次的双页 Excel（v1.6 起）。下次提供这份表与最新的完整成绩、正选，助手会区分新学课程和原在学课出分。上次已经在学的 2 分课程这次通过，实得增加 2 分，已学不会重复增加。请确保两次资料属于同一位同学、同一主修范围。核对不一致时先看本次自查。
+
+外校网课有明确的课程归属时，仍需核对共享学分上限。例如两项分别还缺 1 分和 2 分，共用的可用额度为 2 分，即使网课全部通过，按当前归属也至少需要 1 分来自其他课程。学校适用政策和实际分配请向教务核实。
 
 ## 安装
 
@@ -64,10 +71,11 @@ python -B scripts/test.py
 python -B scripts/test_cases.py
 python -B scripts/test_study.py
 python -B scripts/test_modes.py
+python -B scripts/test_review.py
 python -B scripts/test_term.py
 node scripts/test-visible.mjs
 python -B scripts/plan.py assets/example.json --out ../jxufe-demo --html
 node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/report.xlsx
 ```
 
-示例使用虚构课程。可在 plan.py 命令后追加 `--mode check` 或 `--mode compare`。两次成绩表的用法见 [运行说明](references/input.md)。学生的材料和运行目录请放在仓库之外。生成完整复核版时在最后一条命令末尾追加 `--full`。读取旧版 XLS 需要 xlrd，读取文字型 PDF 需要 pypdf。扫描件和截图由助手核对页面后整理。
+示例使用虚构课程。可在 plan.py 命令后追加 `--mode check` 或 `--mode compare`。加上 `--baseline-report ../work/previous.xlsx` 可比对上次双页报告。其他用法见 [运行说明](references/input.md)。学生的材料和运行目录请放在仓库之外。生成完整复核版时在最后一条命令末尾追加 `--full`。读取旧版 XLS 需要 xlrd，读取文字型 PDF 需要 pypdf。扫描件和截图由助手核对页面后整理。

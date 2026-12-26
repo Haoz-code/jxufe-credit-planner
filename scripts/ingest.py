@@ -94,11 +94,16 @@ def sheets(path, *, merged=False):
     elif p.suffix.lower() in ('.txt','.csv','.tsv'):
         s=text(p); yield p.stem,list(csv.reader(io.StringIO(s),delimiter='\t' if '\t' in s else ','))
     else:raise ValueError('图片或 PDF 请由助手核对后提取为 TSV')
+def course_code(value):
+    """Normalize pasted full-width codes without discarding leading zeroes or changing case."""
+    v=unicodedata.normalize('NFKC',plain(value)).strip().strip('\u200b\ufeff')
+    return re.sub(r'^(\d+)\.0+$',r'\1',v)
 def term(t):
     t=re.sub(r'\s+','',unicodedata.normalize('NFKC',plain(t))).replace('–','-')
-    if re.fullmatch(r'\d\d[12sS](?:\.0)?',t):return re.sub(r'\.0$','',t).upper()
-    m=re.search(r'20(\d\d)[-~—/]\d{4}学年(第一学期|第二学期|第二阶段|短学期)',t)
-    if m:return m[1]+{'第一学期':'1','第二学期':'2'}.get(m[2],'S')
+    m=re.fullmatch(r'(?:学年学期:?)?(\d\d[12sS])(?:\.0)?(?:学期)?',t)
+    if m:return m[1].upper()
+    m=re.search(r'20(\d\d)[-~—/]\d{4}学年(第?[一二12]学期|第二阶段|短学期)',t)
+    if m:return m[1]+{'一学期':'1','二学期':'2','1学期':'1','2学期':'2'}.get(m[2].removeprefix('第'),'S')
     return t
 def amount(x):
     x=unicodedata.normalize('NFKC',plain(x))
@@ -116,7 +121,7 @@ def records(path,role,rejected=None):
             row=list(map(plain,row))
             if not any(row):continue
             normalized=[re.sub(r'\s','',v) for v in row]
-            if '学年学期' in row[0] and ('学年' in row[0][4:] or (len(row)>1 and '学年' in row[1] and '学分' not in row)):
+            if '学年学期' in row[0] and not set(normalized)&{'课程','课程名称','课程/环节','课程代码','课程编号','学分','课程学分'}:
                 label=term(''.join(row[:2]))
                 t=label if re.fullmatch(r'\d{2}[12S]',label) else ''
                 continue
@@ -137,14 +142,13 @@ def records(path,role,rejected=None):
                     n+=1;yield name,amount(credit),ref
                 continue
             name=col('课程','课程名称','课程/环节','环节','课程（环节）','课程名')
-            code=col('课程代码','课程编号','课程编码','课号','代码')
-            m=re.match(r'^[\[【]([A-Za-z0-9_-]+)[\]】]\s*(.*)',name)
+            code=course_code(col('课程代码','课程编号','课程编码','课号','代码'))
+            m=re.match(r'^[\[【［]\s*([A-Za-z0-9Ａ-Ｚａ-ｚ０-９_-]+)\s*[\]】］]\s*(.*)',name)
             issue=''
             if m:
-                if code and re.sub(r'\.0$','',code)!=m[1]:issue='分列代码与课名前代码不一致'
-                else:code,name=m.groups()
+                if code and code!=course_code(m[1]):issue='分列代码与课名前代码不一致'
+                else:code,name=course_code(m[1]),m[2]
             if not code and (not name or name in ('合计','小计','总计','课程')):continue
-            code=re.sub(r'\.0$','',code)
             if not code or not name:issue='缺课程代码或名称'
             elif not re.fullmatch(r'[\w-]+',code):issue='代码格式异常'
             got=col('获得学分','实得学分','已获学分','取得学分')
@@ -199,7 +203,7 @@ def catalog(p,year):
             if not cols or len(row)<=max(cols):continue
             label,k,n,c=(row[col] for col in cols)
             if label:mod=label
-            k=re.sub(r'\.0$','',k)
+            k=course_code(k)
             if mod and n and re.fullmatch(r'[A-Za-z0-9_-]+',k) and c:
                 result.setdefault(k,[]).append((mod,n,amount(c),f'{name} 第{i}行'))
     return result
@@ -248,10 +252,10 @@ def schedule(p,semester='',*,query=False):
             if len(tags)>1 and not marks:raise ValueError(f'{sn} 第 {i} 行包含多学期，须明确课程所属学期')
             if rawterm and semester and not marks and rawterm!=semester:
                 raise ValueError(f'{sn} 第 {i} 行学期格式待核，请补全年份和学期')
-            code=re.sub(r'\.0$','',col('课程代码','课程编号','课程编码','课号','代码'))
-            m=re.match(r'^[\[【]([\w-]+)[\]】]',name)
-            if m and code and m[1]!=code:raise ValueError(f'{sn} 第 {i} 行课程代码冲突')
-            full=name if m else '['+code+']'+name
+            code=course_code(col('课程代码','课程编号','课程编码','课号','代码'))
+            m=re.match(r'^[\[【［]\s*([\w-]+)\s*[\]】］]',name)
+            if m and code and course_code(m[1])!=code:raise ValueError(f'{sn} 第 {i} 行课程代码冲突')
+            full='['+course_code(m[1])+']'+name[m.end():] if m else '['+code+']'+name
             kinds='/'.join(filter(None,(col('课程类别一'),col('课程类别二'),col('课程类别'),col('课程性质'),col('修读性质'))))
             when=col(*timing)
             when=' '.join(filter(None,[when or ' '.join(filter(None,[col('周次','上课周次'),col('星期','上课星期'),col('节次','上课节次')])),col('教室','上课地点','地点','上课教室')]))

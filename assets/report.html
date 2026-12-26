@@ -36,7 +36,7 @@ let more=false,tab=0,filter='',query='',scope='',search='',showPicked=false;
 const unknown=d.rows.filter(r=>r.module==='未标记'),unresolved=d.unmarked.unresolved;
 const names=['模块与课程','历史参考','待核事项','补选模拟','修读记录','依据与联系','未标记 · '+unknown.length,'正选对照','冲突明细 · '+d.conflicts.length];
 const check=d.mode==='check',forward=!check&&d.study.available,period=d.study.totalsByPeriod;
-const earlier=d.study.baseline?'上次已获':'此前已学',added=d.study.baseline?'本次新增':'本期新增';
+const earlier=d.study.previousReport?'上次已学':d.study.baseline?'上次已获':'此前已学',added=d.study.baseline?'本次新增':'本期新增';
 const tabOrder=check?[0,6,7,2,4,5,1]:[0,6,3,8,7,2,4,5,1],primary=check?[0,6]:[0,6,3];
 if(check){document.querySelector('h1').textContent='当前学分自查';$('#reset').textContent='重置筛选'}
 else document.querySelector('h1').textContent='学分变化对比';
@@ -57,7 +57,9 @@ function calc(x){
 function detail(x){
  const inner=x.courses.map(r=>{
  let toggle=!check&&r.future+r.possible>0&&!r.linkHold?'<label><input type="checkbox" data-sim="'+esc(r.id)+'" '+(simulated.has(r.id)?'checked':'')+'> 假设计入 '+(r.future+r.possible)+'</label>':esc(r.status);
- return row([cell(esc(r.name)+'<br><small>'+esc(r.id)+'　'+esc(r.displayTerm||r.term)+'　'+esc(check?'':r.stage)+'</small>'),ncell(r.credit),ncell(r.got),ncell(d.gradeSeen?r.count:'待查'),ncell(d.gradeSeen?pct(r.count,x.target):'—'),ncell(d.gradeSeen?pct(r.count,x.now):'—'),cell(toggle+(!check&&r.future+r.possible>0&&!r.linkHold?'<br><small>'+esc(r.status)+'</small>':'')),cell(esc(r.why),'wrap')])
+ const count=r.got==null?'—':r.hold&&r.got?'待核':r.count,valid=typeof count==='number';
+ const stage=r.converted?'上次在学，本次出分':r.newlyEarned?'新获学分':check?'':r.stage;
+ return row([cell(esc(r.name)+'<br><small>'+esc(r.id)+'　'+esc(r.displayTerm||r.term)+'　'+esc(stage)+'</small>'),ncell(r.credit),ncell(r.got),ncell(count),ncell(valid?pct(count,x.target):'—'),ncell(valid?pct(count,x.now):'—'),cell(toggle+(!check&&r.future+r.possible>0&&!r.linkHold?'<br><small>'+esc(r.status)+'</small>':'')),cell(esc(r.why),'wrap')])
  }).join('');
  return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+(d.gradeSeen?x.now:'待查')+' / '+x.target+' 分</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计',check?'修读状态':'状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
 }
@@ -73,7 +75,10 @@ function modules(){
  });
  if(unknown.length&&!filter)html+='<tr class="unknown"><td colspan="'+head.length+'"><button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门　核实归属后再计入模块</button></td></tr>';
  return art('每个模块由哪些课组成？',check?'点击模块查看课程。实得差额按已确认计入的成绩计算。':'已学含修读中。点击展开课程，勾选后可单独模拟实得差额。'+(period.undated?'有 '+period.undated+' 分学期待核，已保留在已学。':''),
- (d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+'<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
+ (d.study.change?'<div class="summaryline">'+esc(d.study.change.note)+'</div>':'')+
+ (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">外校网课　'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
+ d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+
+ '<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
 }
 function overlap(a,b){
  if(a[2]!==b[2]||a[3]>b[4]||a[4]<b[3])return false;

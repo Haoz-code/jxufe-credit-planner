@@ -206,7 +206,8 @@ one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”�
  paint(sel,'B'+end+':K'+end,navy,'#FFFFFF');num(sel,'C7:H'+end);range(sel,'C7:J'+end).format.horizontalAlignment='center';
  let note=(n,msg,fg=grey,bg=ice)=>{const r='B'+n+':K'+n;range(sel,r).merge();paint(sel,r,bg,fg,false);one(sel,'B'+n,msg);range(sel,r).format.wrapText=true;range(sel,r).format.rowHeight=28};
  note(end+1,'已学含学完和本期修读，实得看成绩。每个代码只统计一次。具体贡献见「模块明细」。');
- note(end+2,d.coverage+'。实得看有效成绩，未标记不抵扣。受外校课共享上限影响的模块须确认可计额度。');
+ note(end+2,d.study.shared?'外校网课　'+d.study.shared.note:d.coverage+'。实得看有效成绩，未标记不抵扣。');
+ if(d.study.change)note(end+6,d.study.change.note);
  const repeat=d.rows.filter(v=>v.selectedNext&&!v.newNext).map(v=>v.name);
  note(end+3,repeat.length?'下学期重复选课，不新增学分的有 '+repeat.slice(0,6).join('、'):'历次正选含退选处理记录，详见「修读记录」。');
  if(d.rejected.length||!sc.seen||(!shown&&!checking&&sc.next)||!d.gradeSeen)note(end+4,[d.rejected.length?'部分行资料待补':'',!sc.seen?'本学期正选待补':'',!shown&&!checking&&sc.next?'下学期正选待补':'',!d.gradeSeen?'实得待查':''].filter(Boolean).join('。')+'。仅按已有记录汇总。',red,amber);

@@ -55,7 +55,7 @@ def resolve_selection(history,issues):
                 issues.append([row['name'],'同班数据不一致','同一选课的课程名称或学分不一致。按末行保留课面，归属待确认。'])
             before['decision']='重复或已更新'
             current=dict(row)
-            for field in ('teacher','kind','time'):
+            for field in ('teacher','kind','time','study'):
                 current[field]=current[field] or prev[field]
             # A timetable can store two meetings as separate lines under one class code.
             if prev['time'] and row['time'] and prev['time']!=row['time']:

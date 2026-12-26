@@ -4,6 +4,7 @@ from pathlib import Path
 from timing import times
 from study import split_periods,rank
 from modes import scope,progress
+from review import shared_limit
 from enrollment import resolve_selection,reconcile
 from offers import screen
 from ingest import term as canonical_term
@@ -116,6 +117,18 @@ def build(cfg,base):
     for r in rejected:
         if r['id']:blocked.add(r['id'])
         issues.append([r['name'] or r['id'] or '待补课程','资料待补',r['ref']+' · '+r['reason']+'，该行未进入总量。'])
+    this=canonical_term(cfg.get('study_term',''))
+    nxt=canonical_term(cfg.get('next_term',semester)) if this and not checking else ''
+    if nxt==this:nxt=''
+    def upcoming(v):return bool(nxt and v['role']=='selection' and v['term']==nxt)
+    uncertain_next=set()
+    if nxt and blocked:
+        current_blocks=resolve_selection([dict(v) for v in hist if not upcoming(v)],[])[2]
+        current_blocks.update(v['id'] for v in rejected if not upcoming(v))
+        known={v['id'] for v in hist if (v['got'] or 0)>0}
+        known.update(v['id'] for v in good if v['term']==this)
+        uncertain_next=(blocked-current_blocks)&known
+        blocked-=uncertain_next
     if any(x['role']=='selection' for x in hist) and not good:
         issues.append(['正选记录','未确认正选','本次正选原表未发现最终有效的课程，请核对当前学期和状态。'])
     if not groups:raise ValueError('没有可识别的有效正选或成绩，不能把材料不足当成 0 分。请核对状态、代码、学分和表头。')
@@ -139,9 +152,12 @@ def build(cfg,base):
             return found[0][0],(str(term)+' 学期专用库 ' if term in term_lib else '')+found[0][1],False
         if candidates:return '', '通识库未能唯一匹配代码、课名、学分和模块',True
         return '', f'本人计划和 {year} 级适用课程库中无对应记录，请核实 {term or "原"} 学期的课程归属',True
-    rows=[];byname=collections.defaultdict(set)
+    rows=[];byname=collections.defaultdict(set);present_names=collections.defaultdict(set)
+    today={k for k,ar in groups.items() if any(not upcoming(x) and x['role']!='missing' for x in ar)}
     for key,arr in groups.items():
-        for x in arr:byname[namekey(x['name'])].add(key)
+        for x in arr:
+            byname[namekey(x['name'])].add(key)
+            if not upcoming(x):present_names[namekey(x['name'])].add(key)
     for k,arr in groups.items():
         sel=[x for x in arr if x['role']=='selection'];grades=[x for x in arr if x['role']=='grades']
         if any(x['got'] is None for x in grades):issues.append([arr[-1]['name'],'成绩字段不全','没有明确实得或通过证据，请核对原报表。'])
@@ -150,13 +166,19 @@ def build(cfg,base):
         if cfg.get('study_term') and sel:
             latest=max(reversed(sel),key=lambda v:rank(v['term']) or (-1,-1)) if all(rank(v['term']) for v in sel) else latest
         g=passed[-1] if passed else grades[-1] if grades else None
+        # A future repeat must not reclassify an already studied course.
+        protect=bool(nxt and (passed or any(x['term']==this for x in sel) or
+            any(not upcoming(x) and x.get('study') in ('已学','已结课','已学完','已修完','已结课待出分') for x in sel)))
+        basis=[x for x in arr if not upcoming(x)] if protect else arr
+        earlier=[x for x in basis if x['role']=='selection']
+        anchor=max(reversed(earlier),key=lambda v:rank(v['term']) or (-1,-1)) if earlier else g or latest
         r=g or latest;got=g['got'] if g else None
-        c=latest['credit'] if sel else r['credit']
-        n=latest['name'] if sel else r['name']
-        basis_term=r['term'] if passed and r['term'] else latest['term']
+        c=anchor['credit'] if protect else latest['credit'] if sel else r['credit']
+        n=anchor['name'] if protect else latest['name'] if sel else r['name']
+        basis_term=r['term'] if passed and r['term'] else anchor['term'] if protect else latest['term']
         m,why,hold=match(k,n,c,basis_term)
-        if k not in mapping and any(a['term'] in term_lib for a in arr):
-            matches={match(k,n,c,x)[0] for x in {a['term'] for a in arr if a['term']}}
+        if k not in mapping and any(a['term'] in term_lib for a in basis):
+            matches={match(k,n,c,x)[0] for x in {a['term'] for a in basis if a['term']}}
             if len(matches)>1:m,why,hold='','不同修读学期的课程库对应结果不一致，请核实适用学期',True
         kinds=[a['kind'] for a in arr if a['kind']]
         kind=kinds[0] if kinds else ''
@@ -178,9 +200,15 @@ def build(cfg,base):
             if not m:
                 m,why,hold=new,'学生补充 · '+(info[1].strip() or '本人说明')+'。原记录：'+why,False
         if m and m not in target:raise ValueError('模块不在要求内 '+m)
-        if len({(namekey(a['name']),a['credit']) for a in arr})>1 or len(byname[namekey(n)])>1 or len({a['got'] for a in passed})>1:
+        names=present_names if protect else byname
+        if len({(namekey(a['name']),a['credit']) for a in basis})>1 or len(names[namekey(n)])>1 or len({a['got'] for a in passed})>1:
             if not override:
                 m='';hold=True;why+='。同码异名、同名异码或学分有差异，请核实。'
+        if protect and any(upcoming(a) and (a['credit']!=c or namekey(a['name'])!=namekey(n) or
+                (nxt in term_lib and k not in mapping and match(k,n,c,nxt)[0]!=m)) for a in sel):
+            why+='。下期同码记录有差异，保留原修读依据，暂不另加分。'
+            issues.append([n,'下期同码信息变化','请核对 '+nxt+' 学期的课程名、学分和适用目录。'])
+        if k in uncertain_next:why+='。下期正选字段冲突，仅核对原记录。'
         if k.startswith('16') and k not in cfg.get('recognized',{}):
             hold=True;why+='。外校网课须核实共享上限与分配。'
         if k.startswith('15') and not m:why=why.rstrip('。')+'。校级慕课需对应课程依据。'
@@ -203,9 +231,10 @@ def build(cfg,base):
     skip={k for k,ar in groups.items() if any(x['role']!='missing' for x in ar)}|set(cfg.get('exclude',[]))
     for a,b in pairs:
         if a in skip and b in skip and a in groups and b in groups:
-            issues.append([a+' / '+b,'对应课查重','附件5列为对应课，确认允许同时计入前先挂起。'])
+            retain={a,b}&today if nxt and len({a,b}&today)==1 else set()
+            issues.append([a+' / '+b,'对应课查重','保留已有课程，下期对应课暂不另计。' if retain else '附件5列为对应课，确认允许同时计入前先挂起。'])
             for r in rows:
-                if r['id'] in (a,b) and r['id'] not in cfg.get('recognized',{}):
+                if r['id'] in (a,b) and r['id'] not in retain and r['id'] not in cfg.get('recognized',{}):
                     r['hold']=True
                     r['linkHold']=True
                     r['why']=r['why'].rstrip('。')+'。校方列作对应课，先核实允许计入的课程。'
@@ -262,7 +291,7 @@ def build(cfg,base):
                 data=[]
         elif semester=='262':data=load(REF/'262.json')
     doubtful=any(r['role']=='selection' and r['term'] in ('',semester) for r in rejected)
-    doubtful=doubtful or any(term==semester for term,k in ambiguous)
+    doubtful=doubtful or bool(uncertain_next) or any(term==semester for term,k in ambiguous)
     doubtful=doubtful or any(not r['term'] or r['id'] in blocked for r in good if r['term'] in ('',semester))
     candidates,options,conflicts,screening=([],[],[],{}) if checking else screen(data,summary=summary,current=current,skip=skip,byname=byname,match=match,
         compulsory=compulsory,pairs=pairs,issues=issues,semester=semester,campus=campus,unresolved=unresolved,
@@ -283,6 +312,10 @@ def build(cfg,base):
     if len(good) and not semester and not checking:
         issues.append(['目标学期未指定','仅作统计','未核实学期，不能筛选当期课程与时间。'])
     progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,rejected)
+    study['shared']=shared_limit(rows,summary,limit,budget,grade_seen)
+    if study['shared']:
+        study['shared']['basis']=str(cfg.get('external_cap_basis','')).strip()
+        issues.append(['外校网课','额度测算',study['shared']['note']])
     return dict(mode=mode,scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
         rejected=rejected,conflicts=conflicts,externalUsed=budget,profile=f'{year}级 {major}   {campus}   {semester}',scope=cfg.get('scope','已提供的毕业要求'),semester=semester,
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
@@ -292,6 +325,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('config',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--html',action='store_true')
     p.add_argument('--mode',choices=['auto','check','compare'],help='自动选择、当前自查或进度对比')
     p.add_argument('--baseline-grades',type=Path,help='同一学生上一次的完整有效成绩表')
+    p.add_argument('--baseline-report',type=Path,help='同一学生上次导出的双页 Excel')
     a=p.parse_args()
     if a.out.resolve().is_relative_to(ROOT):
         p.error('请把学生报告输出到技能目录之外的私有工作目录')
@@ -299,6 +333,7 @@ def main():
         cfg=load(a.config)
         if a.mode:cfg['mode']=a.mode
         if a.baseline_grades:cfg['baseline_grades']=str(a.baseline_grades.resolve())
+        if a.baseline_report:cfg['baseline_report']=str(a.baseline_report.resolve())
         data=build(cfg,a.config.resolve().parent)
     except (ValueError,FileNotFoundError,KeyError) as exc:
         p.error('未生成新报告，原输出可能属于之前的运行。请核实材料。 '+str(exc))

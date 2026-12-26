@@ -2,6 +2,7 @@
 from ingest import term, records, namekey
 from study import rank
 from enrollment import resolve_selection
+from review import prior_workbook,changes
 
 def scope(cfg,hist,rejected):
     now=term(cfg.get('study_term',''))
@@ -15,7 +16,7 @@ def scope(cfg,hist,rejected):
     if mode=='auto':
         legacy=not now and (nxt and any(r['role']=='selection' for r in hist))
         future=nxt and (cfg.get('next_empty') or any(r['role']=='selection' and r['term']==nxt for r in hist))
-        mode='compare' if legacy or future or cfg.get('baseline_grades') else 'check'
+        mode='compare' if legacy or future or cfg.get('baseline_grades') or cfg.get('baseline_report') else 'check'
     # Apply any supplied source row count to the complete import, before filtering by time.
     if cfg.get('selection_count') is not None:
         good=resolve_selection([dict(r) for r in hist],[])[0]
@@ -51,6 +52,13 @@ def baseline(cfg,base,rows):
 
 def progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,rejected):
     old=baseline(cfg,base,rows) if mode=='compare' else None
+    previous_grades=old
+    report=bool(mode=='compare' and cfg.get('baseline_report'))
+    if report:
+        if old is not None:raise ValueError('旧成绩和上次报告请选择一份作为对比起点')
+        old,previous_grades=prior_workbook(base/cfg['baseline_report'],cfg,rows)
+    study['previousReport']=report
+    study['change']=changes(rows,old,previous_grades,grade_seen)
     now=study['term']
     prev={r['id'] for r in hist if r['role']=='grades' and (r['got'] or 0)>0
           and rank(now) and rank(r['term']) and rank(r['term'])<rank(now)}
