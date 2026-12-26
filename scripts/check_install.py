@@ -27,6 +27,7 @@ def check_files():
         "SKILL.md", "references/manual.md", "references/manifest.json", "references/guide.md",
         "scripts/guide.py", "agents/openai.yaml", "学生登录与截图指南.html",
         "references/online.md", "references/online-rules.json", "scripts/online.py", "scripts/lookup.py",
+        "docs/index.html", "references/audit.md", "scripts/quick_audit.py", "scripts/catalog_site.py",
         *["assets/readme/portal-" + k + ".webp" for k in ("home","grades","requirements","selection")],
         "assets/trial.tsv", "scripts/excel_export.py", "assets/example.json", "assets/report.html",
         *["assets/" + k + ".tsv" for k in FIXTURES],
@@ -131,7 +132,7 @@ def main():
         print("内置 Excel 导出通过。已核对学分总览和课程明细两张工作表。导出方式",route)
     else:
         print("本次未测 Excel。需要保留试用文件时，添加 --demo-out 和一个新目录。")
-    print("请在新对话中选择「江财学分统计助手」，发送「帮我查学分」，看到四个选项就可以开始。")
+    print("查通识课直接打开 docs/index.html。统计学分请发「帮我查学分」，需要逐步指引可发「新手引导」。")
     return 0
 
 

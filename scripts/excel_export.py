@@ -1,7 +1,7 @@
 """Export the existing audit in a Python-only assistant. Never infer new credit rules here."""
 from pathlib import Path
 from xml.sax.saxutils import escape
-import json, math, re, shutil, subprocess, tempfile, zipfile
+import json, math, os, re, shutil, subprocess, tempfile, zipfile
 from ingest import sheets
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -198,6 +198,7 @@ def views(d):
     if st['shared'] and st['shared'].get('breakdown'):notes.append(st['shared']['breakdown'])
     if st['shared']:notes.append(st['shared']['note']+' '+(st['shared'].get('basis') or ''))
     if d.get('referenceNotice'):notes.append(d['referenceNotice'])
+    if d.get('creditNotice'):notes.append(d['creditNotice'])
     if not d['gradeSeen']:notes.append('缺有效成绩，实得和实得差额待查。')
     if not st['seen'] and not st['baseline'] and not d.get('earnedOnly'):notes.append('在学资料不完整，只统计有依据的记录。')
     if not d.get('statsOnly'):
@@ -260,7 +261,8 @@ def export(data,target):
         raise ValueError('请在技能目录以外指定 .xlsx 文件。')
     if target.exists():raise ValueError('报告已存在，请换一个新目录以保留原件。')
     target.parent.mkdir(parents=True,exist_ok=True)
-    node=shutil.which('node')
+    # The default two-sheet workflow requires no Node startup or package lookup.
+    node=shutil.which('node') if os.environ.get('JXUFE_EXCEL_ENGINE')=='node' else None
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         out=Path(temp)/'report.xlsx'
         if node:

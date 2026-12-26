@@ -31,9 +31,11 @@ def run():
     waiting=build(dict(demo,mapping={'TEST04':['实践选修','年度课程库',1,'示例课丁']}),assets)
     assert waiting['summary'][1]['possible']==1 and waiting['summary'][1]['now']==0
     assert not waiting['unmarked']['num']
-    for wrong in ({'TEST04':['实践选修','旧表',1,'同码另一课']},{'TEST04':['实践选修','旧表',2,'示例课丁']}):
-        result=build(dict(demo,mapping=wrong,pending={}),assets)
-        assert result['unmarked']['num']==1 and result['summary'][1]['enrolled']==0
+    wrong=build(dict(demo,mapping={'TEST04':['实践选修','旧表',1,'同码另一课']},pending={}),assets)
+    assert wrong['unmarked']['num']==1 and wrong['summary'][1]['enrolled']==0
+    revised=build(dict(demo,mapping={'TEST04':['实践选修','旧表',2,'示例课丁']},pending={}),assets)
+    assert revised['unmarked']['num']==0 and revised['summary'][1]['enrolled']==1
+    assert revised['creditDifferences']==['TEST04'] and revised['total']==3
     conflicting=build(dict(demo,mapping={'TEST01':['实践选修','另一版本',2,'示例课甲']}),assets)
     assert conflicting['unmarked']['earned']==2 and conflicting['total']==3 and conflicting['summary'][0]['now']==1
     for change in (dict(year_of_plan=2023),dict(corrections={'TEST04':['实践选修','误写',2,'示例课丁']}),dict(corrections={'TEST04':['未知模块','误写',1,'示例课丁']}),dict(corrections={'TEST04':['实践选修','误写',1,'示例课丁','早年']})):

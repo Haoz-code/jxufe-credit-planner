@@ -49,17 +49,30 @@ def agreement(code, source, official):
 def same_record(code, a, b, library, credit):
     if namekey(a)==namekey(b):
         return True
-    return any(c==credit and agreement(code,a,n) and agreement(code,b,n)
+    return any(agreement(code,a,n) and agreement(code,b,n)
                for _,n,c,_ in library.get(code,()))
 
 def catalog_match(code,name,credit,library,normalize):
-    """The full identifier, title, credits and module must agree across all rows."""
-    entries=library.get(code,())
-    if not entries or not all(v==credit and agreement(code,name,nm) for _,nm,v,_ in entries):
-        return None
+    """Match identity, never use a catalog amount to break ties or replace portal credit."""
+    if not name or credit is None or credit<=0:return None
+    entries=[e for e in library.get(code,()) if agreement(code,name,e[1])]
+    if not entries:return None
     modules={normalize(m) for m,_,_,_ in entries}
     if len(modules)!=1:return None
     return modules.pop(),entries[0][3]
+
+
+def discrepancy(code,name,credit,library,plan=None):
+    """Return both values for the exact course only. No arithmetic uses the reference."""
+    refs=sorted({v for _,nm,v,_ in library.get(code,()) if agreement(code,name,nm)})
+    different={}
+    if refs and refs!=[credit]:different['课程库']=refs
+    if plan and len(plan)>3 and same_record(code,name,plan[3],library,credit):
+        v=amount(plan[2])
+        if v!=credit:different['教学计划']=[v]
+    if not different:return None
+    text='，'.join(k+' '+' / '.join(f'{n:g}' for n in vs)+' 分' for k,vs in different.items())
+    return dict(portal=credit,reference=different,note=f'学分差异｜{text}，课面按教务 {credit:g} 分。')
 
 
 def term_pairs(term):

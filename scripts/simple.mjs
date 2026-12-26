@@ -148,6 +148,7 @@ if(missing.length){
 if(st.shared?.breakdown)info(st.shared.breakdown);
 if(st.shared)info('外校网课    '+st.shared.note+(st.shared.basis?'  参考 '+st.shared.basis:''),amber);
 if(d.referenceNotice)info(d.referenceNotice);
+if(d.creditNotice)info(d.creditNotice,amber);
 if(!d.gradeSeen)info('缺有效成绩，实得和实得差额待查。仅统计有修读依据的课程。',amber);
 if(!seen&&d.enrollment.codes&&!baseOld)info('本学期修读信息不全。只汇总有依据的部分，空缺不能视为未修。',amber);
 if(compare&&forward&&S.selectedNext.credits>S.newNext.credits)info('已去重    下期有 '+(S.selectedNext.codes-S.newNext.codes)+' 门课程已在「已学」中，保留原记录，新增学分只计算其余课程。');

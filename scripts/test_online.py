@@ -39,7 +39,7 @@ class Online(unittest.TestCase):
                 if not title(n)[1]:continue
                 with self.subTest(code=code):
                     self.assertEqual(catalog_match(code,title(n)[0],c,bank,norm),(norm(m),ref))
-                    self.assertIsNone(catalog_match(code,n,c+1,bank,norm))
+                    self.assertEqual(catalog_match(code,n,c+1,bank,norm),(norm(m),ref))
         self.assertEqual([len(set(term_pairs(t))) for t in ('261','262','251')],[15,16,0])
         self.assertEqual([sum(len(x['rows']) for x in TERMS[t]['pairs']) for t in ('261','262')],[18,19])
 
@@ -73,7 +73,7 @@ class Online(unittest.TestCase):
         self.assertIsNone(a['study']['shared']['remaining'])
 
     def test_platform_conflict_and_different_credit(self):
-        for name,c in [('国学智慧（智慧树）',1),('国学智慧',2),('国学智慧II',1)]:
+        for name,c in [('国学智慧（智慧树）',1),('国学智慧II',1)]:
             r=self.audit(f'261\t[{ER}]{name}\t{c}\t{c}')['rows'][0]
             self.assertEqual((r['module'],r['got'],r['count']),('未标记',c,0))
             self.assertIn('未完全匹配',r['why'])

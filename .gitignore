@@ -44,6 +44,8 @@ __pycache__/
 !references/manifest.json
 *.html
 !assets/report.html
+!assets/catalog.html
+!docs/index.html
 !/学生登录与截图指南.html
 node_modules/
 outputs/

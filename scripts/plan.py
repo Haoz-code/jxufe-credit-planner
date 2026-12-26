@@ -5,7 +5,7 @@ from timing import times
 from study import split_periods,rank,study_evidence
 from modes import scope,progress,append_statistics,explain
 from review import shared_limit
-from online import agreement, same_record, term_pairs, suggestions, describe, reference_cap, catalog_match, NOTICE
+from online import agreement, same_record, term_pairs, suggestions, describe, reference_cap, catalog_match, discrepancy, NOTICE
 from enrollment import resolve_selection,reconcile
 from offers import screen
 from ingest import term as canonical_term
@@ -173,7 +173,7 @@ def build(cfg,base):
         if k in mapping:
             info=mapping[k];m=norm(info[0])
             if not eligible(m) or not info[1].strip():return '', '映射缺乏出处或模块未列入个人要求',True
-            check=(len(info)>2 and float(info[2])!=c) or (len(info)>3 and not same_record(k,info[3],n,term_lib.get(term,lib),c))
+            check=(len(info)==3 and float(info[2])!=c) or (len(info)>3 and not same_record(k,info[3],n,term_lib.get(term,lib),c))
             if check:return '',info[1]+'，名称或学分不符',True
             return m,info[1],False
         library=term_lib.get(term,lib)
@@ -215,7 +215,8 @@ def build(cfg,base):
         applicable=library.get(k,[])
         library_match=catalog_match(k,n,c,library,norm)
         normalized=bool(library_match) and any(agreement(k,a['name'],nm)=='label' for a in basis for _,nm,_,_ in applicable)
-        if normalized and m:why+='。同代码、同学分，仅平台标注格式不同'
+        if normalized and m:why+='。已核对代码和课名主体，平台标注格式不同'
+        if library_match and len(applicable)>1 and m:why+='。同码多条，已逐一核对课名'
         if k not in mapping and any(a['term'] in term_lib for a in basis):
             matches={match(k,n,c,x)[0] for x in {a['term'] for a in basis if a['term']}}
             if len(matches)>1:m,why,hold='','不同修读学期的课程库对应结果不一致，请核实适用学期',True
@@ -234,7 +235,7 @@ def build(cfg,base):
             info=fixes[k];new=norm(info[0])
             if not eligible(new):raise ValueError('补充模块未列入本人的毕业要求 '+k)
             if m and m!=new:raise ValueError('补充与已有归属不同，先核实教务再使用正式认定 '+k)
-            if k in disputed or k in blocked or (k in mapping and not m) or k in separate_required:
+            if k in disputed or k in blocked or (k in mapping and (not m or (len(mapping[k])>2 and amount(mapping[k][2])!=c))) or k in separate_required:
                 raise ValueError('补充与原始资料或个人计划存在冲突，先核实课程归属 '+k)
             if len(info)<4 or amount(info[2])!=c or namekey(info[3])!=namekey(n) or (len(info)>4 and info[4] and canonical_term(info[4])!=basis_term):
                 raise ValueError('补充信息与本人课程名称、学分或学期不一致 '+k)
@@ -271,6 +272,10 @@ def build(cfg,base):
         if k.startswith('15') and not m:why=why.rstrip('。')+'。校级慕课需对应课程依据。'
         if got is not None and got>c:
             m='';hold=True;why+='。成绩与正选课面不一致，保留两表原数。'
+        diff=None if earned_only or r['role']=='missing' else discrepancy(k,n,c,library,mapping.get(k))
+        if diff:
+            why=diff['note']+why
+            issues.append([n,'学分差异',diff['note']])
         if not m:m=UNMARKED;hold=True
         alternatives=[]
         if m==UNMARKED and not earned_only:
@@ -283,7 +288,7 @@ def build(cfg,base):
         if allow>c:raise ValueError(k+' 认定值超过课面学分')
         if hold:issues.append([n,UNMARKED if m==UNMARKED else '认定待核',why])
         rows.append(dict(id=k,name=n,credit=c,got=got,term=r['term'],kind=kind,module=m,why=why,hold=hold,status=st,allow=allow,
-            alternatives=alternatives,evidenceTerm=basis_term,externalCatalog=external_catalog,normalized=normalized,
+            creditDifference=diff,alternatives=alternatives,evidenceTerm=basis_term,externalCatalog=external_catalog,normalized=normalized,
             pendingDecision=bool(k in cfg.get('pending',{}) and not override),
             _currentStudy=current_study,completedTerm=completed_term,
             ledger='两表都有' if sel and grades else '只见成绩' if grades else '只见正选' if sel else '计划条目',
@@ -401,6 +406,9 @@ def build(cfg,base):
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
         official=cfg.get('official',[]),asof=cfg.get('asof',''),sources=cfg.get('sources',[]),current=current,
         candidates=candidates,options=options,coverage=cfg.get('coverage','成绩覆盖范围待核'),limit=limit,advice=cfg.get('advice',[]))
+    audit['creditDifferences']=[r['id'] for r in rows if r['creditDifference']]
+    if audit['creditDifferences']:
+        audit['creditNotice']=f"学分差异　{len(audit['creditDifferences'])} 门与参考资料不一致，按教务课面统计，实得看「获得学分」。详见课程明细。"
     if not earned_only:audit['referenceNotice']=NOTICE
     if earned_only:
         audit['earnedOnly']=True
@@ -455,6 +463,7 @@ def main():
     except (ValueError,OSError,KeyError,subprocess.TimeoutExpired) as exc:
         p.error('报告未完成，请勿交付旧文件。'+str(exc))
     if data.get('referenceNotice'):print(data['referenceNotice'])
+    if data.get('creditNotice'):print(data['creditNotice'])
     if data['study']['shared']:
         shared=data['study']['shared']
         print(shared['breakdown'],shared['note'],shared['basis'])

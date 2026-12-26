@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from ingest import amount,catalog,term
-from online import NOTICE,RULES,TERMS,catalog_match,describe,pair_suggestions,suggestions
+from online import NOTICE,RULES,TERMS,catalog_match,describe,pair_suggestions,suggestions,discrepancy
 from plan import REF,norm
 
 
@@ -16,6 +16,9 @@ def lookup(year,name,code='',credits=None,semester='',library=None):
     lines=[f'{year} 级 · {source} · {semester or "学期待补"}']
     if hit:
         lines.append(f'课程库归属　{hit[0]} · 课面 {credits:g} 分 · {hit[1]}')
+        diff=discrepancy(code,name,credits,bank)
+        if diff:lines.append(diff['note'])
+        if len(bank[code])>1:lines.append('此代码有多条记录，已同时核对课程名称。')
         lines.append('尚未核对个人教学计划、正选和成绩，本次不计算已获学分。')
         if code.startswith('16'):
             if semester in TERMS:

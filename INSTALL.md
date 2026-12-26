@@ -1,6 +1,6 @@
 # 把「江财学分统计助手」装到自己的电脑
 
-这个技能的安装和使用均免费。
+只想查一门课？直接打开[在线查询页](https://haoz-code.github.io/jxufe-credit-planner/)，或让同学转发离线 HTML，用浏览器打开即可。查个人学分再安装免费的技能。
 
 **① 把下面两行发给电脑上的 AI 助手，比如豆包、WorkBuddy。**
 
@@ -11,9 +11,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 如果不能直接安装，按[手动安装教程](https://github.com/Haoz-code/jxufe-credit-planner#第一次怎么用)导入。装好后，在「已安装」里确认技能已启用。
 
-**② 打开技能，说「帮我查学分」。** 没看到欢迎消息就新建对话，选「江财学分统计助手」再发这句话。对照[新手引导图](./assets/readme/beginner-guide.webp)，回复 1 查总分，2 查毕业缺口，3 看下学期，4 看选课方向。已经知道要问什么也可以直接说。
+**② 打开技能，发「帮我查学分」。** 默认一次列齐需要的资料。想跟着[红框图](./assets/readme/beginner-guide.webp)逐步操作就说「新手引导」。
 
-**③ 跟着它一次发一张表。** 自己登录教务系统，照着[红框截图](https://github.com/Haoz-code/jxufe-credit-planner#教务操作)找当前那张，遮住姓名和学号，截图、复制或上传给自己的 AI。只查总分只需有效成绩。材料分批发完后说「发完了」，等它发回 Excel。
+**③ 一次发齐，或者分批发。** 自己登录教务系统，照着[红框截图](https://github.com/Haoz-code/jxufe-credit-planner#教务操作)找表，遮住姓名和学号。截图、复制或上传都行。只查总分只需有效成绩。分批发完说「发完了」，助手会生成 Excel。
 
 想直接核对毕业要求，也可以告诉它入学年份、专业和当前学期，发完要求、成绩和有关的选课记录后直接问。
 
@@ -90,7 +90,7 @@ npx skills@1.12.2 add https://github.com/Haoz-code/jxufe-credit-planner --skill 
 1. 在目标位置核对 `SKILL.md` 的名称为 `jxufe-credit-planner`，并确认 `assets/example.json`、`references/course-library.json` 和 `scripts/check_install.py` 同时存在。界面导入则看「已安装」和开关。只在下载目录或临时目录看到文件时，说明还差哪一步。
 2. 学生想拿到试用文件时，在已安装目录运行下方命令。使用已有 Python 3.10+，有指定 Conda 环境就用该环境。把输出换成技能外的全新私有目录。不要让学生在终端输命令。仅能操作界面时，在新对话选择技能，发送「生成试用 Excel」。不要打开教务系统或要求学生提供真实资料。
 3. 打开生成的文件，确认有「学分总览」「课程明细」，课程库试算已获 1.5 分、已学 3 分，去重后 2 门。把实际文件作为附件交给学生。本机客户端也可给可打开的文件路径。只在远程环境写出了文件时，须明确能否下载。遇到不支持导出时给[首页示例](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)，说明是预制示例。
-4. 试用过样例再查个人学分时，另开对话选择技能，发送「帮我查学分」。没有试用数据、已验证安装且学生希望继续时，就在当前对话按 [SKILL.md](SKILL.md) 的新手引导开场。目标不明确发四项菜单，明确要核对毕业缺口则只问还缺的基本信息。只请求安装时说清结果和启动句即可。需要客户端手动启用时先帮学生完成这一步，不承诺自动弹窗。
+4. 试用过样例再查个人学分时，另开对话选中技能。已验证安装且学生希望继续时，按 [SKILL.md](SKILL.md) 一次列齐还缺的资料。仅在明确想逐步操作时发四项菜单。只想找通识课时直接给查询页。
 
 ```sh
 python -B scripts/check_install.py --demo-out ../jxufe-trial
@@ -133,7 +133,7 @@ python -B scripts/check_install.py --demo-out ../jxufe-trial
 <summary>不知道怎么建带点的目录，或者装完后找不到技能？</summary>
 
 - 以 VS Code 为例，点「文件 → 打开文件夹」，选「我的学分」。在左侧资源管理器新建 `.github`，里面再建 `skills`。把解压后的技能文件夹拖进去，最后应能打开 `我的学分/.github/skills/jxufe-credit-planner/SKILL.md`。在 VS Code 命令面板运行 `Chat: Open Customizations`，点 **Skills** 查看。
-- 路径中同名文件夹只出现一次。保留 `references`、`assets` 和 `scripts`。如果复制的是下载时带版本号的外层目录，请改用它里面那一层。
+- 保留 references、assets、docs、scripts 等完整目录。离线入口为 [docs/index.html](docs/index.html)，可以单独复制给同学。
 - Windows 文件资源管理器可在「查看 → 显示」勾选「隐藏的项目」。macOS 在访达按 `⌘ + Shift + .` 显示隐藏目录。
 - 更新前备份自己修改过的文件，再用新版替换原技能目录。个人成绩和报告单独保存在私有目录，不要放入公开仓库。
 - 若已在个人技能目录安装过，只需确认当前会话能发现它。无需在项目内重复安装。

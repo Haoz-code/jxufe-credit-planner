@@ -212,6 +212,7 @@ one(sel,'B'+(end+4),'逐门占比见“模块明细”。可在“未标记”�
  note(end+2,d.study.shared?'外校网课　'+d.study.shared.note:d.coverage+'。实得看有效成绩，未标记不抵扣。');
  if(d.study.change)note(end+6,d.study.change.note);
  if(d.referenceNotice)note(end+7,d.referenceNotice);
+ if(d.creditNotice)note(end+9,d.creditNotice);
  if(d.study.shared?.breakdown)note(end+8,d.study.shared.breakdown+'　'+d.study.shared.basis);
  const repeat=d.rows.filter(v=>v.selectedNext&&!v.newNext).map(v=>v.name);
  note(end+3,repeat.length?'下学期重复选课，不新增学分的有 '+repeat.slice(0,6).join('、'):'历次正选含退选处理记录，详见「修读记录」。');

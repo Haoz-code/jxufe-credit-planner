@@ -79,6 +79,7 @@ function modules(){
  (d.overview&&!simulated.size&&!picked.size?'<div class="summaryline">'+esc(d.overview.title)+'　'+esc(d.overview.message)+'</div>':'')+
  (d.study.change?'<div class="summaryline">'+esc(d.study.change.note)+'</div>':'')+
  (d.referenceNotice?'<div class="summaryline">'+esc(d.referenceNotice)+'</div>':'')+
+ (d.creditNotice?'<div class="summaryline">'+esc(d.creditNotice)+'</div>':'')+
  (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">'+esc(d.study.shared.breakdown||'外校网课')+'<br>'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
  simulationLimit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(simulationLimit)+' 分。多个模块共用此上限。</div>':'')+
  '<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">'+(d.statsOnly?'未提供毕业要求，仅统计已有课程。':'')+'同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')

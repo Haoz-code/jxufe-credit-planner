@@ -106,9 +106,42 @@ def route(goal=None, have=(), partial=(), skip=(), *, done=False, new=False, mis
                   requirements=req, grades=earned, current=current, next=future)
 
 
+SITE="https://haoz-code.github.io/jxufe-credit-planner/"
+def quick(goal="quick",have=(),partial=(),skip=(),*,done=False,new=False,missing_field=None):
+    """One checklist from the missing evidence. Reuse the guided report decisions."""
+    if goal=="courses":
+        return dict(step="courses",message="选入学年后可直接按模块、课名或代码查通识课。实际学分以教务系统为准。",
+                    site=SITE,offline="docs/index.html",need=[])
+    goal="2" if goal=="quick" else str(goal)
+    have,partial,skip=set(have),set(partial),set(skip)
+    state=route(goal,have,partial,skip,done=done,new=new,missing_field=missing_field)
+    if state["step"] in ("report","explain","insufficient"):return state
+    steps=("requirements",) if new and goal=="4" and not have.intersection(("grades","current")) else STEPS[goal]
+    missing=[k for k in steps if k not in have|skip and not (done and k in ("current","next") and k not in partial)]
+    # A final submission without targets can still support a private statistics report.
+    if done and not partial and goal!="1" and "requirements" in missing and "grades" in have:
+        if not have.intersection(("current","next")) and not set(PROFILE)<=have:
+            return route(1,have)
+        if set(PROFILE)<=have:
+            return route(goal,have,skip=skip|{"requirements"},done=True)
+    if done and not partial and goal!="1" and set(PROFILE)<=have and "current" in have and "grades" in missing:
+        return route(goal,have,skip=skip|{"grades"}|({"requirements"} if "requirements" in missing else set()),done=True)
+    lines=["把缺少的材料一起发来就好，截图、复制表格或文件都行。"]
+    profile=[NAMES[k] for k in missing if k in PROFILE]
+    if profile:lines.append("、".join(profile)+"。有专业方向请一起写。")
+    for k in missing:
+        if k not in TABLES:continue
+        if k in partial:
+            lines.append(REPAIR[missing_field][1] if missing_field and k in REPAIR[missing_field][0] else "补齐"+NAMES[k]+"缺少的部分。")
+        else:lines.append(PROMPTS[k])
+    lines.append("遮住姓名和学号。可以分批发，最后说「发完了」。需要一步一步看图就说「新手引导」。")
+    return dict(step="batch",need=missing,portal=PORTAL,message="\n".join(lines),progress=state['progress'])
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("goal", nargs="?", choices=tuple(STEPS))
+    parser.add_argument("goal", nargs="?", choices=tuple(STEPS)+("quick","courses","guided"),default="quick")
+    parser.add_argument("--batch",action="store_true",help="按指定目标一次列齐缺少的材料")
     parser.add_argument("--have", nargs="+", choices=tuple(NAMES), default=[])
     for arg in ("partial", "skip"):
         parser.add_argument("--"+arg, nargs="+", choices=TABLES, default=[])
@@ -116,7 +149,11 @@ def main():
     parser.add_argument("--missing-field", choices=tuple(REPAIR))
     parser.add_argument("--new", action="store_true")
     try:
-        answer = route(**vars(parser.parse_args()))
+        opts=vars(parser.parse_args())
+        batch=opts.pop("batch")
+        if opts["goal"]=="guided":answer=route()
+        elif batch or opts["goal"] in ("quick","courses"):answer=quick(**opts)
+        else:answer=route(**opts)
     except ValueError as e:
         parser.error(str(e))
     print(json.dumps(answer, ensure_ascii=False))

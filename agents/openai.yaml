@@ -1,4 +1,4 @@
 interface:
   display_name: "江财学分统计助手"
-  short_description: "按图一步步查江财学分，核对毕业要求和各类缺口，生成 Excel"
-  default_prompt: "请用 $jxufe-credit-planner 带我查学分，我第一次用，请一次只带我做一步。"
+  short_description: "查通识课归属与参考学分，按教务记录快速核对毕业缺口并导出 Excel"
+  default_prompt: "请用 $jxufe-credit-planner 帮我快速查学分，一次告诉我需要提供哪些材料，也给我通识课查询入口。"
