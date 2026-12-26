@@ -7,18 +7,204 @@
 <h1 align="center">江财学分规划与选课助手</h1>
 
 <p align="center">
-  <strong>JXUFE Credit Planner</strong> · 面向江西财经大学本科生的非官方 Codex Skill
+  <strong>JXUFE Credit Planner</strong> · 面向江西财经大学本科生的非官方 Agent Skill
 </p>
 <p align="center">
   <a href="https://github.com/Haoz-code/jxufe-credit-planner/releases/latest"><strong>下载最新版</strong></a>　·　
-  <a href="https://jwxt.jxufe.edu.cn/jxcjcaslogin">本科教务系统</a>　·　
-  <a href="./references/manual.md">截图与复制指南</a>　·　
+  <a href="#免安装">免安装使用</a>　·　
+  <a href="#下载安装">安装到助手</a>　·　
+  <a href="#教务操作">教务系统操作</a>　·　
   <a href="./CHANGELOG.md">更新记录</a>
 </p>
 
 **我还差几分？哪几门课算进去了？下学期选的课能补上吗？**
 
-把教务系统的表格粘贴到 Codex，或上传脱敏截图和文件。助手会按你的入学年级、专业方向和培养方案，逐门核对学分，默认导出一份含两张工作表的 Excel。只想查选课时间或课程冲突时，直接提问就行。
+这是一个按 [Agent Skills 规范](https://agentskills.io/specification) 组织的学分助手。它会根据**你的入学年级、专业方向和培养方案**，逐门核对学分。能生成文件时，默认交付两张工作表「学分总览」和「课程明细」。也可以只问选课时间、课程归属或班次冲突。
+
+| 你现在用什么 | 从这里开始 |
+| --- | --- |
+| 用豆包、DeepSeek、Kimi 等聊天，或找不到 Skills 按钮 | [复制通用提问](#免安装)，把需要的表格发到同一个对话 |
+| 能上传技能包、能打开本地文件夹的 AI 助手 | [下载并安装](#下载安装)，也可以只在当前对话读取文件夹 |
+| 已经装好，准备登录教务系统 | [按页面准备材料](#教务操作)，然后[选一段提问](#提问示例) |
+| 想先看看报告长什么样 | [查看虚构同学的 Excel 示例](#先看一份结果) |
+
+## 免安装
+
+打开常用 AI 助手，点「新建对话」。复制下面整段，填好空格发出去。接着按[教务操作](#教务操作)分条发材料，最后说「发完了」。**纯文字聊天也能照这个格式核对**，只能使用对话里实际提供的资料。
+
+```text
+我想核对江西财经大学本科毕业学分。我是 ____ 级，____ 专业，方向 ____，本学期是 ____。
+如果你能读取 jxufe-credit-planner，请先按 SKILL.md 操作。读不到就只用我发的资料。
+我会分几条发，请等我说“发完了”再汇总。用我的毕业要求、有效成绩和正选记录核对。
+第一张表按模块列出要求、实得计入、在学、还差多少、是否达标。
+第二张表列课程代码、课名、所属模块、计入学分、占模块要求的比例和依据。
+同码课只算一次，选中或在学不能当作已获学分，下学期正选单独做预计。
+归属不明的放“未标记”，认定额度不明的放“待认定”。必修只统计。
+能导出就给我 Excel，否则直接在对话中列两张表。资料不足的地方请指出来。
+```
+
+只想问「这次什么时候选课」？直接发当期通知和问题，跳过下载、安装和成绩收集。
+
+## 下载安装
+
+### 第一步　下载 ZIP
+
+1. 打开 [最新发布页](https://github.com/Haoz-code/jxufe-credit-planner/releases/latest)。从项目首页进入时，点 **Releases → Latest**。
+2. 找到发布说明下方的 **Assets**，点左边的小三角展开。下载文件名形如 `jxufe-credit-planner-vX.Y.Z.zip` 的附件。`X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
+3. 要在网页上传技能包，保留原 ZIP。要在电脑上安装，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。在解压结果里找到打开后能直接看见 `SKILL.md` 的 **jxufe-credit-planner** 文件夹。
+
+```text
+jxufe-credit-planner/
+├── SKILL.md                 ← 助手从这里开始读
+├── 学生登录与截图指南.html   ← 双击可看离线操作说明
+├── references/              ← 课程索引和核对规则
+├── scripts/                 ← 学分计算和报告工具
+└── assets/                  ← 示例和模板
+```
+
+### 第二步　选一种安装方式
+
+<details>
+<summary><strong>能让 Agent 帮我安装吗？</strong> 有下载和本地文件权限时，可以复制这段话</summary>
+
+```text
+请从 https://github.com/Haoz-code/jxufe-credit-planner/releases/latest
+下载发布附件 jxufe-credit-planner-v版本号.zip。
+查看当前客户端支持的 Agent Skills 目录，把包含 SKILL.md 的 jxufe-credit-planner 整个文件夹装到当前项目。
+如果已有同名目录，先告诉我差异，保留我修改过的文件。
+装好后告诉我安装位置、如何在新对话调用。无需读取我的个人文件或登录教务系统。
+如果当前客户端不能安装，请说明原因，告诉我怎样在本次对话中使用。
+```
+
+</details>
+
+**只用一次，助手能读本地文件**　用「打开文件夹」选解压后的 `jxufe-credit-planner`，在该窗口新建对话。发送「请先读当前文件夹的 SKILL.md，按需读取 references。只用虚构示例演示，不访问教务系统」。这次对话即可使用。只能传单个文件时，先传 `SKILL.md` 和与问题有关的已脱敏表格，缺的规则再补。
+
+**网页或桌面应用有 Skills 入口**
+
+- [Claude 网页版](https://support.claude.com/en/articles/12512180-use-skills-in-claude)　左侧 [Plugins](https://claude.ai/plugins) → **Add → Upload plugin** → 选刚下载的 ZIP。在 **Your plugins** 确认启用。若侧栏显示 **Customize**，走 **Customize → Skills → + → Create skill → Upload a skill**。找不到入口时，检查文件创建权限或使用上方免安装方式。
+- [ChatGPT 桌面版](https://developers.openai.com/codex/skills/)　如果左侧有 **Skills**，先查找 `jxufe-credit-planner`。已装好时，在新对话输入 `@` 选择它。列表里没有且应用能打开本地文件夹时，按上面的「只用一次」操作。网页或手机端也可直接用[通用提问](#免安装)。
+- **其他支持 Agent Skills 的助手**　打开技能管理页，按客户端提示选择导入 ZIP 或文件夹。若要求提供仓库地址，填 `https://github.com/Haoz-code/jxufe-credit-planner`，技能路径选仓库根目录。没有此功能时，直接用通用提问。
+
+**电脑上经常用，想让 Agent 自动找到它**
+
+在本机新建一个私有文件夹，比如「我的学分」，用 Agent 打开它。在里面按下表新建对应目录，再把整个 `jxufe-credit-planner` 文件夹复制进去。**只选自己用的那一行**。重新打开该文件夹并新建对话。
+
+| 使用的 Agent 和官方说明 | 在「我的学分」下放到哪里 | 怎么调用 |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/jxufe-credit-planner/` | 终端里启动 Claude Code，输入 `/jxufe-credit-planner` 后接问题 |
+| [VS Code + GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `.github/skills/jxufe-credit-planner/` | 打开 [Chat](https://code.visualstudio.com/docs/copilot/customization/agent-skills)，输入 `/`，选技能名 |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/jxufe-credit-planner/` | 打开 Agent 对话，输入 `/` 查找或在问题里写出技能名 |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/jxufe-credit-planner/` | 在该目录的项目会话中说「请加载 jxufe-credit-planner 做学分自查」 |
+| [Codex CLI 或 IDE 扩展](https://developers.openai.com/codex/skills/) | `.agents/skills/jxufe-credit-planner/` | 输入 `/skills` 查看，或输入 `$jxufe-credit-planner` 后接问题 |
+
+<details>
+<summary>不知道怎么建带点的目录，或者装完后找不到技能？</summary>
+
+- 以 VS Code 为例，点「文件 → 打开文件夹」，选「我的学分」。在左侧资源管理器新建 `.github`，里面再建 `skills`。把解压后的技能文件夹拖进去，最后应能打开 `我的学分/.github/skills/jxufe-credit-planner/SKILL.md`。在 VS Code 命令面板运行 `Chat: Open Customizations`，点 **Skills** 查看。
+- 路径中同名文件夹只出现一次。保留 `references`、`assets` 和 `scripts`。如果复制的是下载时带版本号的外层目录，请改用它里面那一层。
+- Windows 文件资源管理器可在「查看 → 显示」勾选「隐藏的项目」。macOS 在访达按 `⌘ + Shift + .` 显示隐藏目录。
+- 更新前备份自己修改过的文件，再用新版替换原技能目录。个人成绩和报告单独保存在私有目录，不要放入公开仓库。
+- 若已在个人技能目录安装过，只需确认当前会话能发现它。无需在项目内重复安装。
+
+</details>
+
+### 第三步　用虚构数据试一次
+
+```text
+请使用 jxufe-credit-planner。先告诉我你能读到哪些文件。
+如果能运行脚本，请用 assets/example.json 做一次演示，给我看结果。
+如果读不到示例或不能执行，请直接说明。不要打开教务系统。
+```
+
+能看到示例计算结果后，再用个人材料。**能读说明、能执行脚本、能生成 Excel 是三种不同能力。** 本项目的核算脚本不需要显卡或 CUDA。只有文字功能时可以直接看对话表格。只有 Python 环境时可以生成离线网页。内置 Excel 导出工具另需 Node.js 和 `@oai/artifact-tool`。
+
+## 教务操作
+
+本人打开 [江西财经大学教务处](https://jwc.jxufe.edu.cn/) → **本科教务系统**，也可[直达登录入口](https://jwxt.jxufe.edu.cn/jxcjcaslogin)。在学校页面完成身份验证，进入 **主控**。不用把账号交给助手。
+
+> **发之前先脱敏**　不要发登录页、密码、验证码、二维码、Cookie 或地址栏。遮住姓名、学号、联系方式和身份水印。请保留课程代码，助手靠它去重。个人材料不要贴到 GitHub 的 Issues、PR 或公开仓库。
+
+| 我想知道 | 准备哪些材料 |
+| --- | --- |
+| 已经拿到几分，离要求还有多远 | ① 毕业学分要求 + ② 有效成绩 |
+| 把正在修的课算进去，看看进度 | ① + ② + ③ 本学期正选。首次核对历年选课时补入学以来正选 |
+| 下学期已选的课通过后，还缺什么 | 上一行的资料 + ③ 下学期正选，单独注明学期 |
+| 某门网课或专业课到底算哪类 | 这门课的代码、名称、修读学期 + ④ 对应计划行或适用课程库 |
+| 看选课时间或查撞课 | 时间只需当期通知。查撞课再给同一学期课表、正选和目标班号 |
+
+### ① 截图　毕业学分要求
+
+**主控 → 培养方案 → 毕业学分要求**
+
+在「理论课程」「实践环节」旁点 **毕业学分要求**。从标题和「序号、项目、学分」表头开始截，一直截到最下方的 **合计**。多屏分几张，上下留一行重叠。项目名前的年份可能是方案版本，请另外写清自己的入学年级。
+
+### ② 复制　有效成绩
+
+**主控 → 学业成绩 → 学业成绩**
+
+1. 时间选 **入学以来**，成绩类型选 **有效成绩**，修读范围选 **主修**。取消「限未通过」，点 **检索**。
+2. 确认结果标题中有「有效」。从表头拖选到最后一门课，保留学期、课程代码、课程或环节、学分、类别和右侧的 **获得学分**。空白也要保留。
+3. 按学期分段复制，有分页就逐页复制。向右滚动检查「获得学分」有没有漏掉。只抄课面学分或绩点，无法判断实际拿到几分。
+
+### ③ 复制　选课结果
+
+**主控 → 选课结果 → 选课结果**
+
+如果进来先看到「调整教材」，切到 **选课结果** 标签。第一次核对全部历史，点 **查看入学以来正选结果**。再看学期选择框，确认历史里是否已包含本学期和下学期。
+
+- **本学期**　选正在读的学期，复制学年学期、表头和全部正选行。保留课程代码、课名、学分、完整课程类别、选课状态。已结课待出分或还没开课的请注明。
+- **下学期**　切到下学期再复制一次，分开发送。选课期间默认打开的可能是下学期。已在历史表里的记录无需重复发。
+- **查撞课**　保留教学班号、校区、周次、星期和节次，同一门课的多段上课时间都要留着。
+
+### ④ 按需截一行　课程归属
+
+**主控 → 培养方案 → 理论课程 / 实践环节 / 查看教学计划表**
+
+用课程代码找到那门课，截**模块标题、列名和课程所在行**，包含代码、课名、学分、完整类别。实习、论文等优先看「实践环节」。找不到依据就先列「未标记」。只提供选修要求时，必修只统计学分，差额留空。
+
+### 怎么把这些发给助手
+
+| 操作 | Windows | Mac 或手机 |
+| --- | --- | --- |
+| 复制表格 | 鼠标拖选表头至最后一行，按 `Ctrl+C`，回到聊天框按 `Ctrl+V` | Mac 用 `⌘C` 和 `⌘V`。手机长按选中文字，拖到末行，点复制再粘贴 |
+| 截取区域 | 按 `Win+Shift+S` 框选表格，回到聊天框按 `Ctrl+V` | Mac 用 `Control+Shift+⌘+4` 框选后粘贴。手机截图并裁剪，点聊天框旁的「+」或回形针，选照片 |
+| 现成的表格或 PDF | 点「+」或回形针 → 上传文件 → 选脱敏文件 | 手机在「文件」里选，截图可选相册 |
+
+每条先写明内容，例如「【有效成绩】第 1/2 页」「【本学期正选】261」「【下学期正选】262」。这里的学期编号仅作示例。粘贴后看一眼首末两行和右侧列。表格错位可改用分段截图。菜单对不上时，只发脱敏后的主控菜单局部图。[查看详细操作指南](./references/manual.md)
+
+## 提问示例
+
+**自查或补一次归属**
+
+```text
+我发完了。请先列出各模块已达标、未达标和待核的情况，告诉我最需要核实哪门课。
+我只想看现在的进度，先不推荐下学期课程。
+```
+
+```text
+课程代码 ____，归入 ____ 模块，能计 ____ 分，依据是 ____。请只对我的记录更新后重算。
+```
+
+**对比上次和现在，顺便看下学期**
+
+```text
+这是上次的双页 Excel、本次完整有效成绩和正选记录。本学期 ____，下学期 ____。
+请区分新学的课和以前在学、现在出分的课。重复课程只算一次。
+再看看下学期的正选能补哪些模块，通过后预计还差几分。
+```
+
+没有旧报告也能用带学期的历史成绩对比。保留本项目生成的双页 Excel 原件（v1.6 起），下次可以接着核对同一位同学、同一主修范围的进度。
+
+**只问选课时间或班次冲突**
+
+```text
+这是 ____ 学期的选课通知和课表。我在 ____ 校区，哪天可以选通识课？
+请查一下 ____ 这门课有哪些班，和我的正选在哪几周、哪几节冲突。
+请标明采用的通知版本和原文位置。
+```
+
+预排课表与修订版可以一起发，请注明版本。[查看更多选课问答](./references/semester.md)
 
 ## 先看一份结果
 
@@ -35,84 +221,7 @@
 
 </details>
 
-## 安装到 Codex
-
-把下面这段话发给 Codex，请它安装这个 Skill。
-
-```text
-请用 $skill-installer 从 https://github.com/Haoz-code/jxufe-credit-planner 安装这个 Skill。
-SKILL.md 在仓库根目录，安装名称为 jxufe-credit-planner。
-```
-
-<details>
-<summary>也可以下载 ZIP 手动安装</summary>
-
-1. 打开 [最新发布页](https://github.com/Haoz-code/jxufe-credit-planner/releases/latest)，在 **Assets** 中下载 `jxufe-credit-planner-vX.Y.Z.zip` 并解压。
-2. 将含有 `SKILL.md` 的整个 `jxufe-credit-planner` 文件夹放进 Codex 的技能目录。更新前请备份自己改过的文件。
-3. 检查安装路径，确保中间只有一层同名文件夹。
-
-| 系统 | 默认文件位置 |
-| --- | --- |
-| Windows | `%USERPROFILE%\.codex\skills\jxufe-credit-planner\SKILL.md` |
-| macOS / Linux | `~/.codex/skills/jxufe-credit-planner/SKILL.md` |
-
-如果设置过 `CODEX_HOME`，使用其下的 `skills` 目录。
-
-</details>
-
-安装后在 Codex 中输入 `$jxufe-credit-planner`，接着说明你想查什么。第一次可以先试试下面的自查示例。
-
-## 第一次使用
-
-### 1. 准备材料
-
-本人登录 [江财本科教务系统](https://jwxt.jxufe.edu.cn/jxcjcaslogin)，进入「主控」。如果入口变化，可从 [教务处首页](https://jwc.jxufe.edu.cn/) 进入。**自查实得先准备前两项**，其他材料按需补充。
-
-| 想查什么 | 在「主控」里找哪里 | 需要保留什么 |
-| --- | --- | --- |
-| 各模块要求多少分 | 培养方案 → 毕业学分要求 | 全部项目、学分和合计 |
-| 已经拿到多少分 | 学业成绩 → 学业成绩 | 选择「入学以来」「有效成绩」「主修」，保留学期、课程代码、课名、学分和获得学分 |
-| 本学期在学、下学期已选 | 选课结果 → 选课结果 | 学期、代码、课名、学分和选中状态。查冲突还需班号、周次和节次 |
-| 某门课算在哪个模块 | 培养方案 → 理论课程或实践环节 | 对应课程所在行，包含代码、名称、类别和学分 |
-
-首次核对全部选课，可再点「查看入学以来正选结果」。复制表格时带上表头，分开标注本学期和下学期。手机截图分多张也可以。[查看详细操作指南](./references/manual.md)
-
-> **保护个人信息**　请遮住姓名、学号和联系方式。不要发送密码、验证码、登录二维码、Cookie 或带登录参数的地址。请勿将个人材料或报告上传到公开仓库、Issues 或 PR。
-
-### 2. 复制一段话开始使用
-
-**只查现在还差多少**
-
-```text
-$jxufe-credit-planner
-我是 ____ 级，____ 专业，方向是 ____。本学期是 ____。
-请按我的毕业要求做学分自查，列出每个模块已计入的课程、学分和差额。
-把在学、待认定和未标记的课程分清楚，必修只统计。给我一份 Excel。
-```
-
-**对比上次和现在，顺便看下学期**
-
-```text
-$jxufe-credit-planner
-这是我上次的 Excel、本次完整有效成绩和正选记录。本学期 ____，下学期 ____。
-请区分新学的课和以前在学、现在出分的课。重复课程只算一次。
-再看看下学期的正选能补哪些模块，通过后预计还差几分。
-```
-
-没有旧报告也能用有学期的历史成绩做对比。只看本期变化时不用提供下期课表。以后保留双页 Excel 原件（v1.6 起），就可以接着核对同一位同学、同一主修范围的进度。
-
-**只问选课时间或班次冲突**
-
-```text
-$jxufe-credit-planner
-这是 ____ 学期的选课通知和课表。我在 ____ 校区，哪天可以选通识课？
-请查一下 ____ 这门课有哪些班，和我的正选在哪几周、哪几节冲突。
-请标明采用的通知版本和原文位置。
-```
-
-只问时间，发当期通知即可。查冲突时再附同学期的正选。预排课表和修订版可以一起发，请注明版本。[查看更多选课问答](./references/semester.md)
-
-### 3. 读懂学分总览
+### 读懂学分总览
 
 | 表里的说法 | 怎么理解 |
 | --- | --- |
@@ -128,14 +237,20 @@ $jxufe-credit-planner
 
 - 公开版包含 2026 年 12 月 23 日修订的通识课程索引、262 学期课表时段及对应课代码。其他学期请提供当期材料。不同年级可能采用不同分类。[查看资料版本和适用范围](./references/knowledge.md)
 - 默认由学生粘贴或上传资料。只有本人明确授权、已经登录且环境支持时，助手才尝试只读查看指定业务页。它不会替你登录、选课或退课。
-- 脚本在本地处理文件，发到对话里的资料会交给所用的对话服务处理。毕业审核快照只作历史参考。最终学分认定、班级余量和选课资格以学校记录为准。
+- 脚本在运行它的环境中处理文件。使用云端助手时，发送的材料会交给相应服务处理。毕业审核快照只作历史参考。最终学分认定、班级余量和选课资格以学校记录为准。
 
 <details>
 <summary><strong>开发者使用说明与本地自检</strong></summary>
 
-使用 Python 3.10 及以上版本，可在 Conda 环境中运行。生成 Excel 还需 Node.js 和可用的 `@oai/artifact-tool`。读取旧版 XLS 需 `xlrd`，读取文字型 PDF 需 `pypdf`。扫描件和截图需先核对并整理为表格。
+在解压后包含 `SKILL.md` 的目录运行。使用 Python 3.10 及以上版本，可在 Conda 环境中运行。内置 Excel 导出还需 Node.js 和可用的 `@oai/artifact-tool`。读取旧版 XLS 需 `xlrd`，读取文字型 PDF 需 `pypdf`。扫描件和截图需先核对并整理为表格。
 
-在仓库根目录运行以下命令。示例使用虚构数据，输出位置在仓库之外。
+先用虚构数据生成离线网页，输出在技能目录外。
+
+```shell
+python -B scripts/plan.py assets/example.json --out ../jxufe-demo --html
+```
+
+下面是回归测试和可选的 Excel 导出命令。只有 Python 时，可跳过两条以 `node` 开头的命令。
 
 ```shell
 python -B scripts/test.py
@@ -145,7 +260,6 @@ python -B scripts/test_modes.py
 python -B scripts/test_review.py
 python -B scripts/test_term.py
 node scripts/test-visible.mjs
-python -B scripts/plan.py assets/example.json --out ../jxufe-demo --html
 node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/report.xlsx
 ```
 

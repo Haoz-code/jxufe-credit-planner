@@ -1,6 +1,6 @@
 # 本地运行与输入字段
 
-先复制 assets/example.json 和相应输入格式到私有工作目录，去掉全部虚构记录。模板使用 TSV，支持中英文文件名。使用学生已有的 Conda Python 3.10+，用 python -B 避免生成缓存。XLSX 读取只用标准库，老式 XLS 另需环境已有 xlrd 或先在可信应用只读另存 XLSX。内置 262 课表无须转换。公开索引省略教师、具体教室、合班名单，复核这些信息时请用学生自己提供的当期课表。若工作目录已是技能目录，则在外部目录生成数据。不要把个人配置写回 Skill。
+先复制 assets/example.json 和相应输入格式到私有工作目录，去掉全部虚构记录。模板使用 TSV，支持中英文文件名。使用 Python 3.10+，有指定 Conda 环境时优先使用该环境，用 python -B 避免生成缓存。XLSX 读取只用标准库，老式 XLS 另需环境已有 xlrd 或先在可信应用只读另存 XLSX。内置 262 课表无须转换。公开索引省略教师、具体教室、合班名单，复核这些信息时请用学生自己提供的当期课表。若工作目录已是技能目录，则在外部目录生成数据。不要把个人配置写回 Skill。
 
 ## 先决定是否需要报表
 
@@ -27,14 +27,14 @@
 
 ## 命令
 
-用工作区依赖工具取得 Codex 的 Node 与 @oai/artifact-tool 路径。将 scripts 内的 book.mjs、simple.mjs 和 full.mjs 一起复制到可写工作目录，并把该目录的 node_modules 连接到运行时 node_modules，避免更改已安装 Skill。若本地已有相应 Node 环境可直接使用。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
+按当前助手的实际环境执行。仅有 Python 时，运行 plan.py 计算，附加 --html 可生成离线报告。内置 Excel 导出需要 Node.js 和该运行环境可加载的 @oai/artifact-tool。若技能目录下可解析依赖，直接使用 scripts/book.mjs。若依赖在其他工作目录，复制 book.mjs、simple.mjs 和 full.mjs 到能解析该依赖的私有工作目录，保留下面命令的相对位置。不要改动已安装的技能。无法运行脚本时按 SKILL.md 的口径整理对话表格。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
 
 ```text
 python -B scripts/test.py
 python -B scripts/test_cases.py
 node scripts/test-visible.mjs
 python -B scripts/plan.py ../work/student.json --out ../work/run
-node ../work/book.mjs ../work/run/audit.json ../work/run/学分核对.xlsx ../work/preview
+node scripts/book.mjs ../work/run/audit.json ../work/run/学分核对.xlsx ../work/preview
 ```
 
 前三条是自检。另运行 python -B scripts/test_review.py、python -B scripts/test_modes.py、python -B scripts/test_study.py 和 python -B scripts/test_term.py 核对学期和查课流程。需要网页才给调用 plan.py 的命令追加 --html。每次生成使用独立输出目录，退出码非零时先排查并重跑。最后一个预览目录可选。默认两页，只有明确要求完整复核时给 book.mjs 追加 --full。只交付核对后的成品，不分享 audit.json、原始快照、脚本生成的检查文件。用个人数据申请续算时，可以另给本人一份脱敏输入包。HTML 直接双击打开，模拟在当前页面内，刷新后还原。Excel 和网页来自相同数据快照，Excel 中修改不会同步到旧网页。
