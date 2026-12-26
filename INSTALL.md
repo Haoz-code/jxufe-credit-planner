@@ -11,6 +11,8 @@
 
 用 WorkBuddy 的同学请直接走[上传技能的步骤](https://github.com/Haoz-code/jxufe-credit-planner#用-workbuddy-做第一次自查)。只想手动下载？[选择 WorkBuddy、TraeWork、Qoder 等助手并下载](https://github.com/Haoz-code/jxufe-credit-planner#国内助手)。手机或只能聊天的网页可直接[复制免安装提问](https://github.com/Haoz-code/jxufe-credit-planner#免安装)。
 
+**装好以后做什么？** 在自己的助手里新建任务，选择 `jxufe-credit-planner`，发[自查开场白](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)。再按[教务红框图](https://github.com/Haoz-code/jxufe-credit-planner#教务操作)截毕业要求、复制有效成绩。想估算何时修够，再分学期发选课结果。最后发「发完了」，打开助手生成的 Excel，看「学分总览」和「课程明细」。
+
 **想先看图了解怎么用？** 将下载的 ZIP 完整解压，找到和 `SKILL.md` 同一层的 `学生登录与截图指南.html`，双击用浏览器打开。保留旁边的 `assets` 文件夹就能离线看图。从「准备材料」开始，或直接点「读懂结果」看学分算例。查看指南无需登录。
 
 ## 给接到安装请求的 Agent

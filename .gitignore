@@ -11,6 +11,11 @@ __pycache__/
 *.png
 *.jpg
 *.webp
+!/assets/readme/download-guide.webp
+!/assets/readme/portal-home.webp
+!/assets/readme/portal-requirements.webp
+!/assets/readme/portal-grades.webp
+!/assets/readme/portal-selection.webp
 !/assets/readme/quick-start.webp
 !/assets/readme/what-to-send.webp
 !/assets/readme/privacy-example.webp
