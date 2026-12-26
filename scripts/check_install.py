@@ -1,4 +1,4 @@
-"""Check the skill on synthetic data. Do not open a browser or accept student files."""
+"""Check the skill with sample inputs. Do not open a browser or accept student files."""
 import argparse
 import hashlib
 import json
@@ -75,27 +75,28 @@ def run_example():
 
 
 def trial():
-    """Read the same four intact example tables as the student sees in the README."""
+    """Use published catalog entries and a conditional study scenario, without a student file."""
     from plan import build
     tables=(ASSETS / "trial.tsv").read_text(encoding="utf-8-sig").strip().split("\n\n")
-    require(len(tables) == 4, "试用材料不完整")
-    cfg=dict(year=2024, major="工商管理（教学示例）", study_term="261", mode="check", requirement_total=16)
+    require(len(tables)==3, "试用材料不完整")
+    cfg=dict(year=2023, major="课程库试算", study_term="261", mode="check", requirement_total=4)
     with tempfile.TemporaryDirectory(prefix="jxufe-trial-") as tmp:
-        for key,table in zip(("requirements","plan","grades","selection"),tables):
+        for key,table in zip(("requirements","grades","selection"),tables):
             cfg[key]=key+".tsv"
             (Path(tmp)/cfg[key]).write_text(table+"\n",encoding="utf8")
         audit=build(cfg,Path(tmp))
-    require(audit["total"]==12 and audit["study"]["totals"]["studied"]["credits"]==15,
+    require(audit["total"]==1.5 and audit["study"]["totals"]["studied"]["credits"]==3,
             "试用学分校验失败")
-    require(sorted(r["id"] for r in audit["rows"])==[f"DEMO{i:02d}" for i in range(1,7)],
-            "试用课程去重异常")
+    require(len(audit["rows"])==2 and {r["id"]:r["module"] for r in audit["rows"]}==
+            {"1004809881":"美育","1004505561":"发展指导"}, "课程库匹配或去重异常")
+    require(all(m["leftStudy"]==0.5 for m in audit["summary"]), "试算的预计差额异常")
     return audit
 
 
 def main():
-    parser = argparse.ArgumentParser(description="仅用包内虚构材料检查江财学分助手。")
+    parser = argparse.ArgumentParser(description="仅用包内样例和课程库检查江财学分助手。")
     parser.add_argument("--excel", action="store_true", help="再用临时文件测试内置双页 Excel 导出")
-    parser.add_argument("--demo-out",type=Path,help="在新的私有目录保留首页虚构学生的示例 Excel")
+    parser.add_argument("--demo-out",type=Path,help="在新的私有目录保留课程库试算 Excel")
     args = parser.parse_args()
     try:
         require(sys.version_info >= (3, 10), "核算需要 Python 3.10 或更高版本")
@@ -107,14 +108,14 @@ def main():
         print("核算自检未通过。", str(exc) or type(exc).__name__)
         print("请从同一版本重新取得完整技能包，保留已有文件和个人改动。")
         return 1
-    print("核算自检通过。首页虚构示例已获 12 分、已学 15 分，去重后共 6 门。")
+    print("核算自检通过。课程库试算已获 1.5 分、已学 3 分，去重后共 2 门。")
     if args.excel or args.demo_out:
         try:
             from excel_export import export
             if args.demo_out:
                 target=args.demo_out/"jxufe-example.xlsx"
                 route=export(data,target)
-                print("已保留虚构示例，文件位置",target.resolve())
+                print("已保留课程库试算表，文件位置",target.resolve())
             else:
                 with tempfile.TemporaryDirectory(prefix="jxufe-test-") as directory:
                     route=export(data,Path(directory)/"example.xlsx")

@@ -24,14 +24,17 @@ class ExcelTest(unittest.TestCase):
         audit=ck.trial()
         self.assertEqual(ex.export(audit,self.path),'Python')
         front,detail=dict(sheets(self.path)).values()
-        self.assertEqual([front[6][1],float(front[6][5]),front[6][6]],['通识选修',1,'有差额'])
-        self.assertEqual([front[7][1],float(front[7][5]),front[7][6]],['专业选修',3,'待出分'])
-        self.assertEqual(float(detail[7][8]),0.4)
-        self.assertEqual([r[9] for r in detail[6:]].count('DEMO04'),1)
-        self.assertEqual(detail[8][7:9],['—','—'])
-        self.assertEqual(len(detail),12)
-        self.assertNotIn('DEMO07',[r[9] for r in detail[6:]])
-        self.assertNotIn('DEMO08',[r[9] for r in detail[6:]])
+        overview={r[1]:r for r in front[6:8]}
+        self.assertEqual(float(overview['美育'][5]),0.5)
+        self.assertEqual(float(overview['发展指导'][5]),2)
+        self.assertIn('0.5',overview['发展指导'][7])
+        self.assertIn('创造学',overview['发展指导'][7])
+        rows={r[9]:r for r in detail[6:]}
+        self.assertEqual(len(detail),8)
+        self.assertEqual(float(rows['1004809881'][8]),0.75)
+        self.assertEqual(rows['1004505561'][7:9],['—','—'])
+        self.assertIn('第202行',rows['1004809881'][-1])
+        self.assertIn('第301行',rows['1004505561'][-1])
 
     def test_no_silent_overwrite(self):
         self.path.write_bytes(b'original')
@@ -42,8 +45,8 @@ class ExcelTest(unittest.TestCase):
         d=ck.trial()
         ex.export(d,self.path)
         prev,passed=prior_workbook(self.path,dict(year=d['year'],major=d['major'],study_term='261'),d['rows'])
-        self.assertEqual((len(prev),len(passed)),(6,5))
-        self.assertNotIn('DEMO04',passed)
+        self.assertEqual((len(prev),len(passed)),(2,1))
+        self.assertNotIn('1004505561',passed)
 
     def test_compare(self):
         audit=ck.run_example()

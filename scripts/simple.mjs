@@ -55,7 +55,7 @@ const order=d.summary.map((x,j)=>{
   const remaining=a.filter(r=>r.status==='计划未修');
   note=remaining.length?remaining.slice(0,3).map(r=>r.name+' '+r.credit+' 分').join('、')+(remaining.length>3?' 等 '+remaining.length+' 项':''):'按学校计划核对。';
  }
- else if(score===1)note=wait.length?'含待出分课程。通过后还差 '+x.leftStudy+' 分。':(desc(a.filter(r=>r.count))||'尚无可计入的通过记录。');
+ else if(score===1)note=wait.length?desc(wait)+'，通过并获认定后还差 '+x.leftStudy+' 分。':(desc(a.filter(r=>r.count))||'尚无可计入的通过记录。');
  if(x.noTarget)note=x.tip;
  else if(x.undated&&compare)note='有 '+x.undated+' 分学期待核，已保留在已学。';
  if(x.inStudy<x.studied&&!x.review&&score!==8)note+=' 按认定额度计算。';

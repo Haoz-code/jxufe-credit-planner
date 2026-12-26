@@ -106,8 +106,9 @@ def explanation(m,rr):
           '学校安排':'按学校教学计划核对。','下期已选够':'下学期的课通过并获认定后够分。'}.get(state)
     if note:return note
     pending=[r['name'] for r in rr if r['studied'] and not r['got'] and not r['hold']]
-    if state=='待出分':return '、'.join(pending[:2])+('等课程' if len(pending)>2 else '')+'通过并获认定后够分。'
-    if state=='有差额' and pending:return f"含待出分课程。通过并获认定后还差 {m['leftStudy']:g} 分。"
+    courses='、'.join(pending[:2])+('等课程' if len(pending)>2 else '')
+    if state=='待出分':return courses+'通过并获认定后够分。'
+    if state=='有差额' and pending:return courses+f"通过并获认定后还差 {m['leftStudy']:g} 分。"
     taken=[f"{r['name']} {r['count']:g} 分" for r in rr if r['count']]
     return '、'.join(taken[:2])+(' 等' if len(taken)>2 else '') or '尚无计入记录。'
 
