@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.json text eol=lf
 *.tsv text eol=lf
+assets/readme/*.jpg binary
+assets/readme/*.png binary

@@ -10,6 +10,9 @@ __pycache__/
 *.pdf
 *.png
 *.jpg
+!/assets/readme/jxufe-logo.jpg
+!/assets/readme/overview.png
+!/assets/readme/details.png
 *.xlsx
 *.xls
 *.docx
