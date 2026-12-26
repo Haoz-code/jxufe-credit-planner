@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "references"
 ASSETS = ROOT / "assets"
 SKILL = "jxufe-credit-planner"
-PUBLIC_INDEX = {"course-library.json", "pairs.json", "262.json"}
+PUBLIC_INDEX = {"course-library.json", "pairs.json", "262.json", "online-rules.json"}
 FIXTURES = ("grades", "requirements", "selection", "schedule", "plan")
 
 
@@ -26,6 +26,7 @@ def check_files():
     files = [
         "SKILL.md", "references/manual.md", "references/manifest.json", "references/guide.md",
         "scripts/guide.py", "agents/openai.yaml", "学生登录与截图指南.html",
+        "references/online.md", "references/online-rules.json", "scripts/online.py", "scripts/lookup.py",
         *["assets/readme/portal-" + k + ".webp" for k in ("home","grades","requirements","selection")],
         "assets/trial.tsv", "scripts/excel_export.py", "assets/example.json", "assets/report.html",
         *["assets/" + k + ".tsv" for k in FIXTURES],

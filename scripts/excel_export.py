@@ -154,7 +154,7 @@ def views(d):
         detail.append(([r['module'],r['name'],term,*([r['credit'],r['studied']] if check else [r['before'],r['added']]),
                        r['got'] if r['got'] is not None else DASH,counted,ratio,r['id'],*([r['newNext']] if forward else []),
                        '，'.join(v for v in reason if v)],{0:10} if not j or r['hold'] else {}))
-    dt=sheet([24,32,13,13,13,10,14,11,18,*([13] if forward else []),42],TABS[1]+'   /   '+heading,
+    dt=sheet([24,32,13,13,13,10,14,11,18,*([13] if forward else []),55 if d['unmarked']['num'] else 42],TABS[1]+'   /   '+heading,
         f'{period}   ·   {known}   ·   {len(rr)} 条去重记录','每门课只列一次。占要求按实得计入计算，横线表示暂无成绩或不适用。',cols,detail,[],True)
     head=['毕业模块','要求',*(['已获计入','在学或待分' if overview else '已学','当前还差'] if check else [before,added,'已学',*future,'预计还差' if forward else '学完还差']),'进度','课程与说明']
     front=[]
@@ -176,13 +176,18 @@ def views(d):
             deduction=f'-G{i}' if forward else ''
             gap=DASH if not m['target'] else '待核' if m['forecast'] is None else (f'MAX(0,ROUND(C{i}-F{i}{deduction}+{excluded},6))',m['forecast'])
         note=explanation(m,[r for r in rr if r['module']==key])
+        if m['state']=='待认定':
+            held=[f"{r['name'].split('（')[0].split('(')[0]} {r['studied'] or r['newNext']:g} 分" for r in rr
+                  if r['module']==key and r['hold'] and (r['studied'] or r['newNext'])]
+            if held:note='、'.join(held[:2])+(' 等' if len(held)>2 else '')+'，可计学分待核实。'
         if m['undated'] and not check:note+=f"另有 {m['undated']:g} 分学期待核。"
         color=COLORS[ORDER.index(m['state'])]
         state=m.get('displayState',m['state'])
         if state=='在学或待分':color=10
         elif state in ('待核记录','待查成绩','先核归属','待认定'):color=13
         if state!=m['state'] and state in ('待核记录','待查成绩'):
-            note='请补有效成绩。' if state=='待查成绩' else '先核实课程归属、修读状态和学期。'
+            gap_note=f"按已确认的课程还差 {m['gap']:g} 分。" if check and d['gradeSeen'] else ''
+            note='请补有效成绩。' if state=='待查成绩' else gap_note+'先核实课程归属、修读状态和学期。'
         fmt={len(head)-2:color}
         if color==9:fmt[len(head)-3]=color
         front.append(([key,m['target'] or DASH,*vals,gap,state,note],fmt))
@@ -190,7 +195,9 @@ def views(d):
     if d.get('statsOnly'):notes.append('仅统计已有课程。未提供毕业学分要求，暂不判断达标或差额。请到「课程明细」逐门核对。')
     if st['change']:notes.append(st['change']['note'])
     if any(r['module'] not in index for r in rr):notes.append('未标记的课保留在总数中，暂未分配到模块。请先核实「课程明细」顶部的课程。')
+    if st['shared'] and st['shared'].get('breakdown'):notes.append(st['shared']['breakdown'])
     if st['shared']:notes.append(st['shared']['note']+' '+(st['shared'].get('basis') or ''))
+    if d.get('referenceNotice'):notes.append(d['referenceNotice'])
     if not d['gradeSeen']:notes.append('缺有效成绩，实得和实得差额待查。')
     if not st['seen'] and not st['baseline'] and not d.get('earnedOnly'):notes.append('在学资料不完整，只统计有依据的记录。')
     if not d.get('statsOnly'):

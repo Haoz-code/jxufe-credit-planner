@@ -80,7 +80,7 @@ def shared_limit(rows,summary,limit,used,grade_seen):
     modules={x['module']:x for x in summary if not x['required']}
     pool=defaultdict(float);count=0
     for r in rows:
-        if r['module'] not in modules or not r['id'].startswith('16') or not r['hold'] or r.get('linkHold'):continue
+        if r['module'] not in modules or not r['id'].startswith('16') or not r['hold'] or r.get('linkHold') or r.get('pendingDecision'):continue
         credit=min(r['allow'],r['studied'] or r['newNext'])
         if credit<=0:continue
         count+=1
@@ -88,14 +88,20 @@ def shared_limit(rows,summary,limit,used,grade_seen):
     if not pool:return None
     report=dict(modules=list(pool),courses=count,credits=round(sum(pool.values()),6),limit=limit,used=used,
                 need=None,ceiling=None,remaining=None)
-    report['note']=f'{count} 门外校网课有模块依据，需核实共享上限、已有额度和分配方式。'
+    context=f'参考上限 {limit:g} 分，' if limit is not None else ''
+    report['note']=f'{count} 门外校网课有模块依据，{context}需核实共享上限、已有额度和分配方式。'
+    report['byModule']=[dict(module=k,credits=round(v,6)) for k,v in pool.items()]
+    report['breakdown']='待认定网课按模块列示（未抵扣）　'+'　'.join(f'{k} {v:g} 分' for k,v in pool.items())
+    if limit is not None and used>limit:
+        report['note']='已确认的认定额超过参考上限，保留教务认定，暂停估算，请复核适用规则。'
+        return report
     if limit is None or not grade_seen or any(modules[k]['incomplete'] for k in pool):return report
     need=round(sum(modules[k]['leftNext'] for k in pool),6)
     possible=round(sum(min(modules[k]['leftNext'],v) for k,v in pool.items()),6)
     ceiling=min(max(0,round(limit-used,6)),possible)
     report.update(need=need,ceiling=ceiling,remaining=max(0,round(need-ceiling,6)))
     if need:
-        used_note=f'（已占 {used:g} 分）' if used else ''
-        rest=f'，至少还需其他来源 {report["remaining"]:g} 分。' if report['remaining'] else '，实际分配待核。'
-        report['note']=f'若共用 {limit:g} 分上限{used_note}，相关 {len(pool)} 项按现有归属还差 {need:g} 分，{count} 门网课最多补 {ceiling:g} 分'+rest
+        used_note=f'（已占 {used:g} 分）' if used else '（假设此前未占用）'
+        rest=f'，仍差至少 {report["remaining"]:g} 分。' if report['remaining'] else '，实际分配待核。'
+        report['note']=f'若均通过并获认可，共用 {limit:g} 分上限{used_note}，相关 {len(pool)} 项预计缺 {need:g} 分，{count} 门网课最多补 {ceiling:g} 分'+rest
     return report

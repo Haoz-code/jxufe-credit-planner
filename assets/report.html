@@ -41,6 +41,7 @@ const tabOrder=check?[0,6,7,2,4,5,1]:[0,6,3,8,7,2,4,5,1],primary=check?[0,6]:[0,
 if(check){document.querySelector('h1').textContent='当前学分自查';$('#reset').textContent='重置筛选'}
 else document.querySelector('h1').textContent='学分变化对比';
 $('#profile').textContent=d.year+' 级 '+d.major+(d.study.term?'　截至 '+d.study.term+' 学期':'')+(forward?'　前瞻 '+d.study.next+' 学期':'');
+const simulationLimit=d.limit??d.study.shared?.limit;
 $('#foot').textContent=d.coverage+(check?'。本页离线核对，不会修改原记录。':'。离线模拟不会提交选课或更改 Excel。');
 const cell=(s,cls='')=>'<td class="'+cls+'">'+s+'</td>',ncell=s=>cell(esc(s),'num'),row=(arr,cls='')=>'<tr class="'+cls+'">'+arr.join('')+'</tr>';
 const table=(head,html)=>'<div class="scroll" tabindex="0"><table><thead><tr>'+head.map(x=>'<th class="'+(x.startsWith('#')?'num':'')+'">'+esc(x.replace(/^#/,''))+'</th>').join('')+'</tr></thead><tbody>'+(html||'<tr><td colspan="'+head.length+'">没有符合条件的记录</td></tr>')+'</tbody></table></div>';
@@ -77,8 +78,9 @@ function modules(){
  return art('每个模块由哪些课组成？',check?'点击模块查看课程。实得差额按已确认计入的成绩计算。':'已学含修读中。点击展开课程，勾选后可单独模拟实得差额。'+(period.undated?'有 '+period.undated+' 分学期待核，已保留在已学。':''),
  (d.overview&&!simulated.size&&!picked.size?'<div class="summaryline">'+esc(d.overview.title)+'　'+esc(d.overview.message)+'</div>':'')+
  (d.study.change?'<div class="summaryline">'+esc(d.study.change.note)+'</div>':'')+
- (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">外校网课　'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
- d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+
+ (d.referenceNotice?'<div class="summaryline">'+esc(d.referenceNotice)+'</div>':'')+
+ (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">'+esc(d.study.shared.breakdown||'外校网课')+'<br>'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
+ simulationLimit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(simulationLimit)+' 分。多个模块共用此上限。</div>':'')+
  '<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">'+(d.statsOnly?'未提供毕业要求，仅统计已有课程。':'')+'同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
 }
 function overlap(a,b){
@@ -178,7 +180,7 @@ document.addEventListener('change',ev=>{
  }
  else if(z.sim!=null){b.checked?simulated.add(z.sim):simulated.delete(z.sim);
  let ext=externalUsed();
- if(d.limit!=null&&ext>d.limit){simulated.delete(z.sim);b.checked=false;$('#status').textContent='外校网课模拟超过共享上限 '+d.limit+' 分，请先取消另一门。';return}}
+ if(simulationLimit!=null&&ext>simulationLimit){simulated.delete(z.sim);b.checked=false;$('#status').textContent='外校网课模拟超过共享上限 '+simulationLimit+' 分，请先取消另一门。';return}}
  else return;
  const y=window.scrollY;
  const scroll=[...document.querySelectorAll('#app .scroll')].map(x=>x.scrollLeft);

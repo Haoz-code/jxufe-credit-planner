@@ -66,7 +66,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.2.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -89,7 +89,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.2.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -106,9 +106,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-v2.1.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-v2.1.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-root-v2.1.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.2.0/jxufe-credit-planner-v2.2.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.2.0/jxufe-credit-planner-v2.2.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.2.0/jxufe-credit-planner-root-v2.2.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
@@ -205,6 +205,24 @@ https://github.com/Haoz-code/jxufe-credit-planner
 ```
 
 先看总览里的缺口和待核项，再到明细核对课程代码、学分、占比和依据。**总分够了，也可能有个别模块没修够。** 只提供了部分要求，结果就只覆盖这部分。最终毕业资格由学校认定。
+
+## 慕课和尔雅算哪个模块
+
+**装好完整包就可以查，不用再找通识课程库。** 复制「选课结果」里那门课的一整行，再告诉助手入学年和专业。可以这样问：
+
+> 我是 2023 级，261 学期选了 [1602303211] 国学智慧，1 学分。它算哪个模块？能抵几分？
+
+这门尔雅课在外校网课表第 9 行，属于「历史、政治与社会」。课面 1 分。是否已获得、能抵几分，还要看有效成绩和共享额度。
+
+| 核对结果 | 助手会怎么处理 |
+|---|---|
+| 能对上 | 列出模块、课面学分和依据。慕课还会查对应课，避免重复算 |
+| 模块明确，额度待核 | 单列待认定的学分。外校网课共用额度只估算一次，不擅自分给某个模块 |
+| 未完全匹配 | 标为「未标记」，有可靠线索时列出最多 3 条参考和差异。保留实得学分，暂不抵扣模块 |
+
+随包收录 2026 年 12 月 23 日修订通识库中的 **91 门尔雅、71 门智慧树**，以及 261、262 学期对应清单和网课规则摘要。校内通识表覆盖 2021–2025 级。新课或老课查不到时，只需补相关计划行或当期说明。[查看材料范围、额度示例和咨询模板](references/online.md)
+
+**当前知识库仅供参考，具体归属与可计学分建议联系学校教务处核实。**
 
 ## 还能怎么用
 

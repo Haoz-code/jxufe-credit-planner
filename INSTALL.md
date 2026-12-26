@@ -29,6 +29,8 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 **只有文字聊天？** 可以先[查看课程库试算结果](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)，再按[自查步骤](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)粘贴材料。没有安装技能时，请同时提供适用的课程库或教学计划。能否收到附件取决于助手的文件功能。
 
+安装完整包后，通识课程库、网课指南摘要和对应清单已经在里面。可以先说「帮我查一下这门尔雅课归哪个模块」，再粘贴选课结果中的一行。[了解如何查网课](references/online.md)
+
 ## 给接到安装请求的 Agent
 
 先确认用户说的是安装、更新、试用还是了解项目。**只有用户明确要求安装或更新时才写入技能目录。** 下面的说明仅适用于当前用户授权的设备和客户端。下载页与技能市场的访问权限互不相同。

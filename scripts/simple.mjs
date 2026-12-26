@@ -61,7 +61,7 @@ const order=d.summary.map((x,j)=>{
  if(x.inStudy<x.studied&&!x.review&&score!==8)note+=' 按认定额度计算。';
  const label=x.displayState||x.state;
  if(label!==x.state && ['待查成绩','待核记录'].includes(label))
-   note=label==='待查成绩'?'请补有效成绩。':'先核实课程归属、修读状态和学期。';
+   note=label==='待查成绩'?'请补有效成绩。':(checking&&d.gradeSeen?'按已确认的课程还差 '+x.gap+' 分。':'')+'先核实课程归属、修读状态和学期。';
  const tint=label==='在学或待分'?amber:['待认定','待核记录','待查成绩','先核归属'].includes(label)?gray:bg;
  return {...x,j,score,bg:tint,note,a,label};
 }).sort((a,b)=>a.score-b.score||a.j-b.j);
@@ -84,7 +84,7 @@ const widths=checking?[144,65,88,97,90,108,459]:[150,62,82,82,62,...(forward?[82
 const letter=i=>String.fromCharCode(65+i),z=letter(head.length),state=letter(head.length-1),gap=letter(head.length-2);
 base(front,widths,end+12,'江财学分统计助手   /   '+title,d.earnedOnly?d.profile:d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
 const heads=['所属模块','课程名称','学期',...(checking?['课面','已学']:[earlier,added]),'已获','实得计入','占要求','课程代码',...(forward?['下期新增']:[]),'状态与认定依据'];
-const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),298],dz=letter(heads.length);
+const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),missing.length?388:298],dz=letter(heads.length);
 const detailNote='每门课只列一次。占要求按实得计入学分计算。横线表示暂无成绩或暂不适用，待核课程保留原始学分。';
 base(detail,width,last,'课程明细   /   '+title,label+'     ·     '+known+'     ·     '+rows.length+' 条去重记录'+(rows.some(r=>r.status==='计划未修')?'（含计划项目）':''),detailNote,heads);
 const table=detail.tables.add('B6:'+dz+last,true,'Evidence');table.showFilterButton=true;table.showBandedRows=false;row(detail,6,heads);paint(detail,'B6:'+dz+'6',navy,white);
@@ -102,7 +102,7 @@ for(const [j,r] of rows.entries()){
  if(forward&&r.newNext)paint(detail,'K'+i,...blue);
  if(compare&&r.added)paint(detail,'F'+i,...blue);
  if(r.newlyEarned)paint(detail,'G'+i,...green);
- height(detail,i,Math.max(27,Math.max(lines(r.name,232),lines(r.module,148),lines(why,298),lines(tm,86))*15+7));
+ height(detail,i,Math.min(409,Math.max(27,Math.max(lines(r.name,232),lines(r.module,148),lines(why,width.at(-1)),lines(tm,86))*15+7)));
 }
 num(detail,'E7:H'+last);num(detail,'I7:I'+last,'0.0%');center(detail,'D7:'+(forward?'K':'J')+last);
 const gradeGap=x=>x.noTarget?'—':d.gradeSeen?x.gap:'待查';
@@ -145,7 +145,9 @@ if(missing.length){
  const what=missing.length<=2?missing.map(x=>x.name+' '+x.credit+' 分').join('、'):'已学 '+units('studied')+' 分'+(forward?'，下期新增 '+units('newNext')+' 分':'');
  info('未标记 '+missing.length+' 门    '+what+'。已保留在总数中，暂未分配到模块。详见「课程明细」前 '+missing.length+' 行。',amber);
 }
+if(st.shared?.breakdown)info(st.shared.breakdown);
 if(st.shared)info('外校网课    '+st.shared.note+(st.shared.basis?'  参考 '+st.shared.basis:''),amber);
+if(d.referenceNotice)info(d.referenceNotice);
 if(!d.gradeSeen)info('缺有效成绩，实得和实得差额待查。仅统计有修读依据的课程。',amber);
 if(!seen&&d.enrollment.codes&&!baseOld)info('本学期修读信息不全。只汇总有依据的部分，空缺不能视为未修。',amber);
 if(compare&&forward&&S.selectedNext.credits>S.newNext.credits)info('已去重    下期有 '+(S.selectedNext.codes-S.newNext.codes)+' 门课程已在「已学」中，保留原记录，新增学分只计算其余课程。');
