@@ -65,7 +65,7 @@ if(unknown.length){
  paint(un,'H7:I'+unEnd,amber,'#774304',false);
  num(un,'E7:F'+unEnd);range(un,'B7:B'+unEnd).setNumberFormat('@');
  const mods=d.summary.map(x=>x.module);
- if(mods.join(',').length<240&&mods.every(x=>!/[",;]/.test(x)))range(un,'H7:H'+unEnd).dataValidation={rule:{type:'list',values:mods}};
+ if(!d.statsOnly&&mods.length&&mods.join(',').length<240&&mods.every(x=>!/[",;]/.test(x)))range(un,'H7:H'+unEnd).dataValidation={rule:{type:'list',values:mods}};
 }
 const nx=Math.max(9,unEnd+2);
 band(un,nx,'K','怎样补充归属');
@@ -91,10 +91,11 @@ if(d.rejected.length){
  stripe(un,rejectStart+3,rejectStart+2+d.rejected.length,'K',55);
  d.rejected.forEach((r,i)=>row(un,rejectStart+3+i,[r.id||'缺代码',r.name||'缺名称',r.term||'待核',r.credit||'—',r.got||'—',r.reason,({selection:'正选',grades:'成绩',plan:'计划'})[r.role],r.ref,String(d.year),d.major]));
 }
-const ce=d.rows.length+6, se=d.summary.length+6, off=se+5,foot=off+d.official.length+2;
+const ce=d.rows.length+6, se=Math.max(7,d.summary.length+6), off=se+5,foot=off+d.official.length+2;
 init(s,[199,69,83,77,77,87,94,80,111,335],off+d.official.length+10,d.profile+'   学分核对',d.gradeSeen?d.coverage+'。已计只包括已定位且获分的学分。此处差额按成绩计算，当前选课请看“选课总览”。':'缺少有效成绩。已计按零作为计算起点，差额是待核上限，不能据此判定未通过。',false);
 head(s,6,['毕业模块','要求','已计','未获分正选','待核','实得差额','通过后差','完成度','判断','核对提示']);
 stripe(s,7,se,'K',31);
+if(!d.summary.length)one(s,'B7','毕业要求待补');
 init(c,[171,260,73,78,108,88,91,77,80,76,90,101,85,126,395,174,160,90,94,105,127,97],ce,'每门课计了多少分','黄色栏可更新认定和上限。未标记课程请到“未标记”表补充归属。单门占比按实际计入的学分计算。');
 const ch=['所属模块','课程名称','课面','实得','修读状态','认定','可计上限','已计','未获分正选','待核','占要求','占已计','学期','课程代码','归属依据','记录位置','选课学期','正选标记','历次正选','规划可计','对照分类','已获分标记'];
 head(c,6,ch);
@@ -301,6 +302,7 @@ band(clash,fp,'I','课表筛选过程  ·  各行按先后顺序筛除，不重�
 if(!Object.keys(d.screening).length)one(clash,'B'+(fp+2),'本次未运行班次筛选。请核对校区、学期、个人正选和课程要求。');
 for(const [j,[k,v]] of Object.entries(d.screening).entries())row(clash,fp+2+j,[k,v]);
 const he=frame(h,d.rows.map(x=>[x.displayTerm||x.term,x.name,x.id,x.credit,x.got??'—',x.ledger,x.status||'—',x.kind,x.section,x.teacher,x.ref,x.stage]),['学期','课程','课程代码','学分','实得','来源','状态','原始类别','班级','教师','位置','处理结果'],[96,260,127,78,80,89,105,313,134,120,170,145],'去重修读记录','正选、成绩和多次修读按课程代码合并，每门课仅保留一行。',36,'Attempts');
+if(!d.summary.length)one(sel,'B7','毕业要求待补');
 const refs=d.summary.map(x=>[x.module,x.label,x.ref,'']).concat(d.sources.map(r=>[r[0],r[1],r[2],r[3]||'']));
 frame(e,refs,['资料','位置或原始项目','适用范围及说明','公开链接'],[190,264,424,392],'来源与核查路径','个人材料只列页面和字段。教务系统请本人登录后查看。',43,'Evidence');
 for(const [i,z] of refs.entries())if(/^https:\/\//.test(z[3]))range(e,'E'+(7+i)).format.font={...font('#145AA1'),underline:'single'};

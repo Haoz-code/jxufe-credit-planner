@@ -10,8 +10,8 @@ NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 PKG='http://schemas.openxmlformats.org/package/2006/relationships'
 MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.'
-ORDER=['需补选','有差额','先核归属','待认定','待核记录','待查成绩','待出分','下期已选够','已达标','学校安排']
-COLORS=[9,9,10,10,10,10,11,11,12,13]
+ORDER=['需补选','有差额','先核归属','待认定','待核记录','待查成绩','待出分','下期已选够','已达标','仅统计','学校安排']
+COLORS=[9,9,10,10,10,10,11,11,12,13,13]
 DASH='—'
 
 
@@ -127,7 +127,7 @@ def views(d):
     info=f"{d['year']} 级  {d['major']}   ·   {period}"+('   ·   '+st['date'] if st['date'] else '')
     known=f"成绩已获 {d['total']:g} 分" if d['gradeSeen'] else '成绩待查'
     lead=known+f"    /    已学 {st['totals']['studied']['credits']:g} 分"+('（含修读中）' if st['seen'] else '（按现有记录）')
-    electives=[m for m in ms if not m['required']]
+    electives=[m for m in ms if not m['required'] and not m.get('noTarget')]
     if check and d['gradeSeen'] and electives:
         done=sum(m['state']=='已达标' for m in electives)
         lead+=f"    /    选修及限选 {len(electives)} 项中 {done} 项已达标"
@@ -174,12 +174,14 @@ def views(d):
         if color==9:fmt[len(head)-3]=color
         front.append(([key,m['target'] or DASH,*vals,gap,m['state'],note],fmt))
     notes=[]
+    if d.get('statsOnly'):notes.append('仅统计已有课程。未提供毕业学分要求，暂不判断达标或差额。请到「课程明细」逐门核对。')
     if st['change']:notes.append(st['change']['note'])
     if any(r['module'] not in index for r in rr):notes.append('未标记的课保留在总数中，暂未分配到模块。请先核实「课程明细」顶部的课程。')
     if st['shared']:notes.append(st['shared']['note']+' '+(st['shared'].get('basis') or ''))
     if not d['gradeSeen']:notes.append('缺有效成绩，实得和实得差额待查。')
     if not st['seen'] and not st['baseline']:notes.append('在学资料不完整，只统计有依据的记录。')
-    notes.append('实得还差按已确认计入的成绩计算，待出分和待认定课程可能改变差额。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
+    if not d.get('statsOnly'):
+        notes.append('实得还差按已确认计入的成绩计算，待出分和待认定课程可能改变差额。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
     if d['rejected']:notes.append('待补原表。'+'、'.join(r['ref']+' '+r['reason'] for r in d['rejected'][:3]))
     ft=sheet([24,9,*([13,11,13] if check else [13,13,10,*([13] if forward else []),13]),14,56],
              '江西财经大学   /   '+heading,info,lead,head,front,notes)

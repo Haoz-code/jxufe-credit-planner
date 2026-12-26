@@ -75,7 +75,7 @@ def screen(data,*,summary,current,skip,byname,match,compulsory,pairs,issues,seme
     gaps={x['module']:x['planGap'] for x in summary if not x['required'] and x['planGap']>1e-7}
     conditional={x['module'] for x in summary if unresolved or x['possible']>0}
     ready=bool(current or confirmed_empty) and not incomplete
-    if not enrollment_known and gaps:
+    if not enrollment_known and not confirmed_empty and gaps:
         issues.append(['缺正选','未推荐班次','仅凭成绩不能判断当期已选课程。请补充正选记录后再排课。'])
         return [],[],[],{}
     if not gaps:return [],[],[],{}

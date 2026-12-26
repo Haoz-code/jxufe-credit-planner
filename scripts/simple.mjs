@@ -36,8 +36,8 @@ const checking=d.mode==='check',compare=!checking,forward=compare&&shown,baseOld
 const raw=d.rows,missing=raw.filter(r=>r.module==='未标记'),t=st.totalsByPeriod;
 assert.equal(new Set(raw.map(r=>r.id)).size,raw.length,'重复课程代码');
 const earlier=st.previousReport?'上次已学':baseOld?'上次已获':'此前已学',added=baseOld?'本次新增':'本期新增';
-const priorities=['需补选','有差额','先核归属','待认定','待核记录','待查成绩','待出分','下期已选够','已达标','学校安排'];
-const colors=[pink,pink,amber,amber,amber,amber,blue,blue,green,gray];
+const priorities=['需补选','有差额','先核归属','待认定','待核记录','待查成绩','待出分','下期已选够','已达标','学校安排','仅统计'];
+const colors=[pink,pink,amber,amber,amber,amber,blue,blue,green,gray,gray];
 const desc=a=>a.slice(0,2).map(r=>r.name.replace(/[（(]尔雅网络课程[）)]/g,'')+' '+r.credit+' 分').join('、')+(a.length>2?' 等 '+a.length+' 门':'');
 const order=d.summary.map((x,j)=>{
  const a=raw.filter(r=>r.module===x.module),score=priorities.indexOf(x.state),bg=colors[score];
@@ -68,7 +68,7 @@ const sum=(k,i)=>'SUMIF('+range('B')+',B'+i+','+range(k)+')';
 const num=(t,a,code='General')=>R(t,a).setNumberFormat(code);
 const label=(st.term?'截至 '+st.term+' 学期':'按所提供记录')+(forward?'   /   前瞻 '+st.next+' 学期':'');
 const title=checking?'当前学分自查':baseOld?'两次记录对比':'学分变化对比';
-const done=order.filter(x=>x.state==='已达标').length,modules=order.filter(x=>!x.required).length;
+const done=order.filter(x=>x.state==='已达标').length,modules=order.filter(x=>!x.required&&!x.noTarget).length;
 const S=st.totals,stamp=st.date?'     ·     '+st.date:'';
 const known=d.gradeSeen?'成绩已获 '+d.total+' 分':'成绩待查';
 const split=earlier+' '+t.before+' 分     +     '+added+' '+t.added+' 分'+(t.undated?'     +     学期待核 '+t.undated+' 分':'');
@@ -125,10 +125,11 @@ for(const [j,x] of order.entries()){
  if(x.required)R(front,'B'+i+':'+z+i).format.borders={top:{style:'thin',color:'#84A7B9'}};
  height(front,i,Math.max(30,Math.max(lines(x.note,widths.at(-1)),lines(x.module,widths[0]))*16+7));
 }
-center(front,'C7:'+state+end);num(front,'C7:'+gap+end);
+if(order.length){center(front,'C7:'+state+end);num(front,'C7:'+gap+end)}
 height(front,end+1,6);
 let n=end+2;
 const info=(s,c=[pale,grey])=>bar(front,n++,z,'  '+s,...c,false,25);
+if(d.statsOnly)info('仅统计已有课程。未提供毕业学分要求，暂不判断达标或差额。请到「课程明细」逐门核对。',amber);
 if(st.change)info(st.change.note,green);
 if(missing.length){
  const units=k=>Number(missing.reduce((v,r)=>v+r[k],0).toFixed(6));
@@ -139,7 +140,8 @@ if(st.shared)info('外校网课    '+st.shared.note+(st.shared.basis?'  参考 '
 if(!d.gradeSeen)info('缺有效成绩，实得和实得差额待查。仅统计有修读依据的课程。',amber);
 if(!seen&&d.enrollment.codes&&!baseOld)info('本学期修读信息不全。只汇总有依据的部分，空缺不能视为未修。',amber);
 if(compare&&forward&&S.selectedNext.credits>S.newNext.credits)info('已去重    下期有 '+(S.selectedNext.codes-S.newNext.codes)+' 门课程已在「已学」中，保留原记录，新增学分只计算其余课程。');
-if(checking)info('实得还差按已确认计入的成绩计算。待出分、待认定和未标记的课程可能改变差额，核实后再决定是否补修。');
+if(d.statsOnly)info(known+'。已学含修读中，下学期已选仅作前瞻。');
+else if(checking)info('实得还差按已确认计入的成绩计算。待出分、待认定和未标记的课程可能改变差额，核实后再决定是否补修。');
 else info(known+'。已学含修读中。'+(forward?'下期新增只作前瞻。':'')+'差额按课程通过并获认定估算，待核项目请查「课程明细」。');
 if(d.rejected.length)info('待补原表    '+d.rejected.slice(0,3).map(r=>r.ref+' '+r.reason).join('、'),pink);
 function validate(b){

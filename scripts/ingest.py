@@ -100,7 +100,8 @@ def course_code(value):
     return re.sub(r'^(\d+)\.0+$',r'\1',v)
 def term(t):
     t=re.sub(r'\s+','',unicodedata.normalize('NFKC',plain(t))).replace('–','-')
-    m=re.fullmatch(r'(?:学年学期:?)?(\d\d[12sS])(?:\.0)?(?:学期)?',t)
+    if t in {'—','-','--','未知','待核','待确认','学期待核','未注明','暂无'}:return ''
+    m=re.fullmatch(r'(?:(?:学年学期|学期):?)?(\d\d[12sS])(?:\.0)?(?:学期)?',t)
     if m:return m[1].upper()
     m=re.search(r'20(\d\d)[-~—/]\d{4}学年(第?[一二12]学期|第二阶段|短学期)',t)
     if m:return m[1]+{'一学期':'1','二学期':'2','1学期':'1','2学期':'2'}.get(m[2].removeprefix('第'),'S')
@@ -113,33 +114,63 @@ def amount(x):
     return v
 def namekey(s):
     return re.sub(r'\s','',s).translate(str.maketrans('（）','()'))
+def section_term(row):
+    """A semester heading may span cells. A course row with a three-digit ID is not a heading."""
+    fields=[unicodedata.normalize('NFKC',s) for s in row if s]
+    title=fields[0]
+    if re.fullmatch(r'(?:学年学期|学期):?',title) and len(fields)>1:
+        title+=fields[1]
+        fields=fields[1:]
+    explicit=title.startswith(('学年学期','学期'))
+    metadata=r'(?:学号|姓名|学院|班级|专业|总学分|选课门数|选课学分)(?:合计)?(?:[:：]|$)'
+    if explicit:
+        title=re.split(metadata,title,1)[0]
+    elif len(fields)>1 and not re.match(metadata,fields[1]):
+        return None
+    label=term(title)
+    if re.fullmatch(r'\d{2}[12S]',label):
+        return label
+    return '' if explicit else None
 def records(path,role,rejected=None):
+    if role=='selection':
+        from enrollment import CANCEL,clean_status
     n=0
+    aliases={'plan':'个人教学计划','grades':'有效成绩','selection':'选课结果','requirements':'毕业学分要求'}
     for sheet,raw in sheets(path):
         h={};t='';split_header=False
+        requirement_sum=0
         for i,row in enumerate(raw,1):
             row=list(map(plain,row))
             if not any(row):continue
             normalized=[re.sub(r'\s','',v) for v in row]
-            if '学年学期' in row[0] and not set(normalized)&{'课程','课程名称','课程/环节','课程代码','课程编号','学分','课程学分'}:
-                label=term(''.join(row[:2]))
-                t=label if re.fullmatch(r'\d{2}[12S]',label) else ''
-                continue
-            if any(v in normalized for v in ('课程','课程名称','课程/环节','课程代码','课程编号','课程编码','毕业模块','模块','项目','环节','课程（环节）','课程名')) and any(v in normalized for v in ('学分','获得学分','应修','要求学分','课程学分','实得学分','模块')):
+            selection_header=role=='selection' and ('选课状态' in normalized or '状态' in normalized)
+            if any(v in normalized for v in ('课程','课程名称','课程/环节','课程代码','课程编号','课程编码','毕业模块','模块','项目','环节','课程（环节）','课程名')) and (selection_header or any(v in normalized for v in ('学分','获得学分','应修','要求学分','课程学分','实得学分','模块'))):
                 h={v:j for j,v in enumerate(normalized) if v}
                 split_header='外年级/专业' in h and '选课方式' in h and '选课状态' not in h
                 continue
-            if not h or row[0] in ('选课','状态','已选/免听','合计','总计','小计'):continue
+            if role in ('grades','selection'):
+                heading=section_term(normalized)
+                if heading is not None:
+                    t=heading
+                    continue
+            if not h or row[0] in ('选课','状态','已选/免听','小计'):continue
+            if role!='requirements' and row[0] in ('合计','总计'):continue
             def col(*keys):
                 for k in keys:
                     if k in h and h[k]<len(row) and row[h[k]]:return row[h[k]]
                 return ''
-            ref=f'{sheet} 第{i}行'
+            ref=f'{aliases.get(sheet,sheet)} 第{i}行'
             credit=col('学分','课程学分','要求学分','应修')
             if role=='requirements':
                 name=col('项目','模块','毕业模块')
+                if re.sub(r'\s','',name or row[0]) in ('合计','总计'):
+                    if credit and abs(requirement_sum-amount(credit))>1e-6:
+                        raise ValueError(f'{ref} 要求合计与已读项目不符，请核对漏页、重复项或合计范围。')
+                    continue
                 if name and name not in ('合计','总计','总学分'):
-                    n+=1;yield name,amount(credit),ref
+                    value=amount(credit)
+                    requirement_sum+=value
+                    n+=1;yield name,value,ref
                 continue
             name=col('课程','课程名称','课程/环节','环节','课程（环节）','课程名')
             code=course_code(col('课程代码','课程编号','课程编码','课号','代码'))
@@ -149,21 +180,28 @@ def records(path,role,rejected=None):
                 if code and code!=course_code(m[1]):issue='分列代码与课名前代码不一致'
                 else:code,name=course_code(m[1]),m[2]
             if not code and (not name or name in ('合计','小计','总计','课程')):continue
-            if not code or not name:issue='缺课程代码或名称'
-            elif not re.fullmatch(r'[\w-]+',code):issue='代码格式异常'
-            got=col('获得学分','实得学分','已获学分','取得学分')
+            earned_cols=('获得学分','实得学分','已获学分','取得学分')
+            got=col(*earned_cols)
             status=col('选课状态','状态','是否通过')
             if role=='selection' and split_header:
                 status=(row[8] if len(row)>8 else '') or '状态字段缺失'
             if role=='selection' and ('选课状态' in h or '状态' in h) and not status:status='状态字段缺失'
+            # A withdrawal identifies a prior section by term, code and section,
+            # even when the portal omits the title and credit from that event.
+            cancel=role=='selection' and clean_status(status) in CANCEL
+            if not code or (not name and not cancel):issue='缺课程代码或名称'
+            elif not re.fullmatch(r'[\w-]+',code):issue='代码格式异常'
+            study_cols=('修读状态','学习状态','上课状态')
+            study=col(*study_cols)
+            if role=='selection' and not study and any(k in h for k in study_cols):study='待确认'
             this_term=term(col('学年学期','学期','修读学期')) or t
             if got in ('—','-','--','未出','待定','暂无','未出分','待出分','缓考'):got=''
             if role!='grades':got=''
-            if role=='grades' and not got and status in ('是','通过','合格','已通过'):got=credit
+            if role=='grades' and not any(k in h for k in earned_cols) and status in ('是','通过','合格','已通过'):got=credit
             if role=='grades' and not got and status in ('否','未通过','不合格','未通过考试'):got='0'
             n+=1
             try:
-                face=amount(credit)
+                face=0 if cancel and credit in ('','—','-','--') else amount(credit)
                 earned=amount(got) if got else None
                 if earned is not None and earned>face:issue='获得学分超过课面学分'
             except ValueError:
@@ -174,7 +212,7 @@ def records(path,role,rejected=None):
                 continue
             yield dict(id=code,name=name,credit=face,got=earned,
                 term=this_term,kind=col('课程类别','类别','课程性质'),teacher=col('任课教师','教师'),section=col('上课班号','班号','上课班级','上课班级代码'),
-                study=col('修读状态','学习状态','上课状态'),time=col('上课时间','上课时间地点','上课时间/上课地点','上课时间及地点') or (row[-1] if '周' in row[-1] else ''),status=status,
+                study=study,time=col('上课时间','上课时间地点','上课时间/上课地点','上课时间及地点') or (row[-1] if '周' in row[-1] else ''),status=status,
                 module=col('模块','毕业模块'),ref=ref)
     if not n:raise ValueError(f'{Path(path).name} 未找到 {role} 对应表头和数据，请按模板整理。')
 def cohort_title(title,year):
@@ -183,7 +221,8 @@ def cohort_title(title,year):
     if '各年级' in val or '所有年级' in val:return True
     ranges=re.findall(r'(20\d{2})级?[-~—–至](20\d{2})级',val)
     if ranges:return any(int(a)<=year<=int(b) for a,b in ranges)
-    return str(year) in re.findall(r'(20\d\d)(?=级|、20\d\d级|,20\d\d级)',val)
+    lists=re.findall(r'(?:20\d{2}[、,])*20\d{2}级',val)
+    return any(str(year) in re.findall(r'20\d{2}',s) for s in lists)
 
 def catalog(p,year):
     result={}

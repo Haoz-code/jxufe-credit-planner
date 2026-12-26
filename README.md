@@ -24,7 +24,9 @@
 
 **所以这位同学现在要做的是等一门课出分，再补 1 分通识。** 有当期开课表和选课通知，还能查可选班次、时间冲突和选课轮次。只给出部分要求时，只判断这些项目。缺少后续选课资料时，会指出还缺什么，无法据此确定毕业日期或资格。
 
-**[下载一份示例 Excel 看效果](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-example.xlsx)**　·　[开始下载安装](#第一次怎么用)　·　[已装好，直接看教务截图](#教务操作)　·　[只问选课问题](#先选你要查的事)
+**[第一次用，从下载开始](#第一次怎么用)**　·　[已装好，开始自查](#第一次自查)　·　[只看教务红框图](#教务操作)　·　[下载示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-example.xlsx)
+
+> **同学发来这个链接，想先试一次？** 可以[免安装试算](#免安装)，拿虚构资料先看效果，无需登录教务系统。只问选课时间或一门课，直接[按问题找材料](#先选你要查的事)。
 
 ## 第一次怎么用
 
@@ -36,9 +38,9 @@
 
 | 我用的助手 | 点这里下载 | 打开助手后点哪里 |
 | --- | --- | --- |
-| [腾讯 WorkBuddy 电脑版](https://www.workbuddy.cn/) | **[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-v1.9.1.zip)** | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| Qoder | **[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-v1.9.1.zip)** | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| TraeWork | **[下载带 root 的包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-root-v1.9.1.zip)** | 插件市场 → 技能 → 右上角「上传技能」→ 确认 |
+| [腾讯 WorkBuddy 电脑版](https://www.workbuddy.cn/) | **[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-credit-planner-v1.10.0.zip)** | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| Qoder | **[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-credit-planner-v1.10.0.zip)** | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| TraeWork | **[下载带 root 的包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-credit-planner-root-v1.10.0.zip)** | 插件市场 → 技能 → 右上角「上传技能」→ 确认 |
 
 1. **找到下载的文件。** 点浏览器右上角的下载图标 → 文件夹图标，记住刚才那个 `.zip` 文件的位置。保留压缩包，无需解压。
 2. **把技能装进助手。** 按上表最后一列打开「上传技能」，选刚才下载的 ZIP。在「已安装」里找到 `jxufe-credit-planner`，确认已启用。这里上传的是技能包，个人资料留到后面的对话里发。
@@ -69,20 +71,28 @@
 我会分几条发材料。请等我说“发完了”再汇总，收到每份后先帮我看有没有漏页、漏列。
 ```
 
-只查拿到多少分，准备材料 1 和 2。要看本学期或下学期能否补齐，再加材料 3。**所有资料都发在这一个私人对话里，别发到 GitHub。**
+| 我现在想查 | 发这些就可以 |
+| --- | --- |
+| 只统计已经拿到的学分 | 材料 2 有效成绩。可以跳过第四步，直接做第五步。 |
+| 每类是否达标、还差多少 | 材料 1 毕业学分要求 ＋ 材料 2 有效成绩。 |
+| 在学或下学期的课通过后够不够 | 在上面两份的基础上，再加材料 3 对应学期的选课结果。 |
+
+**先发手边有的材料。** 毕业要求告诉助手每类要修多少分，但未必列出哪些课能计入。遇到「未标记」，再从「主控 → 培养方案 → 查看教学计划表」补充对应课程行和模块标题即可。所有资料发在同一个私人对话里，别发到 GitHub。
 
 <details>
 <summary>先看材料清单，或用虚构资料试一次</summary>
 
 ![自查准备毕业学分要求和有效成绩，想看在学进度再加选课结果。](./assets/readme/what-to-send.webp)
 
-[先生成试用表](#生成试用表)。试用后另开新对话，再发自己的资料。
+[已安装，生成试用表](#生成试用表) · [未安装，复制虚构资料试算](#免安装)。试用后另开新对话，再发自己的资料。
 
 </details>
 
 ## 教务操作
 
 ### 第三步　登录江财本科教务系统
+
+已经发过开场白的同学可以直接登录。第一次从链接跳到这里，请先发[第二步的开场白](#第一次自查)，写清入学年级、专业和正在读的学期。
 
 打开 **[本科教务系统](https://jwxt.jxufe.edu.cn/jxcjcaslogin)**，也可以从[江财教务处首页](https://jwc.jxufe.edu.cn/)点「本科教务系统」。**自己在学校页面完成登录**，点上方蓝色菜单里的「主控」。建议把教务网页和 AI 对话并排打开。
 
@@ -157,11 +167,11 @@
 
 ### 发完材料
 
-**第七步　回到同一个对话，确认毕业要求有合计，成绩有「获得学分」，选课结果写清学期。** 然后发下面这段。
+**第七步　回到同一个对话，只检查自己发过的材料。** 毕业要求有没有截到合计？有效成绩有没有「获得学分」？选课结果写清学期了吗？只发成绩也可以继续。
 
 ```text
 发完了。请按我的年级和专业逐项核对，同一课程代码只算一次，必修单独统计。
-请先告诉我哪些已达标、哪些还差几分、哪些只需等成绩、哪些需要核实。
+如果只发了成绩，请只做去重统计，不推算毕业要求。提供了要求时，请告诉我哪些已达标、哪些还差几分、哪些只需等成绩、哪些需要核实。
 有选课结果时，分别说明本学期在学课程通过后、下学期已选课程通过并获认定后还差多少。
 哪些项目预计哪学期能修够？材料不足就说明原因。若有开课表，请列出能补缺口的课程和依据。
 请给我一份可下载的 Excel。学分总览按类别列要求、进度和差额，课程明细列每门课的学分、占比和依据。
@@ -178,7 +188,9 @@
 | 底部第二个标签「课程明细」 | 找一门自己上过的课，看计入哪个模块、计几分、占比和依据。检查重复记录有没有合并。 |
 | 对话里的结论 | 看哪个学期有望补齐、还需核实什么。有开课表时，再看可补选的班次和限制。 |
 
-**[下载示例 Excel 对照](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-example.xlsx)**。如果你自己的表里出现「教学示例」或 `DEMO03`，说明打开的是试用文件。请另开对话重新发个人资料。保存好自己的原件，下次出分可以[对比变化](#对比上次和现在)。
+没发毕业要求时，先看总览上方的「成绩已获」和第二张表。缺少归属依据的课保留在「未标记」，要求、差额和占比都不作推算。以后把毕业要求和完整记录一起发来，就可以查差额。
+
+**[下载示例 Excel 对照](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-example.xlsx)**。如果你自己的表里出现「教学示例」或 `DEMO03`，说明打开的是试用文件。请另开对话重新发个人资料。保存好自己的原件，下次出分可以[对比变化](#对比上次和现在)。
 
 <details>
 <summary>没收到文件、只有一串路径，或助手只能发文字怎么办？</summary>
@@ -205,9 +217,11 @@
 
 多出的 3 分来自正在上的《运营管理》。如果通过并获认定，**已获从 12 分变成 15 分，已学仍是 15 分**，这门课只算一次。
 
-[下载图中这份虚构示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-example.xlsx)
+[下载图中这份虚构示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-example.xlsx)
 
-下面用同一位同学的资料演示两张表。课程代码、学期编号和学分要求都只用于演示。
+### 复制虚构资料试算
+
+展开下面的示例，复制整段文字到新的 AI 对话。**没有安装技能也可以试算**。这组虚构资料包含毕业要求、个人教学计划、有效成绩和本学期选课结果。使用自己的数据时，请另开新对话。
 
 <details>
 <summary><strong>展开复制一份完整示例，无需登录或上传文件</strong></summary>
@@ -276,6 +290,8 @@ DEMO08	城市文化	1	通识选修
 
 ![虚构示例的课程明细，市场调研实得计入 2 分，占专业选修要求的 40%](./assets/readme/details.png)
 
+示例里的 `plan 第4行` 指上方[虚构资料](#复制虚构资料试算)中「个人教学计划」的第 4 行，从表头起算。新生成的表会直接显示「个人教学计划」或你的来源表名。
+
 想知道「专业选修的 2 分从哪来」，在「所属模块」这一列找到专业选修，沿同一行看「实得计入」和「状态与认定依据」。
 
 - 《市场调研》计入 2 分。专业选修要求 5 分，所以这门课占要求的 **2 ÷ 5 = 40%**。
@@ -324,11 +340,20 @@ DEMO08	城市文化	1	通识选修
 
 ## 免安装
 
-**想先试一次，或只用手机聊天**　直接在常用 AI 助手里新建对话，复制[第二步的开场白](#第一次自查)，按提示发材料。找不到「技能」按钮也可以继续。普通聊天只能依据你发的内容来核对，查课程归属时记得附上对应的教学计划或课程库。只支持文字时，把表格复制为文字即可。
+- **先试算**　点[复制虚构资料试算](#复制虚构资料试算)，展开示例，复制整段文字发给普通聊天助手。预期是已获 12 分、含在学共 15 分、去重后 6 门。这样能看到统计流程，无法据此判断技能是否安装成功。
+- **查自己的课**　另开新对话，复制下面这段。再按[教务操作](#教务操作)取材料。普通聊天助手通常看不到本项目里的课程库或脚本，核实归属时补充本人的教学计划或课程库对应行。
 
-[不用个人资料，先拿虚构同学试一次](#先看一份结果)
+```text
+我是江西财经大学 ____ 级 ____ 专业，当前正在读 ____ 学期。我会分条发材料，请等我说“发完了”再汇总。
+请只用我提供的资料，按课程代码去重。已获看有效成绩，在学和下学期已选分开列，不明确的归属标为未标记。
+有毕业要求再逐项计算差额。请给学分总览和课程明细，能生成文件时发双页 Excel。
+```
 
-### 生成试用表
+[只有文字，如何保存成 Excel](#拿到自己的表格)
+
+## 生成试用表
+
+**这一步适用于已经装好技能、想验证能否导出 Excel 的同学。** 如果只是想看看效果，可以直接[免安装试算](#免安装)。
 
 打开助手的**新对话或新任务**，选中「江财学分规划与选课助手」或 `jxufe-credit-planner`。复制下面整段发送。试用不用登录教务系统。
 
@@ -426,6 +451,8 @@ DEMO08	城市文化	1	通识选修
 
 ## 常见问题
 
+**试用时发现算得不对？** 可以直接反馈“用的助手、卡在哪一步、预期和实际结果”。例如“我用 WorkBuddy，试用表只有 5 门，预期是 6 门”。请用示例课或虚构代号复现。不要把个人成绩、真实课程组合、登录截图或链接贴到公开评论区。
+
 | 遇到的情况 | 可以怎么做 |
 | --- | --- |
 | 我只有选课结果，没有成绩 | 先发毕业要求和正选，看已选的课能覆盖哪些项目。要确认实得，补「有效成绩」里的「获得学分」列 |
@@ -438,22 +465,17 @@ DEMO08	城市文化	1	通识选修
 
 ## 下载安装
 
-想在电脑上安装，选你正在用的助手即可。可直接[按平台下载](#国内助手)，也可以[从 GitHub 手动下载](#从-github-手动下载)，再按[其他安装方式](#其他安装方式)或[项目安装](#项目安装)操作。[复制一句话让助手帮你装](#发给你的助手)
+[直接下载](#第一次怎么用) · [让助手帮你安装](#发给你的助手) · [手动找 GitHub 附件](#从-github-手动下载) · [其他助手](#其他安装方式) · [项目目录安装](#项目安装)
 
 ## 国内助手
 
-**每个助手只需下载一份 ZIP**。两种 ZIP 的课程索引、脚本和示例完全相同，区别在于打开压缩包时能否直接看到 `SKILL.md`。下表按官方文档整理，菜单可能随客户端版本和账号权限变化。
+[回到第一步，按助手下载 ZIP](#第一次怎么用)。每次只装一份。WorkBuddy 和 Qoder 使用标准包，TraeWork 使用带 `-root-` 的包。两种包内容一致，区别是压缩包内的文件夹层级。
 
-| 用哪个助手 | 点这里开始 | 从哪个界面进入 |
-| --- | --- | --- |
-| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-v1.9.1.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-root-v1.9.1.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-v1.9.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
-| [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
+若菜单有变化，可以查各助手的图文说明。[WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) · [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) · [Qoder](https://docs.qoder.com/zh/qoder/skills) · [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent)
 
 ### 用 WorkBuddy 做第一次自查
 
-1. **下载并导入**　[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.1/jxufe-credit-planner-v1.9.1.zip)，浏览器下载记录里找到以 `.zip` 结尾的文件，保留压缩包。打开 [WorkBuddy 桌面端](https://www.workbuddy.cn/)，点左侧「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选中刚才的 ZIP。这里上传技能包，个人成绩稍后发到自己的任务对话。[查看官方图示](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
+1. **下载并导入**　[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.10.0/jxufe-credit-planner-v1.10.0.zip)，浏览器下载记录里找到以 `.zip` 结尾的文件，保留压缩包。打开 [WorkBuddy 桌面端](https://www.workbuddy.cn/)，点左侧「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选中刚才的 ZIP。这里上传技能包，个人成绩稍后发到自己的任务对话。[查看官方图示](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
 2. **确认启用**　回到「技能 → 已安装」，搜索 `jxufe-credit-planner`，查看开关是否打开。此项目由 GitHub 分发，无需在技能市场搜索。
 3. **新建任务**　回到主界面点「[新建任务](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)」，在输入区选择刚安装的技能。想生成 Excel 时使用 Agent 模式。直接发[自查开场白](#第一次自查)。想先测试导出，可以另开一个任务发[试用消息](#生成试用表)。
 4. **发材料**　把截图粘贴到任务对话，或将文件拖进输入框。每份前面加上名称，例如「【有效成绩】」。在同一任务里发完后，[复制最后一句](#发完材料)，等助手汇总。[打开并核对自己的两张表](#拿到自己的表格)。
@@ -475,7 +497,7 @@ DEMO08	城市文化	1	通识选修
 2. 展开 **Assets**。其中 `jxufe-example.xlsx` 只用来预览结果，安装时选 ZIP。标准包名为 `jxufe-credit-planner-vX.Y.Z.zip`，根目录包名为 `jxufe-credit-planner-root-vX.Y.Z.zip`。其中 `X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
 3. 上传技能包时保留 ZIP。若要手动放进项目文件夹，使用标准包，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。找到下面这一层。
 
-[回到下载区看红框示意图](#第一次怎么用) · [已装好，直接看教务图解](#教务操作)
+[回到下载区看红框示意图](#第一次怎么用) · [已装好，开始自查](#第一次自查)
 
 **想离线看图文教程？** 完整解压后双击 `学生登录与截图指南.html`，保留它旁边的 `assets` 文件夹，插图就能一起显示。查看指南不需要联网，登录教务系统时需要联网。
 
@@ -568,6 +590,7 @@ python -B scripts/test_modes.py
 python -B scripts/test_review.py
 python -B scripts/test_term.py
 python -B scripts/test_excel.py
+python -B scripts/test_intake.py
 node scripts/test-visible.mjs
 node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/full.xlsx --full
 ```

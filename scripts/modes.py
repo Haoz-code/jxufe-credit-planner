@@ -4,6 +4,27 @@ from study import rank
 from enrollment import resolve_selection
 from review import prior_workbook,changes
 
+def append_statistics(summary,rows,required_modules):
+    """Keep evidence-backed modules with no supplied target out of gap calculations."""
+    known={m['module'] for m in summary}
+    stats={}
+    for r in rows:
+        key=r['module']
+        if key not in known and key!='未标记':
+            stats.setdefault(key,[]).append(r)
+    for key,group in stats.items():
+        required=key=='必修课' or key in required_modules
+        sums={k:round(sum(r[k] for r in group),6) for k in ('studied','selectedNext','newNext','thisTerm',
+              'usable','future','possible','before','added','undated','inStudy','netNext')}
+        selected=[r for r in group if r['repeat']]
+        summary.append(dict(module=key,label=key,required=required,noTarget=True,target=None,
+            enrolled=round(sum(r['credit'] for r in selected),6),num=len(selected),
+            now=round(sum(r['count'] for r in group),6),ref='课程记录与适用计划',
+            tip=f'{len(group)} 门。未提供该项要求，只统计学分。',
+            gap=None,planGap=None,after=None,studyGap=None,projectedGap=None,leftStudy=None,
+            leftNext=None,forecast=None,review=any(r['hold'] for r in group),incomplete=True,
+            state='学校安排' if required else '仅统计',**sums))
+
 def scope(cfg,hist,rejected):
     now=term(cfg.get('study_term',''))
     nxt=term(cfg.get('next_term',cfg.get('term','')))
@@ -70,7 +91,7 @@ def progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,
             if k not in first or rank(h['term'])<rank(first[k]):first[k]=h['term']
     for r in rows:
         k=r['id'];s=r['studied']
-        r['displayTerm']=first.get(k,now if r['status']=='本期修读' else study['next'] if r['status']=='下期已选' else r['term'])
+        r['displayTerm']=first.get(k,r['completedTerm'] or (now if r['status']=='本期修读' else study['next'] if r['status']=='下期已选' else r['term']))
         if old is not None:before=k in old;added=not before
         else:
             before=k in prev or r['pastComplete']
@@ -78,6 +99,7 @@ def progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,
         r['before']=s if before else 0
         r['added']=s if added else 0
         r['undated']=round(s-r['before']-r['added'],6)
+        if mode=='compare' and r['undated']:r['displayTerm']='学期待核'
         r['inStudy']=0 if r['hold'] else min(s,r['allow'])
         r['netNext']=0 if r['hold'] else min(r['newNext'],r['allow'])
         r['stage']=('上次已有' if old is not None else '此前已学') if r['before'] else ('本次新增' if old is not None else '本期新增') if r['added'] else '学期待核' if s else r['status']

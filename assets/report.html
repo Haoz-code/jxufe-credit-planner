@@ -78,7 +78,7 @@ function modules(){
  (d.study.change?'<div class="summaryline">'+esc(d.study.change.note)+'</div>':'')+
  (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">外校网课　'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
  d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+
- '<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
+ '<div class="tool">'+[['','全部'],['gap','未达标与待核'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(head.map((h,i)=>i&&i<head.length-1?'#'+h:h),html)+'<div class="note">'+(d.statsOnly?'未提供毕业要求，仅统计已有课程。':'')+'同码课程只列一次。选课记录不证明通过，模块差额不能直接相加。</div>')
 }
 function overlap(a,b){
  if(a[2]!==b[2]||a[3]>b[4]||a[4]<b[3])return false;
@@ -127,7 +127,8 @@ function overlaps(){
 function render(){
  let sim=d.summary.map(calc).reduce((s,x)=>s+x.add,0);
  const grade=box('成绩单实得',d.gradeSeen?d.total:'待查',d.gradeSeen?d.valid+' 门已获分':'待补有效成绩'),studied=box('已学',d.study.totals.studied.credits,'含已完成和本期修读');
- $('#stats').innerHTML=check?grade+studied+box('已达标',d.summary.filter(x=>x.state==='已达标').length,'仅统计选修和限选')+box('未标记',unknown.length,'未分配到模块'):box(earlier,period.before,'按已有记录统计')+box(added,period.added,'已排除重复修读')+studied+(simulated.size||picked.size?box('模拟增加',num(sim),'仅在本页模拟'):forward?box('下期新增',d.study.totals.newNext.credits,'去重后，仅作前瞻'):grade);
+ const reached=d.statsOnly?box('毕业要求','待补','仅统计，不判断达标'):box('已达标',d.summary.filter(x=>x.state==='已达标').length,'仅统计选修和限选');
+ $('#stats').innerHTML=check?grade+studied+reached+box('未标记',unknown.length,'未分配到模块'):box(earlier,period.before,'按已有记录统计')+box(added,period.added,'已排除重复修读')+studied+(simulated.size||picked.size?box('模拟增加',num(sim),'仅在本页模拟'):forward?box('下期新增',d.study.totals.newNext.credits,'去重后，仅作前瞻'):grade);
  $('#tabs').innerHTML=(more?tabOrder:primary).map(i=>'<button aria-pressed="'+(tab===i)+'" class="'+(tab===i?'on':'')+'" data-tab="'+i+'">'+esc(names[i])+'</button>').join('')+'<button id="extraTabs" aria-expanded="'+more+'">'+(more?'收起':'更多核对')+'</button>';
  let first=d.issues[0];$('#status').textContent=unknown.length?'未标记 '+unknown.length+' 门，实得 '+d.unmarked.earned+' 分。保留原始总数，暂不计入模块。请在“未标记”中核实归属，再决定是否补选。':first?first.join('　'):'';
  if(d.rejected.length)$('#status').textContent='有 '+d.rejected.length+' 条关键字段不完整，暂未计入。请查“未标记”末尾的待补原始行。';

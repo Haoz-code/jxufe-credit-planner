@@ -42,6 +42,13 @@ def prior_workbook(path,cfg,rows):
         v=field('已获')
         a=0 if v in ('—','待查','') else amount(v)
         units=sum(amount(field(h)) for h in columns)
+        # An undated pass is included in the studied total, but neither period
+        # column claims it. Require both report totals and the current record.
+        if (a and units==0 and earned and columns==('此前已学','本期新增')
+                and headers.count('学期')==1
+                and field('学期') in ('','—','待核','学期待核','未知','未注明','此前','之前','历史')
+                and ('下期新增' not in headers or amount(field('下期新增'))==0)):
+            units=a
         if units==0 and not a:continue  # prospective selections and unfinished plan entries
         r=current.get(k)
         if not r or namekey(r['name'])!=namekey(field('课程名称')):

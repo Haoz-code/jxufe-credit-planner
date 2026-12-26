@@ -8,6 +8,22 @@ def rank(t):
     if re.fullmatch(r'[0-9]{2}[12S]',t):return int(t[:2]),'12S'.index(t[-1])
     return None
 
+COMPLETED={'已学','已结课','已学完','已修完','已结课待出分','结课待出分'}
+STARTED=COMPLETED|{'在学','在修','正在修读','学习中','修读中','进行中','待出分'}
+
+def study_evidence(now,selections,grades,blocked):
+    """Use the same effective attempts for attribution, repeats and period totals."""
+    here=[r for r in selections if now and r['term']==now]
+    states={v.get('study','') for v in here}-{''}
+    scored={r['term'] for r in grades if r['got'] is not None}
+    valid=bool(here and not blocked and not states-STARTED and now not in scored and '' not in scored)
+    # A later recorded failure supersedes older, ungraded completion flags.
+    past=[r for r in selections if not blocked and rank(now) and rank(r['term'])
+          and rank(r['term'])<rank(now) and r.get('study') in COMPLETED
+          and all(rank(t) and rank(t)<rank(r['term']) for t in scored)]
+    first=min((r['term'] for r in past),key=rank,default='')
+    return valid,first
+
 def split_periods(cfg,rows,good,hist,summary,issues,blocked):
     now=term(cfg.get('study_term',''))
     target=term(cfg.get('next_term',cfg.get('term','')))
@@ -19,7 +35,6 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
         target=''
     take=defaultdict(list)
     for r in good:take[r['id']].append(r)
-    scored={(r['term'],r['id']):r['got'] for r in hist if r['role']=='grades' and r['got'] is not None}
     if not now and (good or (cfg.get('mode')=='compare' and not cfg.get('baseline_grades'))):issues.append(['本学期待确认','无法拆分','请粘贴当前学期正选表头或说明本学期，不能按最新选课学期倒推。'])
     if target and not any(v['term']==target for v in good) and not cfg.get('next_empty'):
         issues.append([target,'下学期正选待补','未提供下学期正选。空白不等于没有选课。'])
@@ -30,16 +45,13 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
         here=[v for v in sels if now and v['term']==now]
         later=[v for v in sels if target and v['term']==target]
         extra={v.get('study','') for v in here}-{''}
-        starts=not extra or extra.issubset({'在学','在修','正在修读','学习中','修读中','进行中','已学','已结课','已结课待出分','结课待出分','待出分','已学完','已修完'})
+        starts=extra.issubset(STARTED)
         if not starts:issues.append([r['name'],'本学期暂未纳入已学','修读状态为'+ '、'.join(sorted(extra))+'，请核实开课和进度。'])
-        valid=bool(here and starts and k not in blocked and (now,k) not in scored)
+        valid=r.pop('_currentStudy')
         earned=bool((r['got'] or 0)>0)
         if earned and now and ((target and r['term']==target) or (rank(r['term']) and rank(now) and rank(r['term'])>rank(now))):
             raise ValueError('有效成绩晚于当前学期，请核对成绩和学期 '+k)
-        # The optional studied-only snapshot can also include past selections when marked completed.
-        past=any(rank(v['term']) and rank(now) and rank(v['term'])<rank(now)
-                 and v.get('study') in ('已学','已结课','已学完','已修完','已结课待出分')
-                 and (v['term'],k) not in scored for v in sels) and k not in blocked
+        past=bool(r['completedTerm'])
         r['pastComplete']=past
         r['studied']=r['got'] if earned else r['credit'] if valid or past else 0
         r['selectedNext']=later[-1]['credit'] if later else 0
@@ -49,7 +61,7 @@ def split_periods(cfg,rows,good,hist,summary,issues,blocked):
         if r['studied'] and later:r['block']='已学，另有重复正选'
         if now and sels and not (r['studied'] or later or r['status']=='未通过'):
             issues.append([r['name'],'未纳入已学或已选','请补充课程修读学期、状态或成绩，原始正选仍保留。'])
-        if now and r['status'] not in ('已获分','未通过','计划未修'):
+        if now and r['status'] not in ('已获分','计划未修') and (r['status']!='未通过' or valid or past or later):
             r['status']='本期修读' if valid else '结课待分' if past else '下期已选' if later else '状态待核'
             r['future']=min(r['allow'],r['studied'] or r['newNext']) if not r['hold'] else 0
             r['usable']=r['future']

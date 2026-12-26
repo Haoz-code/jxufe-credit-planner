@@ -38,7 +38,6 @@ def resolve_selection(history,issues):
             if len(matches)>1:
                 issues.append([row['name'],'退选班号缺失',f'{t} 学期同码多班，无法判定退选班次。该学期相关记录先不计，排课仍需确认。'])
                 ambiguity.add(code)
-                blocked.add(k)
             for old in matches:
                 prior,_=live.pop(old)
                 prior['decision']='退选待核' if len(matches)>1 else '已撤销'
