@@ -140,3 +140,82 @@ def progress(cfg,base,mode,study,rows,hist,summary,grade_seen,issues,unresolved,
         study['brief']=('截至 '+now+' 学期。' if now else '仅按所提供的记录核对。')+'已学含修读中，实得以有效成绩为准。'
     elif not study['next']:
         study['brief']=study['brief'].replace('　·　下学期正选待补','')
+
+def explain(audit, focus='audit'):
+    """Summarize the same evidence from a planning or verification perspective."""
+    if focus not in ('audit','direction'):
+        raise ValueError('focus 仅限 audit（学分核对）或 direction（选课参考）')
+    st=audit['study']
+    grades=audit['gradeSeen']
+    forward=audit['mode']=='compare' and st['available']
+    groups={k:[] for k in ('已达标','本期通过后够','下期通过后够','仍有缺口','待核实')}
+    def ungraded(rows):
+        return round(sum(r['studied'] for r in rows if not r['got']),6)
+    pending=ungraded(audit['rows'])
+    pending_known=bool(pending or st['seen'])
+    for m in audit['summary']:
+        rr=[r for r in audit['rows'] if r['module']==m['module']]
+        units=ungraded(rr)
+        m['pendingCredits']=units if units or st['seen'] else None
+        m['displayState']=m['state']
+        if m.get('noTarget') or m['required']:continue
+        state=m['state']
+        if not grades:
+            group='待核实'
+            m['displayState']='待查成绩'
+        elif state=='已达标':group='已达标'
+        elif state=='待出分':
+            group='本期通过后够'
+            m['displayState']='在学或待分' if any(r['status']=='本期修读' for r in rr) else '待出分'
+        elif state=='下期已选够':group='下期通过后够'
+        elif state in ('有差额','需补选') and m['forecast'] is not None:group='仍有缺口'
+        else:
+            group='待核实'
+            if state in ('有差额','需补选'):m['displayState']='待核记录'
+        m['progressGroup']=group
+        groups[group].append(m['module'])
+    total=sum(len(v) for v in groups.values())
+    parts=[f"成绩已获 {audit['total']:g} 分" if grades else '成绩待查',
+           f'在学或待分 {pending:g} 分' if pending_known else '在学记录待补',
+           f"已学 {st['totals']['studied']['credits']:g} 分（含在学或待分）"]
+    if forward:
+        parts.extend([f"下期已选 {st['totals']['selectedNext']['credits']:g} 分",
+                      f"去重新增 {st['totals']['newNext']['credits']:g} 分"])
+    totals='    /    '.join(parts)
+    captions={'本期通过后够':'在学通过后达标','下期通过后够':'下期通过后达标'}
+    categories='    '.join(f'{captions.get(key,key)} {len(v)} 项' for key,v in groups.items() if v)
+    counts=f'选修及限选 {total} 项    '+categories if total else ''
+    if not grades:counts=''
+    direction=focus=='direction'
+    def compact(items):
+        return '、'.join(items[:3])+(f'等 {len(items)} 项' if len(items)>3 else '')
+    gap=[]
+    for m in audit['summary']:
+        if m.get('progressGroup')=='仍有缺口':
+            estimate=m['forecast']<m['gap']
+            qualifier=('下期通过后仍差' if forward and m['netNext'] else '在学通过后仍差') if estimate else '还差'
+            shortfall=f"{qualifier} {m['forecast']:g} 分"
+            gap.append(m['module']+('（'+shortfall+'）' if direction else shortfall))
+    if not grades:
+        message='请先补入学以来的主修有效成绩。选课记录不能证明已获学分。'
+    elif audit['statsOnly']:
+        message='请补毕业学分要求，再查各类缺口。' if not direction else '请补毕业学分要求，再判断哪些类别值得优先选。'
+    elif not total:
+        message='未提供选修或限选要求。必修和实践环节请按培养方案核对。'
+    else:
+        advice=[]
+        if gap:
+            advice.append(('优先关注' if direction else '')+compact(gap)+'。')
+        if groups['待核实']:
+            advice.append('先核实'+compact(groups['待核实'])+'的记录或归属。')
+        if groups['本期通过后够']:
+            advice.append(compact(groups['本期通过后够'])+'的在学或待分课程通过并获认定后达标。')
+        if groups['下期通过后够']:
+            advice.append(compact(groups['下期通过后够'])+'需等下期课程通过并获认定。')
+        if groups['已达标'] and direction:
+            advice.append(compact(groups['已达标'])+'已达标，无需为凑分重复选。')
+        message=''.join(advice) or '已提供的选修及限选要求都已满足。还需核对必修、实践及其他毕业条件。'
+    if audit['unmarked']['num']:
+        message+=f"另有 {audit['unmarked']['num']} 门未标记，请先核实归属。"
+    return dict(focus=focus,title='选课参考' if direction else '学分核对',
+                totals=totals,counts=counts,message=message,groups=groups,pending=pending if pending_known else None)

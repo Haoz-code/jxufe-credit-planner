@@ -3,7 +3,7 @@ import argparse,json,re,collections,subprocess
 from pathlib import Path
 from timing import times
 from study import split_periods,rank,study_evidence
-from modes import scope,progress,append_statistics
+from modes import scope,progress,append_statistics,explain
 from review import shared_limit
 from enrollment import resolve_selection,reconcile
 from offers import screen
@@ -354,11 +354,13 @@ def build(cfg,base):
     if study['shared']:
         study['shared']['basis']=str(cfg.get('external_cap_basis','')).strip()
         issues.append(['外校网课','额度测算',study['shared']['note']])
-    return dict(mode=mode,statsOnly=stats_only,scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
+    audit=dict(mode=mode,statsOnly=stats_only,scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
         rejected=rejected,conflicts=conflicts,externalUsed=budget,profile=f'{year}级 {major}   {campus}   {semester}',scope=cfg.get('scope','已提供的毕业要求'),semester=semester,
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
         official=cfg.get('official',[]),asof=cfg.get('asof',''),sources=cfg.get('sources',[]),current=current,
         candidates=candidates,options=options,coverage=cfg.get('coverage','成绩覆盖范围待核'),limit=limit,advice=cfg.get('advice',[]))
+    audit['overview']=explain(audit,cfg.get('focus','audit'))
+    return audit
 
 def write_reports(data,out,*,excel=False,html=False):
     # Exclusive reservation also protects two simultaneous runs in an empty folder.
@@ -384,6 +386,7 @@ def write_reports(data,out,*,excel=False,html=False):
 def main():
     p=argparse.ArgumentParser();p.add_argument('config',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--html',action='store_true')
     p.add_argument('--mode',choices=['auto','check','compare'],help='自动选择、当前自查或进度对比')
+    p.add_argument('--focus',choices=['direction','audit'],help='选课参考或学分核对，独立于统计学期范围')
     p.add_argument('--baseline-grades',type=Path,help='同一学生上一次的完整有效成绩表')
     p.add_argument('--baseline-report',type=Path,help='同一学生上次导出的双页 Excel')
     p.add_argument('--excel',action='store_true',help='直接生成并校验双页 report.xlsx，支持仅有 Python 的环境')
@@ -395,6 +398,7 @@ def main():
     try:
         cfg=load(a.config)
         if a.mode:cfg['mode']=a.mode
+        if a.focus:cfg['focus']=a.focus
         if a.baseline_grades:cfg['baseline_grades']=str(a.baseline_grades.resolve())
         if a.baseline_report:cfg['baseline_report']=str(a.baseline_report.resolve())
         data=build(cfg,a.config.resolve().parent)
@@ -405,11 +409,13 @@ def main():
     except (ValueError,OSError,KeyError,subprocess.TimeoutExpired) as exc:
         p.error('报告未完成，请勿交付旧文件。'+str(exc))
     if data['statsOnly']:print('未提供毕业要求。仅统计已有课程，不判断达标、差额或补选。')
+    for key in ('title','totals','counts','message'):
+        if data['overview'][key]:print(data['overview'][key])
     print(data['valid'],data['total'],len(data['rows']),len(data['candidates']))
     print(UNMARKED,data['unmarked'])
-    print('模块 要求 实得计入 已学 实得差额 状态' if data['mode']=='check' else '模块 要求 此前 新增 已学 下期新增 预计差额 状态')
+    print('模块 要求 已获计入 在学或待分 当前还差 状态' if data['mode']=='check' else '模块 要求 此前 新增 已学 下期新增 预计差额 状态')
     for m in data['summary']:
-        values=[m['now'] if data['gradeSeen'] else '待查',m['studied'],m['gap'] if data['gradeSeen'] else '待查'] if data['mode']=='check' else [m['before'],m['added'],m['studied'],m['newNext'] if data['study']['available'] else '—',m['forecast'] if m['forecast'] is not None else '待核']
+        values=[m['now'] if data['gradeSeen'] else '待查',m['pendingCredits'] if m['pendingCredits'] is not None else '—',m['gap'] if data['gradeSeen'] else '待查'] if data['mode']=='check' else [m['before'],m['added'],m['studied'],m['newNext'] if data['study']['available'] else '—',m['forecast'] if m['forecast'] is not None else '待核']
         if m.get('noTarget'):values[-1]='—'
-        print(m['module'],m['target'] if m['target'] is not None else '未提供',*values,m['state'])
+        print(m['module'],m['target'] if m['target'] is not None else '未提供',*values,m['displayState'])
 if __name__=='__main__': main()

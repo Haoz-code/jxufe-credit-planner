@@ -68,7 +68,7 @@ def sheet(widths,title,subtitle,lead,headers,records,notes,detail=False):
     row([title],34,[6])
     row([TABS[int(detail)],subtitle],30,[12,3])
     row([],6,[])
-    row([lead],35,[8])
+    row([lead],max(35,sum(max(1,math.ceil(len(line)/61)) for line in lead.splitlines())*20+8),[8])
     row(headers,30,[7]*len(headers))
     for j,(values,custom) in enumerate(records):
         if len(values)!=len(headers) or len(values)!=len(widths):raise ValueError('导出列数不一致')
@@ -133,6 +133,10 @@ def views(d):
         done=sum(m['state']=='已达标' for m in electives)
         lead+=f"    /    选修及限选 {len(electives)} 项中 {done} 项已达标"
     if forward:lead+=f"    /    下期新增 {st['totals']['newNext']['credits']:g} 分"
+    overview=d.get('overview')
+    if overview:
+        lead='\n'.join(x for x in (overview['totals'],overview['counts']) if x)
+        heading=overview['title']+('' if check else '   /   学分变化对比')
     future=['下期新增'] if forward else []
     cols=['所属模块','课程名称','学期',*(['课面','已学'] if check else [before,added]),'已获','实得计入','占要求','课程代码',*future,'状态与认定依据']
     detail=[]
@@ -152,7 +156,7 @@ def views(d):
                        '，'.join(v for v in reason if v)],{0:10} if not j or r['hold'] else {}))
     dt=sheet([24,32,13,13,13,10,14,11,18,*([13] if forward else []),42],TABS[1]+'   /   '+heading,
         f'{period}   ·   {known}   ·   {len(rr)} 条去重记录','每门课只列一次。占要求按实得计入计算，横线表示暂无成绩或不适用。',cols,detail,[],True)
-    head=['毕业模块','要求',*(['实得计入','已学','实得还差'] if check else [before,added,'已学',*future,'预计还差' if forward else '学完还差']),'进度','课程与说明']
+    head=['毕业模块','要求',*(['已获计入','在学或待分' if overview else '已学','当前还差'] if check else [before,added,'已学',*future,'预计还差' if forward else '学完还差']),'进度','课程与说明']
     front=[]
     for i,m in enumerate(ms,7):
         key=m['module']
@@ -161,6 +165,9 @@ def views(d):
             return (f"SUMIF('课程明细'!$B$7:$B${last},B{i},'课程明细'!${letter}$7:${letter}${last})",num)
         if check:
             vals=[total('H',m['now']) if d['gradeSeen'] else '待查',total('F',m['studied'])]
+            if overview:
+                def raw(k):return total(k,0)[0]
+                vals[1]=DASH if m['pendingCredits'] is None else (f"ROUND({raw('F')}-{raw('G')},6)",m['pendingCredits'])
             gap=DASH if not m['target'] else (f'MAX(0,ROUND(C{i}-D{i},6))',m['gap']) if d['gradeSeen'] else '待查'
         else:
             vals=[total('E',m['before']),total('F',m['added']),(f"ROUND(D{i}+E{i}+{m['undated']},6)",m['studied'])]
@@ -171,10 +178,15 @@ def views(d):
         note=explanation(m,[r for r in rr if r['module']==key])
         if m['undated'] and not check:note+=f"另有 {m['undated']:g} 分学期待核。"
         color=COLORS[ORDER.index(m['state'])]
+        state=m.get('displayState',m['state'])
+        if state=='在学或待分':color=10
+        elif state in ('待核记录','待查成绩','先核归属','待认定'):color=13
+        if state!=m['state'] and state in ('待核记录','待查成绩'):
+            note='请补有效成绩。' if state=='待查成绩' else '先核实课程归属、修读状态和学期。'
         fmt={len(head)-2:color}
         if color==9:fmt[len(head)-3]=color
-        front.append(([key,m['target'] or DASH,*vals,gap,m['state'],note],fmt))
-    notes=[]
+        front.append(([key,m['target'] or DASH,*vals,gap,state,note],fmt))
+    notes=[overview['message']] if overview and not d['statsOnly'] else []
     if d.get('statsOnly'):notes.append('仅统计已有课程。未提供毕业学分要求，暂不判断达标或差额。请到「课程明细」逐门核对。')
     if st['change']:notes.append(st['change']['note'])
     if any(r['module'] not in index for r in rr):notes.append('未标记的课保留在总数中，暂未分配到模块。请先核实「课程明细」顶部的课程。')
@@ -182,10 +194,10 @@ def views(d):
     if not d['gradeSeen']:notes.append('缺有效成绩，实得和实得差额待查。')
     if not st['seen'] and not st['baseline']:notes.append('在学资料不完整，只统计有依据的记录。')
     if not d.get('statsOnly'):
-        notes.append('实得还差按已确认计入的成绩计算，待出分和待认定课程可能改变差额。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
+        notes.append('当前还差按已获且确认计入的学分计算。横线表示未提供或不适用。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
     if d['rejected']:notes.append('待补原表。'+'、'.join(r['ref']+' '+r['reason'] for r in d['rejected'][:3]))
     ft=sheet([24,9,*([13,11,13] if check else [13,13,10,*([13] if forward else []),13]),14,56],
-             '江西财经大学   /   '+heading,info,lead,head,front,notes)
+             '江财学分统计助手   /   '+heading,info,lead,head,front,notes)
     return ft,dt
 
 
@@ -227,10 +239,11 @@ def verify(data,path):
     for r in tables[TABS[0]][6:6+len(modules)]:
         m=modules.pop(r[1])
         if data['mode']=='check':
-            values=[m['now'] if data['gradeSeen'] else '待查',m['studied'],DASH if not m['target'] else m['gap'] if data['gradeSeen'] else '待查']
+            pending=m['studied'] if not data.get('overview') else DASH if m['pendingCredits'] is None else m['pendingCredits']
+            values=[m['now'] if data['gradeSeen'] else '待查',pending,DASH if not m['target'] else m['gap'] if data['gradeSeen'] else '待查']
         else:
             values=[m['before'],m['added'],m['studied'],*([m['newNext']] if fwd else []),DASH if not m['target'] else '待核' if m['forecast'] is None else m['forecast']]
-        if not all(equals(r[j],x) for j,x in enumerate(values+[m['state']],3)):raise ValueError('学分总览与核算结果不一致')
+        if not all(equals(r[j],x) for j,x in enumerate(values+[m.get('displayState',m['state'])],3)):raise ValueError('学分总览与核算结果不一致')
     if modules:raise ValueError('学分总览缺少模块')
 
 

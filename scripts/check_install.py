@@ -94,7 +94,7 @@ def trial():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="仅用包内样例和课程库检查江财学分统计与选课助手。")
+    parser = argparse.ArgumentParser(description="仅用包内样例和课程库检查江财学分统计助手。")
     parser.add_argument("--excel", action="store_true", help="再用临时文件测试内置双页 Excel 导出")
     parser.add_argument("--demo-out",type=Path,help="在新的私有目录保留课程库试算 Excel")
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>江财学分统计与选课助手</title><style>
+<title>江财学分统计助手</title><style>
 *{box-sizing:border-box}body{margin:0;color:#193348;background:#f3f6f8;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#10354a;color:#fff;padding:25px 0 32px}main,header>div{width:min(1240px,93%);margin:auto}.top,nav,.line,.tool{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:.04em}h2{font-size:18px;margin-bottom:7px}small,p{color:#536a79}header p{color:#c6e1e7;margin-top:5px}nav{justify-content:flex-start;gap:4px;padding:14px 0}button,input,select{max-width:100%;font:inherit;color:inherit;border:1px solid #d0dde2;background:white;border-radius:7px;padding:7px 12px}button{cursor:pointer;font-weight:600}button:hover,button:focus-visible{background:#dbf2ee;color:#0a5d58}nav button{border:none;background:transparent}button.on{background:#036963;color:white}header button{color:#daf5f1;background:transparent;border-color:#78a1ac}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-16px}.box,article{background:white;border:1px solid #dae4e9;border-radius:12px;padding:18px 20px;box-shadow:0 3px 8px #22395304}.box b{font-size:27px;display:block;line-height:1.4}.box b span{font-size:15px;color:#657c87;font-weight:400}.box:first-child{border-top:3px solid #058578}article{margin-bottom:16px}.scroll{overflow:auto;margin-top:13px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #e5ecef}th{color:#466071;font-size:13px;font-weight:600;background:#eff4f7}td.num,th.num{text-align:right}td.wrap{white-space:normal;min-width:220px}tr.expand:hover{background:#f4faf9}.module{padding:0;background:none;border:0;color:#13495e;font-weight:650}.sub{background:#f2f9f8}.sub>td{padding:14px 22px}.sub table{font-size:13px;background:#fff;margin:0 0 8px}.sub th{background:#e3f1ef}.badge{display:inline-block;background:#e0f4ec;color:#016653;font-size:12px;font-weight:600;padding:3px 9px;border-radius:5px}.warn{color:#925209;background:#fff0d5}.miss{color:#a13b27;background:#ffebe7}.future{color:#235a8f;background:#deeeff}.bar{display:inline-block;height:7px;width:80px;background:#dfe9ed;border-radius:6px;margin-right:9px;vertical-align:middle}.bar i{display:block;background:#038277;border-radius:6px;height:100%}.note{padding:12px 16px;background:#fff4dc;border-left:3px solid #dd9718;color:#80501a;margin:10px 0;border-radius:5px}.tool{justify-content:flex-start;margin:12px 0}input[type=checkbox]{accent-color:#047568;width:17px;height:17px;vertical-align:middle}label{cursor:pointer}.foot{margin:18px 0 38px;font-size:12px}b.n{color:#006f67}tr:last-child>td{border-bottom:none}a{color:#036963}#reset{white-space:nowrap}.val{font-size:12px;color:#58717d}summary{cursor:pointer;color:#006c63}.dot{font-weight:bold;color:#327667}#status:empty{display:none}
 @media(max-width:780px){.grid{grid-template-columns:1fr 1fr;gap:8px}.box,article{padding:12px}h1{font-size:21px}.box b{font-size:23px}nav{gap:0}nav button{padding:8px}td,th{padding:10px 8px}.sub>td{padding:6px}header{padding-top:18px}}
 #app h2{letter-spacing:.01em}.jump{color:#006c63}.summaryline{padding:10px 14px;background:#eff8f7;color:#164b48;border-radius:8px;margin-top:12px}summary{padding:7px 0}details{margin:9px 0 4px}input[type=search]{min-width:min(280px,100%);max-width:100%}
@@ -25,7 +25,7 @@ tr.picked td{background:#ecf9f4}.scroll:focus-visible,button:focus-visible{outli
 }
 @media print{nav,button:not(.module),.tool{display:none}header{color:#10354a;background:white}.scroll{overflow:visible}table{white-space:normal;font-size:10px}.box,article{box-shadow:none}}
 </style></head><body>
-<header><div class="top"><div><h1>江财学分统计与选课助手</h1><p id="profile"></p></div><button id="reset">还原全部模拟</button></div></header>
+<header><div class="top"><div><h1>江财学分统计助手</h1><p id="profile"></p></div><button id="reset">还原全部模拟</button></div></header>
 <main><section class="grid" id="stats" aria-live="polite"></section><nav id="tabs" aria-label="查看学分与选课明细"></nav><div id="status" role="status" class="note"></div><div id="app"></div>
 <p class="foot" id="foot"></p></main>
 <script type="application/json" id="data">___AUDIT___</script><script>
@@ -63,18 +63,19 @@ function detail(x){
  }).join('');
  return '<tr class="sub"><td colspan="10"><strong>'+esc(x.module)+'　实得可定位 '+(d.gradeSeen?x.now:'待查')+(x.noTarget?' 分，要求待补':' / '+x.target+' 分')+'</strong>'+table(['课程','#课面','#实得','#已计','#占要求','#占已计',check?'修读状态':'状态或模拟','依据'],inner)+'<p>'+esc(x.tip)+'</p></td></tr>'
 }
-const colNames=()=>['模块','要求',...(check?['实得计入','已学','实得还差']:[earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差',...(simulated.size||picked.size?['模拟后差']:[])]),'进度'];
+const colNames=()=>['模块','要求',...(check?['已获计入','在学或待分','当前还差']:[earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差',...(simulated.size||picked.size?['模拟后差']:[])]),'进度'];
 function modules(){
  const head=colNames();
  let html='';
  d.summary.map(calc).forEach((x,i)=>{
   if(filter==='gap'&&(x.required||x.state==='已达标')||filter==='hold'&&!x.review)return;
-  const show=expanded.has(i),tag=badge(x.state,x.state==='已达标'?'':['学校安排','下期已选够','待出分'].includes(x.state)?'future':['有差额','需补选'].includes(x.state)?'miss':'warn');
-  const vals=check?[d.gradeSeen?x.now:'待查',x.studied,x.noTarget?'—':d.gradeSeen?x.gap:'待查']:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),x.noTarget?'—':x.forecast??'待核',...(simulated.size||picked.size?[x.noTarget?'—':d.gradeSeen?num(x.left):'待查']:[])];
+  const show=expanded.has(i),label=x.displayState||x.state,tag=badge(label,label==='已达标'?'':['学校安排','下期已选够','待出分'].includes(label)?'future':['有差额','需补选'].includes(label)?'miss':'warn');
+  const vals=check?[d.gradeSeen?x.now:'待查',x.pendingCredits??'—',x.noTarget?'—':d.gradeSeen?x.gap:'待查']:[x.before,x.added,x.studied,...(forward?[x.newNext]:[]),x.noTarget?'—':x.forecast??'待核',...(simulated.size||picked.size?[x.noTarget?'—':d.gradeSeen?num(x.left):'待查']:[])];
   html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),...vals.map(ncell),cell(tag)],'expand')+(show?detail(x).replace('colspan="10"','colspan="'+head.length+'"'):'');
  });
  if(unknown.length&&!filter)html+='<tr class="unknown"><td colspan="'+head.length+'"><button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门　核实归属后再计入模块</button></td></tr>';
  return art('每个模块由哪些课组成？',check?'点击模块查看课程。实得差额按已确认计入的成绩计算。':'已学含修读中。点击展开课程，勾选后可单独模拟实得差额。'+(period.undated?'有 '+period.undated+' 分学期待核，已保留在已学。':''),
+ (d.overview&&!simulated.size&&!picked.size?'<div class="summaryline">'+esc(d.overview.title)+'　'+esc(d.overview.message)+'</div>':'')+
  (d.study.change?'<div class="summaryline">'+esc(d.study.change.note)+'</div>':'')+
  (d.study.shared&&!simulated.size&&!picked.size?'<div class="summaryline" id="cap">外校网课　'+esc(d.study.shared.note)+' '+esc(d.study.shared.basis)+'</div>':
  d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配'+(check?'':'或模拟')+' '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+

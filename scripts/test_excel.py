@@ -36,6 +36,71 @@ class ExcelTest(unittest.TestCase):
         self.assertIn('第202行',rows['1004809881'][-1])
         self.assertIn('第301行',rows['1004505561'][-1])
 
+    def test_separate_earned_and_in_progress(self):
+        d=ck.trial()
+        ex.export(d,self.path)
+        front=dict(sheets(self.path))['学分总览']
+        self.assertEqual(front[5][3:6],['已获计入','在学或待分','当前还差'])
+        amounts={r[1]:list(map(float,r[3:6])) for r in front[6:8]}
+        self.assertEqual(amounts,{'美育':[1.5,0,0.5],'发展指导':[0,1.5,2]})
+        self.assertEqual(d['overview']['pending'],1.5)
+
+    def test_focus_does_not_change_credit(self):
+        from modes import explain
+        d=ck.trial()
+        audit=explain(d,'audit')
+        direction=explain(d,'direction')
+        for field in ('totals','counts','groups','pending'):
+            self.assertEqual(direction[field],audit[field])
+        self.assertNotEqual(direction['message'],audit['message'])
+        self.assertEqual(set(direction['groups']['仍有缺口']),{'美育','发展指导'})
+        with self.assertRaises(ValueError):explain(d,'unknown')
+
+    def personal(self,**kw):
+        for k,body in {
+            'p':'课程代码\t课程名称\t学分\t模块\nA\t甲\t2\t美育\nB\t乙\t2\t发展指导\nC\t丙\t2\t必修课',
+            'g':'学期\t课程\t学分\t获得学分\n251\t[A]甲\t2\t2',
+            's':'学期\t课程\t学分\t选课状态\n261\t[B]乙\t2\t正选在学\n262\t[A]甲\t2\t正选'
+        }.items():(self.dir/(k+'.tsv')).write_text(body+'\n',encoding='utf8')
+        cfg=dict(year=2023,major='虚构专业',targets={'美育':2,'发展指导':2,'必修课':2},
+                 study_term='261',next_term='262',grades='g.tsv',selection='s.tsv',plan='p.tsv')
+        return build(dict(cfg,**kw),self.dir)
+
+    def test_pass_awaited_and_repeat(self):
+        d=self.personal(focus='direction')
+        o=d['overview']
+        self.assertEqual(o['groups']['已达标'],['美育'])
+        self.assertEqual(o['groups']['本期通过后够'],['发展指导'])
+        self.assertEqual(sum(map(len,o['groups'].values())),2)
+        self.assertEqual(d['study']['totals']['newNext']['credits'],0)
+        self.assertEqual(o['pending'],2)
+        ex.export(d,self.path)
+        row=next(r for r in dict(sheets(self.path))['学分总览'] if len(r)>8 and r[1]=='发展指导')
+        self.assertEqual(row[8],'在学或待分')
+        self.assertEqual(list(map(float,row[3:8])),[0,2,2,0,0])
+
+    def test_enrollment_alone_no_pass_count(self):
+        d=self.personal(grades=[],mode='check')
+        self.assertFalse(d['overview']['counts'])
+        self.assertFalse(d['overview']['groups']['已达标'])
+        self.assertIsNone(d['summary'][0]['forecast'])
+        ex.export(d,self.path)
+        row=next(r for r in dict(sheets(self.path))['学分总览'] if len(r)>6 and r[1]=='发展指导')
+        self.assertEqual((row[3],float(row[4]),row[5],row[6]),('待查',2,'待查','待查成绩'))
+
+    def test_missing_current_is_not_zero(self):
+        d=self.personal(selection=[],mode='check')
+        self.assertIsNone(d['overview']['pending'])
+        ex.export(d,self.path)
+        row=next(r for r in dict(sheets(self.path))['学分总览'] if len(r)>6 and r[1]=='美育')
+        self.assertEqual(row[4],'—')
+
+    def test_only_grades_no_module_conclusions(self):
+        d=self.personal(selection=[],targets={},mode='check',focus='direction')
+        self.assertTrue(d['statsOnly'])
+        self.assertFalse(d['overview']['counts'])
+        self.assertFalse(any(d['overview']['groups'].values()))
+
     def test_no_silent_overwrite(self):
         self.path.write_bytes(b'original')
         with self.assertRaises(ValueError):ex.export(ck.trial(),self.path)

@@ -1,4 +1,6 @@
-# 把「江财学分统计与选课助手」装到自己的电脑
+# 把「江财学分统计助手」装到自己的电脑
+
+想先看看能得到什么？打开[两个示例和 Excel 下载](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)。装好后可直接[复制选课参考或学分核对的问法](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)，任何年级都能选用。
 
 想知道各类学分已经拿到多少、还差几分、哪些课算进去了？可以先看[项目概览图](https://github.com/Haoz-code/jxufe-credit-planner/blob/main/assets/readme/wechat-overview.webp)。想先试用的话，把下面这段话发给助手，让它用示例课程生成 Excel，无需提供个人成绩。
 
