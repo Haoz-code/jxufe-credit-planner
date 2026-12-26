@@ -1,5 +1,12 @@
 # 更新记录
 
+## v3.4.0 · 2026-12-27
+
+- 正式更名为「江财学分通」，通识课查询与毕业学分统计助手。
+- 手机上点「查学分」即可复制统计请求，查看需要从教务系统准备的材料。
+- [在线查通识课](https://haoz-code.github.io/jxufe-credit-planner/)或[保存新版离线页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-courses.html)。按入学年级、校区、星期查课程，原网址和同一浏览器的线上收藏继续可用。
+- 更新两张小龙娘海报、安装及新手图解、示例 Excel 和个人报告标题。项目地址与技能标识保持不变，学分统计规则不变。
+
 ## v3.3.0 · 2026-12-27
 
 - [在线查询](https://haoz-code.github.io/jxufe-credit-planner/)和[新版离线页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-courses.html)每年北京时间 9 月 1 日开放新生年级。跨年、暑假和切换时区都不会提前开放。

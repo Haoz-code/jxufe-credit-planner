@@ -11,6 +11,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Routing(unittest.TestCase):
+    def test_public_name_everywhere(self):
+        import re
+        metadata=(ROOT/'agents/openai.yaml').read_text('utf8')
+        brand=re.search(r'display_name: "([^"]+)"',metadata).group(1)
+        self.assertIn(brand,route()["message"])
+        for path in ('SKILL.md','INSTALL.md','学生登录与截图指南.html','docs/index.html',
+                     'assets/report.html','scripts/simple.mjs','scripts/excel_export.py'):
+            self.assertIn(brand,(ROOT/path).read_text('utf8'),path)
+        page=(ROOT/'docs/index.html').read_text('utf8')
+        self.assertIn('<title>'+brand,page)
+        self.assertIn("a.download='"+brand,page)
+        self.assertIn('name: jxufe-credit-planner',(ROOT/'SKILL.md').read_text('utf8'))
+
     def test_first_launch(self):
         self.assertEqual(route()["step"], "menu")
         self.assertEqual(route(2)["need"], list(PROFILE))

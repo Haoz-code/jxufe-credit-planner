@@ -82,7 +82,7 @@ const lead=overview?[overview.totals,overview.counts].filter(Boolean).join('\n')
 const head=checking?['毕业模块','要求','已获计入',overview?'在学或待分':'已学','当前还差','进度','课程与说明']:['毕业模块','要求',earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差','进度','课程与说明'];
 const widths=checking?[144,65,88,97,90,108,459]:[150,62,82,82,62,...(forward?[82]:[]),85,101,389];
 const letter=i=>String.fromCharCode(65+i),z=letter(head.length),state=letter(head.length-1),gap=letter(head.length-2);
-base(front,widths,end+12,'江财学分统计助手   /   '+title,d.earnedOnly?d.profile:d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
+base(front,widths,end+12,'江财学分通   /   '+title,d.earnedOnly?d.profile:d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
 const heads=['所属模块','课程名称','学期',...(checking?['课面','已学']:[earlier,added]),'已获','实得计入','占要求','课程代码',...(forward?['下期新增']:[]),'状态与认定依据'];
 const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),missing.length?388:298],dz=letter(heads.length);
 const detailNote='每门课只列一次。占要求按实得计入学分计算。横线表示暂无成绩或暂不适用，待核课程保留原始学分。';

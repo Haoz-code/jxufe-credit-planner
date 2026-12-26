@@ -205,7 +205,7 @@ def views(d):
         notes.append('当前还差按已获且确认计入的学分计算。横线表示未提供或不适用。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
     if d['rejected']:notes.append('待补原表。'+'、'.join(r['ref']+' '+r['reason'] for r in d['rejected'][:3]))
     ft=sheet([24,9,*([13,11,13] if check else [13,13,10,*([13] if forward else []),13]),14,56],
-             '江财学分统计助手   /   '+heading,info,lead,head,front,notes)
+             '江财学分通   /   '+heading,info,lead,head,front,notes)
     return ft,dt
 
 

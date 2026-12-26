@@ -2,22 +2,37 @@
   <img src="./assets/readme/jxufe-logo.jpg" width="288" alt="江西财经大学">
 </p>
 
-<h1 align="center">江财学分统计助手</h1>
-<p align="center"><b>大一知道怎么选，大四知道还差什么。</b></p>
+<h1 align="center">江财学分通</h1>
+<p align="center"><b>通识课查询与毕业学分统计助手</b></p>
+<p align="center">查通识课，算毕业学分，让选课更有方向。</p>
 
 ## 项目简介
 
-**查一门课算哪类，或核对自己毕业还差几分。** 江财本科生可以直接查通识课，也可以把教务记录交给 AI，生成「学分总览」和「课程明细」两张表。
+**这门课算哪类？周三在我的校区有课吗？离毕业还差几分？**
+
+江财学分通是江西财经大学同学为本科生做的免费开源工具。查通识课，打开网页就能用。想核对毕业进度，把毕业要求、成绩和选课记录发给支持运行 Skill 和生成文件的 AI 助手，就能拿到一份分模块统计的 Excel。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和星期找课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-courses.html) |
+| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和星期找课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-courses.html) |
 | 📊 核对本人毕业进度 | [三步拿到 Excel](#三步查学分) · [看示例](#先看一份结果) · [从哪里截图](#教务操作) |
+
+## 江财学分通能帮你做什么
+
+| 功能 | 你能看到什么 |
+| --- | --- |
+| **通识课查询** | 输入课名或代码，看所属模块、参考学分和适用年级。校级慕课、尔雅、智慧树都能查，支持收藏和离线使用。 |
+| **选课参考** | 按校区和星期筛选校内班次，看上课周次和节次。发来当期课表和自己的上课时段，还能让 AI 帮你查冲突。 |
+| **学分统计** | 同一门课的重复记录只算一次。已获、在学或待分、下期已选分开列，点开「课程明细」能看每门课计入了几分。 |
+| **毕业要求核对** | 逐项看哪些已达标、哪些还差几分，预估在学及下期课程通过后的进度。归属不明确的课单列，方便找教务核实。 |
+| **新手引导** | 发「新手引导」，跟着提示找教务页面。截图、粘贴表格或上传文件都可以，常见网课可直接查内置课程库。 |
+
+大一、大二可以先看各类学分要求，再挑合适的课。大三、大四可以先查缺口，再核对每门课的认定依据。
 
 [三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)
 
 <p align="center">
-  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分统计助手。在线查通识课，按校区和星期看班次。用 AI 导出学分总览和课程明细。图中两个二维码分别打开查询页和 GitHub 项目页。"></a>
+  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分通，通识课查询与毕业学分统计助手。在线查通识课，按校区和星期看班次。用 AI 导出学分总览和课程明细。图中两个二维码分别打开查询页和 GitHub 项目页。"></a>
 </p>
 
 想发给同学？点开图片就能保存　[项目概览图](./assets/readme/wechat-overview.webp)　·　[校区和星期筛选图解](./assets/readme/beginner-guide.webp)
@@ -31,14 +46,14 @@
 **周三在麦庐园能上《创造学》吗？** [打开查询页](https://haoz-code.github.io/jxufe-credit-planner/)，选自己的入学年级，搜课名或代码。在「262 校内任选」里选蛟桥园、麦庐园或枫林园，再选星期。点课名看班次和课表行号，点星星收藏。
 
 <p align="center">
-  <a href="./assets/readme/beginner-guide.webp"><img src="./assets/readme/beginner-guide.webp" width="500" alt="按校区和星期查课示例。2023 级选择麦庐园、周三，点《创造学》。262 学期第 1 至 12 周，019 和 029 班上第 1 至 2 节，020 班上第 3 至 4 节。"></a>
+  <a href="./assets/readme/beginner-guide.webp"><img src="./assets/readme/beginner-guide.webp" width="500" alt="江财学分通按校区和星期查课示例。2023 级选择麦庐园、周三，点《创造学》。262 学期第 1 至 12 周，019 和 029 班上第 1 至 2 节，020 班上第 3 至 4 节。"></a>
 </p>
 
 - **只想看课程归属**　取消校区和星期限制，按模块、授课类型或学分筛选。查网课直接点「校级慕课」「尔雅」或「智慧树」。
 - **校区旁的数字怎么算**　只统计 262 课表 v4 中匹配的校内公共任选课。同一门课跨校区只算一门，班次分开统计。选课资格、余量、实际安排和学分以本人教务系统为准。
 - **网页打不开**　让同学在网页点「保存离线版」，把 HTML 发给你。用浏览器打开，聊天软件预览可能不支持交互。安装包里的 `docs/index.html` 也能单独用。换设备或换文件前请记下收藏的课程代码。
 
-查询页不接收个人成绩，不加载外部资源。想看自己还差几分，按下面三步操作。
+查询页不接收个人成绩，不加载外部资源。想看自己还差几分，点网页顶部的「学分统计」（手机上是「查学分」），复制请求发给自己电脑上的 AI 助手。也可以按下面三步操作。
 
 <a name="让助手帮你安装"></a>
 
@@ -46,10 +61,10 @@
 
 **① 把链接发给 AI**
 
-打开电脑上的 AI 助手，比如豆包、WorkBuddy，把下面两行一起发给它。
+打开电脑上的 AI 助手，比如豆包、WorkBuddy，把下面两行一起发给它。已经装过的同学可以直接更新原技能，安装标识仍是 `jxufe-credit-planner`。
 
 ```text
-帮我下载安装「江财学分统计助手」
+帮我下载安装「江财学分通」
 https://github.com/Haoz-code/jxufe-credit-planner
 ```
 
@@ -104,7 +119,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -127,7 +142,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -144,11 +159,11 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-v3.3.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-v3.3.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-root-v3.3.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-v3.4.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-v3.4.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-root-v3.4.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
-上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
+上传后，在「已安装」里找到「江财学分通」。有些助手会显示安装标识 `jxufe-credit-planner`，两者是同一个技能。确认它已启用，回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
 <details>
 <summary>找不到下载按钮，或使用其他 AI 助手？</summary>
@@ -164,7 +179,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>想先试一下，暂时不发自己的资料？</summary>
 
-装好后发「请用江财学分统计助手生成试用 Excel，把文件发给我」。打开文件，能看到《中国书法》和《创造学》两门课。试完另开对话查自己的学分。
+装好后发「请用江财学分通生成试用 Excel，把文件发给我」。打开文件，能看到《中国书法》和《创造学》两门课。试完另开对话查自己的学分。
 
 手机上没有技能菜单，也可以直接[查看示例结果](#先看一份结果)。普通聊天可以粘贴材料请助手核算，需自行附上适用的课程库或教学计划。能否收到 Excel 附件取决于助手的文件功能。
 
@@ -295,14 +310,14 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <!-- project-page-only -->
 ## 试用反馈
 
-用着卡在哪一步，或者哪门课算得不对？欢迎加我 **QQ `2413833676`**，备注「江财学分助手」就好 🙌
+用着卡在哪一步，或者哪门课算得不对？欢迎加我 **QQ `2413833676`**，备注「江财学分通」就好 🙌
 
 告诉我你用的助手、卡住的步骤、预期和实际结果就行。课程归类问题可以补充入学年份和课程代码。**不用发整份成绩单、学号、密码或验证码。**
 
 <details>
 <summary>☕ 请我喝杯奶茶（自愿打赏）</summary>
 
-江财学分统计助手免费使用，打赏完全自愿。如果它帮你省了算学分的时间，欢迎请我喝杯奶茶 🧋
+江财学分通免费使用，打赏完全自愿。如果它帮你省了算学分的时间，欢迎请我喝杯奶茶 🧋
 
 <p align="center">
   <img src="./assets/readme/wechat-support.jpg" width="276" alt="微信收款码，用于自愿打赏项目作者">

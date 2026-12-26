@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 import json
 
-MENU = """你好，我是江财学分统计助手。你最想知道什么？
+MENU = """你好，我是江财学分通。想查通识课，可以直接发课名或代码。想算学分，先选一个问题。
 1　我已经拿了多少学分？
 2　毕业要求里，哪几类还没修够？
 3　下学期选的课都过了，还差几分？
@@ -110,7 +110,7 @@ SITE="https://haoz-code.github.io/jxufe-credit-planner/"
 def quick(goal="quick",have=(),partial=(),skip=(),*,done=False,new=False,missing_field=None):
     """One checklist from the missing evidence. Reuse the guided report decisions."""
     if goal=="courses":
-        return dict(step="courses",message="选入学年后可直接按模块、课名或代码查通识课。实际学分以教务系统为准。",
+        return dict(step="courses",message="打开江财学分通，选择入学年级，按模块、课名或代码查通识课。查校内班次还可以选校区和星期。查网课直接选校级慕课、尔雅或智慧树。实际学分以教务系统为准。",
                     site=SITE,offline="docs/index.html",need=[])
     goal="2" if goal=="quick" else str(goal)
     have,partial,skip=set(have),set(partial),set(skip)
