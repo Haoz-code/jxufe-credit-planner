@@ -1,0 +1,43 @@
+{
+  "year": 2025,
+  "major": "示例专业（虚构）",
+  "campus": "示例校区",
+  "term": "示例下学期",
+  "active_terms": [
+    "示例下学期"
+  ],
+  "selection": [
+    "selection.tsv"
+  ],
+  "grades": [
+    "grades.tsv"
+  ],
+  "plan": [
+    "plan.tsv"
+  ],
+  "requirements": [
+    "requirements.tsv"
+  ],
+  "schedule": "schedule.tsv",
+  "coverage": "演示数据，非学校规则",
+  "grade_total": 3,
+  "grade_count": 2,
+  "scope": "演示模块",
+  "basis": "虚构样本",
+  "pending": {
+    "TEST04": [
+      "实践选修",
+      "示例待认定"
+    ]
+  },
+  "sources": [
+    [
+      "演示输入",
+      "assets",
+      "所有标为 TEST 的记录均为虚构。"
+    ]
+  ],
+  "study_term": "示例本学期",
+  "next_term": "示例下学期",
+  "study_empty": true
+}

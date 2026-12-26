@@ -1,0 +1,4 @@
+interface:
+  display_name: "江财学分规划与选课助手"
+  short_description: "粘贴教务表格，按已学和下学期已选核对毕业要求，导出 Excel"
+  default_prompt: "请用 $jxufe-credit-planner 分析我粘贴的正选结果。已学包括已学完和本学期在学，已选只看下学期。按课程代码去重，列出每个模块目前差多少、下学期预计差多少，未标记课程单列。默认导出 Excel。"
