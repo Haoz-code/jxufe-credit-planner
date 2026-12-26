@@ -9,7 +9,11 @@
 
 **现在选的课，能满足毕业学分要求吗？** 这个免费 AI 技能帮江西财经大学本科生按自己的入学年、专业和培养方案逐项核对。在一份 Excel 里就能看到**每类要求多少、已经拿到多少、还差几分、哪些课算进去了**。
 
-[三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[转发海报](./assets/readme/wechat-overview.webp)
+[三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[项目概览图](./assets/readme/wechat-overview.webp)　·　[新手引导图](./assets/readme/beginner-guide.webp)
+
+<p align="center">
+  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="450" alt="江财学分统计助手项目概览。示例中美育已达标，发展指导在学 2 分，高阶英语已获 4 分、还差 2 分。"></a>
+</p>
 
 <a name="让助手帮你安装"></a>
 
@@ -30,6 +34,10 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 第一次用，不用提前找表。装好后没有弹出欢迎消息，就新建对话，选中技能发这句话。看到菜单后回一个数字就能开始。
 
+<p align="center">
+  <a href="./assets/readme/beginner-guide.webp"><img src="./assets/readme/beginner-guide.webp" width="450" alt="新手引导。装好后发「帮我查学分」，回复 1 查已获学分、2 查毕业缺口、3 看下学期、4 看选课方向。"></a>
+</p>
+
 | 回复 | 想知道什么 | 助手先带你做什么 |
 | --- | --- | --- |
 | **1** | 我已经拿了多少学分？ | 只发有效成绩，不用填专业。 |
@@ -45,8 +53,6 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 打开 **「学分总览」** 看结果，点 **「课程明细」** 查每门课算了几分。只查总分时按成绩统计，有毕业要求才能看缺口。只发要求时，助手先帮你读懂规则。
 
-<img src="./assets/readme/selection-example.webp" width="830" alt="大一大二看选课方向，大三大四逐项核对毕业要求。任何年级都能用这两种方式。">
-
 ## 你想先解决什么问题
 
 | 你可能在想 | 助手会先帮你看 |
@@ -60,7 +66,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -83,7 +89,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -100,9 +106,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.0/jxufe-credit-planner-v2.1.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.0/jxufe-credit-planner-v2.1.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.0/jxufe-credit-planner-root-v2.1.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-v2.1.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-v2.1.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.1.1/jxufe-credit-planner-root-v2.1.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
