@@ -2,16 +2,14 @@
 
 想先看看能得到什么？打开[两个示例和 Excel 下载](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)。装好后可直接[复制选课参考或学分核对的问法](https://github.com/Haoz-code/jxufe-credit-planner#第一次自查)，任何年级都能选用。
 
-想知道各类学分已经拿到多少、还差几分、哪些课算进去了？可以先看[项目概览图](https://github.com/Haoz-code/jxufe-credit-planner/blob/main/assets/readme/wechat-overview.webp)。想先试用的话，把下面这段话发给助手，让它用示例课程生成 Excel，无需提供个人成绩。
-
-**电脑上的助手能操作本地文件时，复制下面一段发给它。** 只发网址时，助手可能会先介绍项目。加上「请安装」就能说明你希望它做什么。
+**让电脑上的 AI 助手帮你安装**　如果它能联网、操作本机文件并支持安装技能，新建对话，把整段话连同网址一起发给它。只发网址时，助手可能只会介绍项目。
 
 ```text
-请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑的当前 AI 助手，按仓库 INSTALL.md 操作。
-保留已有修改。装好后只用包内课程库算例现场生成一份试用 Excel，把能打开的 .xlsx 发给我。
-请说明是否已安装、能否运行和文件在哪里。不能直接安装时，给我适合当前助手的下载链接和点击步骤。
-不要访问我的个人文件或教务系统。
+请从 https://github.com/Haoz-code/jxufe-credit-planner 下载「江财学分统计助手」，按 INSTALL.md 安装到我电脑上当前使用的 AI 助手。
+装好后请用自带示例生成一份 Excel 给我。如果需要我手动导入，请告诉我该下载哪个包、点哪里。
 ```
+
+**怎么确认装好了？** 在自己的电脑上确认技能已启用，再打开助手用示例生成的 Excel，看看是否有「学分总览」和「课程明细」。只下载了 ZIP 或打开了预制示例，还需要确认安装状态。试用无需登录教务系统。
 
 **自己上传 ZIP**　按[助手名称选择安装包](https://github.com/Haoz-code/jxufe-credit-planner#第一次怎么用)，下载后直接上传。WorkBuddy 和 Qoder 用标准包，TraeWork 用根目录包。
 

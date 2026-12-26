@@ -9,7 +9,20 @@
 
 **现在选的课，能满足毕业学分要求吗？** 这个免费 AI 技能帮江西财经大学本科生按自己的入学年、专业和培养方案逐项核对。在一份 Excel 里就能看到**每类要求多少、已经拿到多少、还差几分、哪些课算进去了**。
 
-[看示例](#先看一份结果)　·　[下载安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[教务截图指南](#教务操作)　·　[转发海报](./assets/readme/wechat-overview.webp)
+[看示例](#先看一份结果)　·　[让助手安装](#让助手帮你安装)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)　·　[教务截图指南](#教务操作)　·　[转发海报](./assets/readme/wechat-overview.webp)
+
+## 让助手帮你安装
+
+不熟悉 GitHub？如果电脑上的 AI 助手能联网、能操作本机文件，且支持安装技能，可以直接新建对话，**把下面整段话连同链接一起发给它**。
+
+```text
+请从 https://github.com/Haoz-code/jxufe-credit-planner 下载「江财学分统计助手」，按 INSTALL.md 安装到我电脑上当前使用的 AI 助手。
+装好后请用自带示例生成一份 Excel 给我。如果需要我手动导入，请告诉我该下载哪个包、点哪里。
+```
+
+拿到示例 Excel 后，打开看看有没有「学分总览」和「课程明细」。试用不需要登录教务。想查自己的学分，另开对话[复制提问](#第一次自查)。
+
+有的助手只能帮你下载，需要你在客户端点一下导入。若它只能聊天或无法访问本机，按[手动安装步骤](#第一次怎么用)操作。
 
 <img src="./assets/readme/selection-example.webp" width="830" alt="大一大二看选课方向，大三大四逐项核对毕业要求。任何年级都能用这两种方式。">
 
@@ -26,7 +39,7 @@
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -49,7 +62,7 @@
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -60,15 +73,15 @@
 
 ## 第一次怎么用
 
-### 1　下载并安装
+### 1　下载安装或手动导入
 
-找到你平时用的助手，**只下载一个 ZIP**。在浏览器右上角的下载记录里找到它，无需解压。
+已让[AI 助手帮你安装](#让助手帮你安装)并确认启用？直接到[第二步](#第一次自查)。需要自己导入的同学，找到你平时用的助手，**只下载一个 ZIP**。在浏览器右上角的下载记录里找到它，无需解压。
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.0/jxufe-credit-planner-v2.0.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.0/jxufe-credit-planner-v2.0.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.0/jxufe-credit-planner-root-v2.0.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-v2.0.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-v2.0.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v2.0.1/jxufe-credit-planner-root-v2.0.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
@@ -79,11 +92,7 @@
 
 ![GitHub 下载区红框标出两种安装包](./assets/readme/download-guide.webp)
 
-用其他电脑助手可以看[安装指南](./INSTALL.md)。如果助手能操作本机文件，复制下面这句话给它。
-
-```text
-请按 https://github.com/Haoz-code/jxufe-credit-planner 的 INSTALL.md 把技能安装到当前助手，保留已有修改。装好后用包内算例生成试用 Excel，发给我能打开的文件。
-```
+其他助手请看[安装指南](./INSTALL.md)。
 
 </details>
 
