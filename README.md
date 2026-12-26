@@ -10,10 +10,11 @@
   <strong>JXUFE Credit Planner</strong> · 面向江西财经大学本科生的非官方 Agent Skill
 </p>
 <p align="center">
-  <a href="https://github.com/Haoz-code/jxufe-credit-planner/releases/latest"><strong>下载最新版</strong></a>　·　
-  <a href="#免安装">免安装使用</a>　·　
-  <a href="#下载安装">安装到助手</a>　·　
-  <a href="#教务操作">教务系统操作</a>　·　
+  <a href="https://github.com/Haoz-code/jxufe-credit-planner/releases/latest"><strong>下载最新版</strong></a>　·
+  <a href="#国内助手">WorkBuddy 等国内助手</a>　·
+  <a href="#免安装">免安装使用</a>　·
+  <a href="#下载安装">安装到助手</a>　·
+  <a href="#教务操作">教务系统操作</a>　·
   <a href="./CHANGELOG.md">更新记录</a>
 </p>
 
@@ -23,7 +24,9 @@
 
 | 你现在用什么 | 从这里开始 |
 | --- | --- |
-| 用豆包、DeepSeek、Kimi 等聊天，或找不到 Skills 按钮 | [复制通用提问](#免安装)，把需要的表格发到同一个对话 |
+| 腾讯 WorkBuddy、TraeWork、Qoder 或 Kimi Agent | [按国内助手选下载包和导入方法](#国内助手) |
+| 用豆包、DeepSeek、千问等聊天，或找不到技能入口 | [复制通用提问](#免安装)，把需要的表格发到同一个对话 |
+| TRAE IDE、Qwen Code、Kimi Code CLI 等开发工具 | [查看项目目录和调用命令](#项目安装) |
 | 能上传技能包、能打开本地文件夹的 AI 助手 | [下载并安装](#下载安装)，也可以只在当前对话读取文件夹 |
 | 已经装好，准备登录教务系统 | [按页面准备材料](#教务操作)，然后[选一段提问](#提问示例) |
 | 想先看看报告长什么样 | [查看虚构同学的 Excel 示例](#先看一份结果) |
@@ -47,11 +50,50 @@
 
 ## 下载安装
 
-### 第一步　下载 ZIP
+按自己的助手选择一种方式即可。可直接[按平台下载](#国内助手)，也可以[从 GitHub 手动下载](#从-github-手动下载)，再按[其他安装方式](#其他安装方式)或[项目安装](#项目安装)操作。
+
+## 国内助手
+
+**只下载一份**。两种 ZIP 的课程索引、脚本和示例完全相同，区别在于打开压缩包时能否直接看到 `SKILL.md`。下表按官方文档整理，菜单可能随客户端版本和账号权限变化。
+
+| 用哪个助手 | 点这里开始 | 从哪个界面进入 |
+| --- | --- | --- |
+| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-v1.7.4.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-root-v1.7.4.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-v1.7.4.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
+| [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
+
+### 用 WorkBuddy 做第一次自查
+
+1. **导入技能**　在 [WorkBuddy 桌面端](https://www.workbuddy.cn/) 按上表打开「上传技能」，选择刚下载的标准包，保留 ZIP 格式。这里上传的是通用技能。个人成绩在后面的任务对话里单独发。
+2. **确认启用**　回到「技能 → 已安装」，搜索 `jxufe-credit-planner`，查看开关是否打开。此项目由 GitHub 分发，无需在技能市场搜索。
+3. **新建任务**　回到主界面点「[新建任务](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)」，在输入区选择刚安装的技能。想生成文件时使用 Agent 模式，先用这句话检查能否读取示例。
+
+```text
+请用 jxufe-credit-planner，按 assets/example.json 和它引用的虚构表格做对比演示。
+告诉我“专业选修”要求几分、已学几分、下期新增几分，列出对应课程代码。不能运行脚本时请说明。
+不用登录教务系统，也不用读取我的个人文件。
+```
+
+4. **核对结果**　当前示例的专业选修要求 **4 分**，已学 **3 分**，下期新增 **1 分**。下期课程通过并获认定后才可补足。若只看到说明，找不到示例，请确认上传了完整 ZIP。
+5. **开始自己的自查**　再开一个新任务，选同一技能，粘贴[自查提问](#免安装)。按[教务操作](#教务操作)发脱敏的毕业要求截图和有效成绩。要看在学进度，再贴本学期正选。所有个人材料放在这个新任务里，最后发「发完了」。
+
+<details>
+<summary>TraeWork、Qoder 和 Kimi Agent 怎么继续？导入报错怎么办？</summary>
+
+- **TraeWork**　上传名含 `-root-` 的包，打开 ZIP 第一层就能看到 `SKILL.md`。到「已安装」点技能卡片 →「运行技能」，或在输入框键入 `/` 选择。桌面本地任务和云端任务各有适用范围，确认你打开了相应的环境。
+- **Qoder**　在「已安装」核对名称，回到任务输入框键入 `/` 选择技能。直接上传 ZIP，保留课程库、模板和脚本。
+- **Kimi Agent**　未找到本技能时，用免安装提问并补充适用课程库的对应行。「Office 文档转技能」会根据文档创建新技能，无法据此确认已加载本项目的计算脚本。
+- **提示找不到 SKILL.md**　若客户端要求该文件放在压缩包第一层，改用根目录包。若客户端让你选择文件夹，解压标准包后选择直接含 `SKILL.md` 的那一层。只需启用一份。
+- **只返回文字**　请助手先在对话给出两张表。仅安装技能无法保证当前环境能导出 Excel。请勿为排查安装问题发送真实成绩、登录凭据或完整桌面截图。
+
+</details>
+
+### 从 GitHub 手动下载
 
 1. 打开 [最新发布页](https://github.com/Haoz-code/jxufe-credit-planner/releases/latest)。从项目首页进入时，点 **Releases → Latest**。
-2. 找到发布说明下方的 **Assets**，点左边的小三角展开。下载文件名形如 `jxufe-credit-planner-vX.Y.Z.zip` 的附件。`X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
-3. 要在网页上传技能包，保留原 ZIP。要在电脑上安装，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。在解压结果里找到打开后能直接看见 `SKILL.md` 的 **jxufe-credit-planner** 文件夹。
+2. 展开 **Assets**。标准包名为 `jxufe-credit-planner-vX.Y.Z.zip`，根目录包名为 `jxufe-credit-planner-root-vX.Y.Z.zip`。其中 `X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
+3. 上传技能包时保留 ZIP。若要手动放进项目文件夹，使用标准包，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。找到下面这一层。
 
 ```text
 jxufe-credit-planner/
@@ -62,7 +104,7 @@ jxufe-credit-planner/
 └── assets/                  ← 示例和模板
 ```
 
-### 第二步　选一种安装方式
+### 其他安装方式
 
 <details>
 <summary><strong>能让 Agent 帮我安装吗？</strong> 有下载和本地文件权限时，可以复制这段话</summary>
@@ -86,12 +128,15 @@ jxufe-credit-planner/
 - [ChatGPT 桌面版](https://developers.openai.com/codex/skills/)　如果左侧有 **Skills**，先查找 `jxufe-credit-planner`。已装好时，在新对话输入 `@` 选择它。列表里没有且应用能打开本地文件夹时，按上面的「只用一次」操作。网页或手机端也可直接用[通用提问](#免安装)。
 - **其他支持 Agent Skills 的助手**　打开技能管理页，按客户端提示选择导入 ZIP 或文件夹。若要求提供仓库地址，填 `https://github.com/Haoz-code/jxufe-credit-planner`，技能路径选仓库根目录。没有此功能时，直接用通用提问。
 
-**电脑上经常用，想让 Agent 自动找到它**
+## 项目安装
 
 在本机新建一个私有文件夹，比如「我的学分」，用 Agent 打开它。在里面按下表新建对应目录，再把整个 `jxufe-credit-planner` 文件夹复制进去。**只选自己用的那一行**。重新打开该文件夹并新建对话。
 
 | 使用的 Agent 和官方说明 | 在「我的学分」下放到哪里 | 怎么调用 |
 | --- | --- | --- |
+| [TRAE IDE](https://docs.trae.cn/ide_skills) | `.trae/skills/jxufe-credit-planner/` | 在项目对话输入 `/`，选技能后描述任务 |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/zh/users/features/skills/) | `.qwen/skills/jxufe-credit-planner/` | 输入 `/skills` 查看，或 `/jxufe-credit-planner` 后接问题 |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/kimi-code-cli/customization/skills.html) | `.agents/skills/jxufe-credit-planner/` | 在项目根目录启动会话，输入 `/skill:jxufe-credit-planner` 后接问题 |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/jxufe-credit-planner/` | 终端里启动 Claude Code，输入 `/jxufe-credit-planner` 后接问题 |
 | [VS Code + GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `.github/skills/jxufe-credit-planner/` | 打开 [Chat](https://code.visualstudio.com/docs/copilot/customization/agent-skills)，输入 `/`，选技能名 |
 | [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/jxufe-credit-planner/` | 打开 Agent 对话，输入 `/` 查找或在问题里写出技能名 |
@@ -109,7 +154,7 @@ jxufe-credit-planner/
 
 </details>
 
-### 第三步　用虚构数据试一次
+### 安装后用虚构数据试一次
 
 ```text
 请使用 jxufe-credit-planner。先告诉我你能读到哪些文件。

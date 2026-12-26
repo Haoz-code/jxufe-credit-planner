@@ -1,5 +1,11 @@
 # 更新记录
 
+## v1.7.4 · 2026-12-26
+
+- 增加腾讯 WorkBuddy 的导入、启用、示例核对与首次自查教程。
+- 补充 TraeWork、Qoder、Kimi Agent、TRAE IDE、Qwen Code 和 Kimi Code CLI 的使用入口，区分导入技能和免安装提问。
+- 新增第一层就能看到 SKILL.md 的根目录 ZIP，适配 TraeWork 的上传要求。两个包的文件内容相同，学分规则保持不变。
+
 ## v1.7.3 · 2026-12-26
 
 - 增加多种 AI 助手的安装指南和免安装提问模板。
