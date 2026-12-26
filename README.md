@@ -10,7 +10,8 @@
   <strong>JXUFE Credit Planner</strong> · 面向江西财经大学本科生的非官方 Agent Skill
 </p>
 <p align="center">
-  <a href="https://github.com/Haoz-code/jxufe-credit-planner/releases/latest"><strong>下载最新版</strong></a>　·
+  <a href="#发给你的助手"><strong>让助手帮你装</strong></a>　·
+  <a href="https://github.com/Haoz-code/jxufe-credit-planner/releases/latest">手动下载</a>　·
   <a href="#国内助手">WorkBuddy 等国内助手</a>　·
   <a href="#免安装">免安装使用</a>　·
   <a href="#下载安装">安装到助手</a>　·
@@ -20,7 +21,25 @@
 
 **我还差几分？哪几门课算进去了？下学期选的课能补上吗？**
 
-这是一个按 [Agent Skills 规范](https://agentskills.io/specification) 组织的学分助手。它会根据**你的入学年级、专业方向和培养方案**，逐门核对学分。能生成文件时，默认交付两张工作表「学分总览」和「课程明细」。也可以只问选课时间、课程归属或班次冲突。
+按你的年级、专业和培养方案核对学分，默认输出「学分总览」和「课程明细」。也可以只问选课时间、课程归属或班次冲突。
+
+## 发给你的助手
+
+**复制下面整段，发给电脑上常用的 AI 助手。** 不用先学命令，也不用发成绩或账号。转给同学时，分享[这个入口](https://github.com/Haoz-code/jxufe-credit-planner#发给你的助手)即可。
+
+```text
+请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑上的当前 AI 助手，按仓库 INSTALL.md 操作。
+优先装到我的个人技能目录，保留已有修改。装好后用虚构数据自检，再告诉我怎么开始自查。
+如果你只能指导安装，请给我当前客户端的下载链接和点击步骤。不要登录教务系统或读取我的个人资料。
+```
+
+1. **收到下载链接**　若助手只能指导你操作，按它给的入口导入 ZIP。WorkBuddy 可直接看[上传技能的步骤](#国内助手)。
+2. **确认能用**　在新对话选择 `jxufe-credit-planner`，发送「检查安装」。助手会说明能否读到课程库、运行示例。需要 Excel 时可以加一句「也测一下 Excel 导出」。
+3. **第一次核算**　发送「开始自查」，跟着提示截取毕业学分要求、复制有效成绩。要看在学进度再贴本学期正选。个人资料只放在私有对话，先遮住姓名和学号。
+
+给接收链接的 Agent 和想自己操作的同学：[查看安装指南](./INSTALL.md)。本项目使用 [Agent Skills 规范](https://agentskills.io/specification)。只有在助手能访问本机且支持安装时，才能由它直接完成安装。
+
+## 其他入口
 
 | 你现在用什么 | 从这里开始 |
 | --- | --- |
@@ -58,9 +77,9 @@
 
 | 用哪个助手 | 点这里开始 | 从哪个界面进入 |
 | --- | --- | --- |
-| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-v1.7.4.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-root-v1.7.4.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.7.4/jxufe-credit-planner-v1.7.4.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
+| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-v1.8.0.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-root-v1.8.0.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.0/jxufe-credit-planner-v1.8.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
 | [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
 
 ### 用 WorkBuddy 做第一次自查
@@ -106,19 +125,7 @@ jxufe-credit-planner/
 
 ### 其他安装方式
 
-<details>
-<summary><strong>能让 Agent 帮我安装吗？</strong> 有下载和本地文件权限时，可以复制这段话</summary>
-
-```text
-请从 https://github.com/Haoz-code/jxufe-credit-planner/releases/latest
-下载发布附件 jxufe-credit-planner-v版本号.zip。
-查看当前客户端支持的 Agent Skills 目录，把包含 SKILL.md 的 jxufe-credit-planner 整个文件夹装到当前项目。
-如果已有同名目录，先告诉我差异，保留我修改过的文件。
-装好后告诉我安装位置、如何在新对话调用。无需读取我的个人文件或登录教务系统。
-如果当前客户端不能安装，请说明原因，告诉我怎样在本次对话中使用。
-```
-
-</details>
+**经常跨项目使用**　优先按[个人安装指南](./INSTALL.md)选择当前助手的个人技能目录。已装好 Git 和 Node.js 的同学也可以在指南里找到从 GitHub 安装的命令。
 
 **只用一次，助手能读本地文件**　用「打开文件夹」选解压后的 `jxufe-credit-planner`，在该窗口新建对话。发送「请先读当前文件夹的 SKILL.md，按需读取 references。只用虚构示例演示，不访问教务系统」。这次对话即可使用。只能传单个文件时，先传 `SKILL.md` 和与问题有关的已脱敏表格，缺的规则再补。
 
@@ -157,10 +164,11 @@ jxufe-credit-planner/
 ### 安装后用虚构数据试一次
 
 ```text
-请使用 jxufe-credit-planner。先告诉我你能读到哪些文件。
-如果能运行脚本，请用 assets/example.json 做一次演示，给我看结果。
-如果读不到示例或不能执行，请直接说明。不要打开教务系统。
+请检查 jxufe-credit-planner 的安装，只用包内示例，也测一下 Excel 导出。
+告诉我实际验证过什么。如果不能运行脚本，请直接说明。不要打开教务系统。
 ```
+
+手动核对时，打开含 `SKILL.md` 的文件夹，在终端运行 `python -B scripts/check_install.py`。再加 `--excel` 可以实际生成和检查临时工作簿。测试只用虚构材料。对话中能选到技能，才说明当前客户端已经发现它。
 
 能看到示例计算结果后，再用个人材料。**能读说明、能执行脚本、能生成 Excel 是三种不同能力。** 本项目的核算脚本不需要显卡或 CUDA。只有文字功能时可以直接看对话表格。只有 Python 环境时可以生成离线网页。内置 Excel 导出工具另需 Node.js 和 `@oai/artifact-tool`。
 
