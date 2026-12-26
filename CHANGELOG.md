@@ -1,5 +1,11 @@
 # 更新记录
 
+## v3.2.1 · 2026-12-27
+
+- 更新项目概览图和查课教程。扫码可直接打开[通识课查询页](https://haoz-code.github.io/jxufe-credit-planner/)或 GitHub 项目页。
+- 用《创造学》演示如何按校区和星期筛选，再核对班号、周次和节次。保留原有的学分统计新手引导。
+- [项目概览图](https://github.com/Haoz-code/jxufe-credit-planner/blob/v3.2.1/assets/readme/wechat-overview.webp) · [查课图解](https://github.com/Haoz-code/jxufe-credit-planner/blob/v3.2.1/assets/readme/beginner-guide.webp)
+
 ## v3.2.0 · 2026-12-27
 
 - 在线查询和离线 HTML 支持按蛟桥园、麦庐园、枫林园和星期筛选 262 校内任选课。点课名可核对班号、周次、节次和课表行号。
