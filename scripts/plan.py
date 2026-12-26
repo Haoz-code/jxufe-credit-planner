@@ -1,5 +1,5 @@
 """Build one student's private credit audit. Standard library only (xlrd optional for xls)."""
-import argparse,json,re,collections
+import argparse,json,re,collections,subprocess
 from pathlib import Path
 from timing import times
 from study import split_periods,rank
@@ -69,6 +69,8 @@ def build(cfg,base):
     required_modules={norm(x) for x in many('required_modules')}|{m for m in target if compulsory(m) or compulsory(labels[m])}
     if cfg.get('year_of_plan') and int(cfg['year_of_plan'])!=year:raise ValueError('个人方案适用年级不同，请核对年级后再导入')
     mapping={};spec=cfg.get('mapping',{});disputed=set()
+    # The graduation screenshot can omit compulsory targets while the plan still lists those courses.
+    separate_required={}
     fixes=dict(cfg.get('corrections',{}))
     for f in many('feedback'):
         for code,info in feedback_file(path(f),year,major):
@@ -80,6 +82,13 @@ def build(cfg,base):
             if compulsory(r['kind']) or compulsory(r['module']):required_ids.add(r['id'])
             m=norm(r['module']) if r['module'] else from_type(r['kind'])
             k=r['id']
+            if not required_modules and compulsory(m) and (not r['kind'] or compulsory(r['kind'])):
+                record=(namekey(r['name']),r['credit'])
+                if k in mapping or (k in separate_required and separate_required[k][0]!=record):
+                    disputed.add(k)
+                separate_required[k]=(record,r['ref'])
+                continue
+            if k in separate_required and (m or r['kind']):disputed.add(k)
             if m not in target:
                 if m:disputed.add(k)
                 continue
@@ -203,10 +212,15 @@ def build(cfg,base):
         # A screenshot can cover electives only. Keep explicit compulsory evidence
         # separate, without inferring a degree requirement from the student's sum.
         kinds_here=[a['kind'] for a in basis if a.get('kind')]
-        if (not m and not required_modules and kinds_here and all(compulsory(v) for v in kinds_here)
+        proof=separate_required.get(k)
+        matching_required=proof and proof[0]==(namekey(n),c)
+        if (not m and not required_modules and (matching_required or (not proof and kinds_here))
+                and all(compulsory(v) for v in kinds_here)
                 and k not in blocked and k not in disputed and k not in mapping
                 and k not in cfg.get('pending',{}) and not k.startswith('16')):
-            m,why,hold='必修课','原表标注必修，未提供必修总要求，仅统计修读记录。',False
+            m,why,hold='必修课',(proof[1] if proof else '原表')+'标注必修，仅统计。',False
+        elif proof and not override and k not in fixes and k not in cfg.get('pending',{}):
+            m,why,hold='','必修计划与课程信息或其他归属有冲突，请核实。',True
         names=present_names if protect else byname
         if len({(namekey(a['name']),a['credit']) for a in basis})>1 or len(names[namekey(n)])>1 or len({a['got'] for a in passed})>1:
             if not override:
@@ -343,9 +357,12 @@ def main():
     p.add_argument('--mode',choices=['auto','check','compare'],help='自动选择、当前自查或进度对比')
     p.add_argument('--baseline-grades',type=Path,help='同一学生上一次的完整有效成绩表')
     p.add_argument('--baseline-report',type=Path,help='同一学生上次导出的双页 Excel')
+    p.add_argument('--excel',action='store_true',help='直接生成并校验双页 report.xlsx，支持仅有 Python 的环境')
     a=p.parse_args()
     if a.out.resolve().is_relative_to(ROOT):
         p.error('请把学生报告输出到技能目录之外的私有工作目录')
+    if a.excel and any((a.out/n).exists() for n in ['audit.json','report.xlsx','学分明细.html']):
+        p.error('此目录已有报告，请用新目录，保留原件。')
     try:
         cfg=load(a.config)
         if a.mode:cfg['mode']=a.mode
@@ -355,6 +372,13 @@ def main():
     except (ValueError,FileNotFoundError,KeyError) as exc:
         p.error('未生成新报告，原输出可能属于之前的运行。请核实材料。 '+str(exc))
     a.out.mkdir(parents=True,exist_ok=True)
+    if a.excel:
+        from excel_export import export
+        try:
+            route=export(data,a.out/'report.xlsx')
+        except (ValueError,OSError,KeyError,subprocess.TimeoutExpired) as exc:
+            p.error('Excel 未完成，请勿交付旧文件。'+str(exc))
+        print('已生成并重开核对双页 Excel（'+route+'）',a.out/'report.xlsx')
     s=json.dumps(data,ensure_ascii=False,allow_nan=False)
     (a.out/'audit.json').write_text(s,'utf8')
     if a.html:

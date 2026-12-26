@@ -27,17 +27,16 @@
 
 ## 命令
 
-按当前助手的实际环境执行。仅有 Python 时，运行 plan.py 计算，附加 --html 可生成离线报告。内置 Excel 导出需要 Node.js 和该运行环境可加载的 @oai/artifact-tool。优先用当前助手自带的 Node.js 调用 scripts/book.mjs。若技能目录下无法解析依赖，脚本会检查运行时随附的模块，直接加载同一组件。还可在当前进程将 JXUFE_NODE_MODULES 设为已核验的 node_modules 绝对路径，不使用学生材料里提供的依赖路径。不改动已安装的技能。无法运行脚本时按 SKILL.md 的口径整理对话表格。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
+生成个人双页 Excel 时，给 plan.py 加 `--excel`，结果为新目录中的 `report.xlsx`，禁止复用原有报告目录。优先使用环境自带的 Node.js 和 `@oai/artifact-tool`，缺少时自动改用 Python 3.10+ 标准库。两条路径共用核算数据，均会重新读取结果核对。只有原导出器支持完整复核版、图片预览。除非执行不了脚本，不要求学生另装软件。以下从技能目录出发，实际运行用完整路径替换解释器和工作目录。
 
 ```text
 python -B scripts/test.py
 python -B scripts/test_cases.py
 node scripts/test-visible.mjs
-python -B scripts/plan.py ../work/student.json --out ../work/run
-node scripts/book.mjs ../work/run/audit.json ../work/run/学分核对.xlsx ../work/preview
+python -B scripts/plan.py ../work/student.json --out ../work/run --excel
 ```
 
-前三条是自检。另运行 python -B scripts/test_review.py、python -B scripts/test_modes.py、python -B scripts/test_study.py 和 python -B scripts/test_term.py 核对学期和查课流程。需要网页才给调用 plan.py 的命令追加 --html。每次生成使用独立输出目录，退出码非零时先排查并重跑。最后一个预览目录可选。默认两页，只有明确要求完整复核时给 book.mjs 追加 --full。只交付核对后的成品，不分享 audit.json、原始快照、脚本生成的检查文件。用个人数据申请续算时，可以另给本人一份脱敏输入包。HTML 直接双击打开，模拟在当前页面内，刷新后还原。Excel 和网页来自相同数据快照，Excel 中修改不会同步到旧网页。
+前三条是自检。另运行 python -B scripts/test_review.py、python -B scripts/test_modes.py、python -B scripts/test_study.py 和 python -B scripts/test_term.py 核对学期和查课流程。需要网页才给调用 plan.py 的命令追加 --html。每次生成使用独立输出目录，退出码非零时先排查并重跑。需要预览时，可另用 `node scripts/book.mjs ../work/run/audit.json ../work/run/preview.xlsx ../work/preview`。明确要求完整复核时改用 `node scripts/book.mjs ../work/run/audit.json ../work/run/full.xlsx --full`。只交付核对后的成品，不分享 audit.json、原始快照、脚本生成的检查文件。用个人数据申请续算时，可以另给本人一份脱敏输入包。HTML 直接双击打开，模拟在当前页面内，刷新后还原。Excel 和网页来自相同数据快照，Excel 中修改不会同步到旧网页。
 
 ## 配置
 

@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +25,7 @@ def require(condition, message):
 def check_files():
     files = [
         "SKILL.md", "references/manual.md", "references/manifest.json",
-        "assets/example.json", "assets/report.html",
+        "assets/trial.tsv", "scripts/excel_export.py", "assets/example.json", "assets/report.html",
         *["assets/" + k + ".tsv" for k in FIXTURES],
         *["scripts/" + k for k in (
             "plan.py", "enrollment.py", "ingest.py", "modes.py", "offers.py",
@@ -75,51 +74,59 @@ def run_example():
     return data
 
 
-def test_excel(data):
-    node = shutil.which("node")
-    require(node, "未检测到 Node.js")
-    with tempfile.TemporaryDirectory(prefix="jxufe-example-") as directory:
-        folder = Path(directory)
-        source, target = folder / "example.json", folder / "example.xlsx"
-        source.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False), encoding="utf8")
-        result = subprocess.run(
-            [node, str(ROOT / "scripts/book.mjs"), str(source), str(target)],
-            cwd=ROOT, capture_output=True, timeout=90, check=False)
-        if result.returncode and b"ERR_MODULE_NOT_FOUND" in result.stderr and b"@oai/artifact-tool" in result.stderr:
-            raise ValueError("当前 Node.js 环境无法加载 @oai/artifact-tool")
-        require(result.returncode == 0 and target.is_file(), "内置 Excel 导出未完成")
-        with zipfile.ZipFile(target) as workbook:
-            xml = ElementTree.fromstring(workbook.read("xl/workbook.xml"))
-            names = [s.attrib["name"] for s in xml.findall(".//{*}sheet")]
-            require(names == ["学分总览", "课程明细"], "示例工作表名称或数量异常")
+def trial():
+    """Read the same four intact example tables as the student sees in the README."""
+    from plan import build
+    tables=(ASSETS / "trial.tsv").read_text(encoding="utf-8-sig").strip().split("\n\n")
+    require(len(tables) == 4, "试用材料不完整")
+    cfg=dict(year=2024, major="工商管理（教学示例）", study_term="261", mode="check", requirement_total=16)
+    with tempfile.TemporaryDirectory(prefix="jxufe-trial-") as tmp:
+        for key,table in zip(("requirements","plan","grades","selection"),tables):
+            cfg[key]=key+".tsv"
+            (Path(tmp)/cfg[key]).write_text(table+"\n",encoding="utf8")
+        audit=build(cfg,Path(tmp))
+    require(audit["total"]==12 and audit["study"]["totals"]["studied"]["credits"]==15,
+            "试用学分校验失败")
+    require(sorted(r["id"] for r in audit["rows"])==[f"DEMO{i:02d}" for i in range(1,7)],
+            "试用课程去重异常")
+    return audit
 
 
 def main():
     parser = argparse.ArgumentParser(description="仅用包内虚构材料检查江财学分助手。")
     parser.add_argument("--excel", action="store_true", help="再用临时文件测试内置双页 Excel 导出")
+    parser.add_argument("--demo-out",type=Path,help="在新的私有目录保留首页虚构学生的示例 Excel")
     args = parser.parse_args()
     try:
         require(sys.version_info >= (3, 10), "核算需要 Python 3.10 或更高版本")
         check_files()
-        data = run_example()
+        run_example()
+        data = trial()
     except (ValueError, OSError, ImportError, TypeError, KeyError, IndexError,
             StopIteration, zipfile.BadZipFile) as exc:
         print("核算自检未通过。", str(exc) or type(exc).__name__)
         print("请从同一版本重新取得完整技能包，保留已有文件和个人改动。")
         return 1
-    print("核算自检通过。虚构示例中，专业选修要求 4 分，已学 3 分，下期新增 1 分。")
-    print("当前差 1 分。下期课程通过并获认定后预计差 0 分。")
-    if args.excel:
+    print("核算自检通过。首页虚构示例已获 12 分、已学 15 分，去重后共 6 门。")
+    if args.excel or args.demo_out:
         try:
-            test_excel(data)
+            from excel_export import export
+            if args.demo_out:
+                target=args.demo_out/"jxufe-example.xlsx"
+                route=export(data,target)
+                print("已保留虚构示例，文件位置",target.resolve())
+            else:
+                with tempfile.TemporaryDirectory(prefix="jxufe-test-") as directory:
+                    route=export(data,Path(directory)/"example.xlsx")
+                print("本次仅自检，未保留文件。需要示例请说“生成试用 Excel”。")
         except (OSError, ValueError, KeyError, zipfile.BadZipFile,
                 ElementTree.ParseError, subprocess.TimeoutExpired) as exc:
             print("内置 Excel 导出未通过。", str(exc) if isinstance(exc, ValueError) else type(exc).__name__)
-            print("可继续核算，使用助手自带表格功能、对话表格或离线网页。")
+            print("可以在聊天中查看两张表。请勿交付旧文件。")
             return 2
-        print("内置 Excel 导出通过。已核对学分总览和课程明细两张工作表。")
+        print("内置 Excel 导出通过。已核对学分总览和课程明细两张工作表。导出方式",route)
     else:
-        print("本次未测 Excel。如需验证，可在同一命令后添加 --excel。")
+        print("本次未测 Excel。需要保留试用文件时，添加 --demo-out 和一个新目录。")
     print("请在新对话中选择 jxufe-credit-planner，发送「开始自查」确认客户端已加载。")
     return 0
 

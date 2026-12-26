@@ -14,7 +14,7 @@
 
 **毕业还差多少学分？这学期的课通过后够不够？下学期还要选什么？**
 
-江财学分规划与选课助手是一款面向江西财经大学本科生的 AI 技能（Skill）。把教务系统里的**毕业学分要求和有效成绩**发给你常用的 AI 助手，就能按自己年级、专业和方向的培养方案逐门核对。结果默认整理成一份 Excel，列清**每类要修几分、每门课算几分、现在还差几分**。
+江财学分规划与选课助手是一款面向江西财经大学本科生的 AI 技能（Skill）。把教务系统里的**毕业学分要求和有效成绩**发给你常用的 AI 助手，就能按自己年级、专业和方向的培养方案逐门核对。支持生成文件的助手会把结果整理成一份 Excel，列清**每类要修几分、每门课算几分、现在还差几分**。
 
 再发本学期选课结果，就能把**已经拿到的学分**和**正在修的学分**分开看。下次出分后，可以对比两次报告。选课前，还能查网课归属、读选课通知、找不冲突的补选班次，试算下学期的课通过后还差几分。
 
@@ -22,17 +22,36 @@
 >
 > 在[这份示例报告](#先看一份结果)里，学生正在修 3 分的《运营管理》。这门课通过并计入专业选修后，该类就够了。所以**专业选修先等成绩，通识选修优先补 1 分**。
 
-<p align="center">
-  <a href="#免安装"><strong>免安装试用</strong></a>　·
-  <a href="#发给你的助手">电脑安装</a>　·
-  <a href="#第一次自查">开始自查</a>　·
-  <a href="#先选你要查的事">按问题找材料</a>　·
-  <a href="#教务操作">截图和复制</a>
-</p>
+**[直接下载示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-example.xlsx)**　用 Excel 或 WPS 打开，看底部的「学分总览」和「课程明细」。这份文件用的是虚构数据。想拿自己的报告，接着往下走。
 
 ## 第一次怎么用
 
-在 AI 助手里新建对话。手机上可以[直接复制提问](#免安装)，电脑上可以[让助手帮你安装](#发给你的助手)或[按助手名称下载](#国内助手)。想先试一次？用[虚构同学的完整示例](#先看一份结果)就能体验，无需登录教务系统或提交个人成绩。
+**先选你平时用的助手，只走一条路。** GitHub 用来读教程和下载文件，下面的消息要发到自己的 AI 助手里。
+
+| 我现在用的是 | 第一步 | 接下来 |
+| --- | --- | --- |
+| 腾讯 WorkBuddy 电脑版 | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-credit-planner-v1.9.0.zip)，保留 ZIP，无需解压 | [上传技能并新建任务](#用-workbuddy-做第一次自查) |
+| TraeWork、Qoder 或其他有技能菜单的助手 | [按助手名称选一个安装包](#国内助手) | 导入、启用，再到新对话里[试着生成 Excel](#生成试用表) |
+| 能帮我操作电脑文件的 AI 助手 | [复制整段安装请求](#发给你的助手) | 要求它装好后发回试用文件 |
+| 已经安装好了 | [生成试用表](#生成试用表) | 或直接[查自己的学分](#第一次自查) |
+| 手机、普通聊天，或找不到技能菜单 | [免安装提问](#免安装) | 可先看对话表格。[没有附件怎么办](#拿到自己的表格) |
+
+**只想问选课时间或一门课？** [按问题找材料](#先选你要查的事)，可以跳过自查。
+
+### 生成试用表
+
+打开助手的**新对话或新任务**，选中「江财学分规划与选课助手」或 `jxufe-credit-planner`。复制下面整段发送。试用不用登录教务系统。
+
+```text
+请用 jxufe-credit-planner 生成试用 Excel。只用技能里自带的虚构学生资料，现场运行并把新生成的 .xlsx 发给我。
+告诉我怎么打开、两张表分别叫什么。如果做不到，请说明卡在哪一步，不要用现成的下载链接代替测试。
+```
+
+**看到文件才算拿到试用表。** 点附件下载，或打开助手给出的本机文件。第一张表应显示已获 **12 分**、已学 **15 分**。第二张表是 **6 门**课，《运营管理》只有一行。[对照示例图](#先看一份结果) · [只看到文字](#拿到自己的表格)
+
+### 换成自己的资料
+
+另开一个新对话，再选一次技能，避免把示例算进自己的学分。没有技能菜单也可以按[免安装方法](#免安装)继续。
 
 ![小水豚带你查学分。第一步准备材料，第二步发给助手，第三步查看学分。](./assets/readme/quick-start.webp)
 
@@ -40,7 +59,7 @@
 2. **[发给助手](#第一次自查)**　说明入学年级、专业和在读学期。遮住姓名、学号，保留课程代码和学分。把截图、表格或文件分条发到同一对话里，最后说「[发完了](#发完材料)」。
 3. **[查看学分](#先看一份结果)**　打开 Excel，先看「学分总览」里的达标情况和差额，再到「课程明细」看每门课计了几分、占该类要求的比例和认定依据。助手无法导出文件时，可以直接在聊天里看两张表。
 
-**可以这样问**　「帮我查查哪些学分已经够了，哪些等出分就行，哪些下学期还要补。请列出每门课的学分和依据，拿不准的单独列出来。」
+**接下来**　[复制自查开场白](#第一次自查) · [看教务截图与复制步骤](#教务操作) · [找到并保存自己的 Excel](#拿到自己的表格)
 
 ## 先选你要查的事
 
@@ -65,17 +84,20 @@
 
 打开你平时用的 AI 助手，点「新建对话」或「新建任务」。**已经装好**可以直接[开始自查](#第一次自查)。第一次收到链接，可以选[免安装使用](#免安装)，也可以按下面的说明安装。
 
+**如果你用的是 WorkBuddy**，请走[上传技能](#用-workbuddy-做第一次自查)。下面的消息适合能直接操作本机文件的助手。
+
 **想装到电脑上，以后每学期都用**　复制下面整段到助手的聊天框，点发送。转给同学时可以分享[这个入口](https://github.com/Haoz-code/jxufe-credit-planner#发给你的助手)。
 
 ```text
-请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑上的当前 AI 助手，按仓库 INSTALL.md 操作。
-优先装到我的个人技能目录，保留已有修改。装好后用虚构数据自检，再告诉我怎么开始自查。
-如果你只能指导安装，请给我当前客户端的下载链接和点击步骤。不要登录教务系统或读取我的个人资料。
+请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑的当前 AI 助手，按仓库 INSTALL.md 操作。
+保留已有修改。装好后只用包内虚构材料现场生成一份试用 Excel，把能打开的 .xlsx 发给我。
+请说明是否已安装、能否运行和文件在哪里。不能直接安装时，给我适合当前助手的下载链接和点击步骤。
+不要访问我的个人文件或教务系统。
 ```
 
 如果助手给了你 ZIP 下载链接，下载后在助手的「技能」页面上传。以 WorkBuddy 为例，点「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」，再到「已安装」确认已启用。[按助手名称找安装按钮](#国内助手) · [其他安装方法](#下载安装)
 
-装好后新建对话，选「江财学分规划与选课助手」或 `jxufe-credit-planner`。想先试运行，可以发「检查安装，也测一下 Excel 导出」。检查仅使用虚构数据。完成后就能[开始自查](#第一次自查)。
+装好后新建对话，选「江财学分规划与选课助手」或 `jxufe-credit-planner`。若已经收到试用文件，就能[开始自查](#第一次自查)。只收到“检查通过”时，再发[生成试用表的消息](#生成试用表)。
 
 ## 免安装
 
@@ -195,10 +217,22 @@
 先告诉我哪些已达标、哪些还差学分、哪些要等成绩或核实。必修只统计。
 请给我一份 Excel。第一张表写每类要求、实得、已学和差额。
 第二张表写每门课的代码、名称、计入学分、占该类要求的比例和依据。
-归属不确定的列为“未标记”。不能生成文件就直接在对话里列两张表。
+归属不确定的列为“未标记”。请发给我可以下载的 .xlsx，或告诉我它保存在我电脑的哪个文件夹。不能生成文件时，直接在对话里列两张表。
 ```
 
-拿到文件后，点聊天里的 `.xlsx` 附件下载，用 Excel 或 WPS 打开。点底部「学分总览」和「课程明细」切换。只看到对话表格时，可以继续问「请把专业选修单独展开，逐门解释计入依据」。
+### 拿到自己的表格
+
+- **看到附件**　点文件名或下载按钮，打开刚下载的 `.xlsx`。电脑浏览器可以在下载记录里选「在文件夹中显示」。如果是本地任务，点助手给出的文件链接或打开它说明的保存位置。
+- **确认是本人的结果**　先对照年级、专业、学期，再在「课程明细」找一门自己上过的课。如果看到「教学示例」或 `DEMO03`，这是试用表。另开对话再按[自查步骤](#第一次自查)发个人资料。
+- **只有“生成成功”或一串打不开的路径**　直接发「请把刚才用我资料生成的 Excel 作为可下载附件发来。若文件在我的电脑上，请给我能打开的位置。」云端临时路径可能无法在本机打开。
+- **助手只能发文字**　可以换支持文件生成的助手。也可以按下面的方法用 Excel 或 WPS 保存。
+
+```text
+请把学分总览和课程明细分别放进两个可以复制的文本框里。
+每行一条记录，每列用制表符分隔，第一行保留列名。不要用竖线画表格。
+```
+
+在 Excel 或 WPS 新建空白工作簿，复制第一段，点左上角 A1 粘贴。点底部「+」新建第二张表，再粘贴第二段。若都挤在一列，选中这一列，用「数据 → 分列」，分隔符选「制表符」。双击底部标签分别改名为「学分总览」「课程明细」，点「文件 → 另存为」，选择 `.xlsx`。手工保存的表适合浏览。下次对比请用助手生成的原件或两次完整成绩。
 
 ## 先看一份结果
 
@@ -210,6 +244,8 @@
 
 多出的 3 分来自正在上的《运营管理》。如果通过并获认定，**已获从 12 分变成 15 分，已学仍是 15 分**，这门课只算一次。
 
+[下载图中这份虚构示例 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-example.xlsx)
+
 下面是这位虚构同学的输入和两张 Excel 结果图。课程代码、学期编号和要求都只用于演示。可以在空白对话里粘贴下面的示例，试完后另开对话再查自己的成绩。
 
 <details>
@@ -218,33 +254,42 @@
 ```text
 请按下面的虚构资料做一次江财学分自查，只用这些示例规则。
 我是 2024 级工商管理专业，本学期是 261。请按课程代码去重。
-毕业要求为专业选修 5 分、通识选修 3 分、专业基础选修 2 分、必修课 6 分。
 
-【个人教学计划】代码 课名 学分 类别
-DEMO01 统计基础 3 必修课
-DEMO02 管理学导论 3 必修课
-DEMO03 市场调研 2 专业选修
-DEMO04 运营管理 3 专业选修
-DEMO05 公共艺术赏析 2 通识选修
-DEMO06 经济数学 2 专业基础选修
-DEMO07 消费者行为 2 专业选修
-DEMO08 城市文化 1 通识选修
+【毕业学分要求】
+项目	学分
+专业选修	5
+通识选修	3
+专业基础选修	2
+必修课	6
 
-【有效成绩】学期 代码 学分 获得学分
-241 DEMO01 3 3
-242 DEMO02 3 3
-242 DEMO03 2 2
-251 DEMO05 2 2
-251 DEMO06 2 0
-252 DEMO06 2 2
+【个人教学计划】
+课程代码	课程名称	学分	模块
+DEMO01	统计基础	3	必修课
+DEMO02	管理学导论	3	必修课
+DEMO03	市场调研	2	专业选修
+DEMO04	运营管理	3	专业选修
+DEMO05	公共艺术赏析	2	通识选修
+DEMO06	经济数学	2	专业基础选修
+DEMO07	消费者行为	2	专业选修
+DEMO08	城市文化	1	通识选修
 
-【本学期选课结果】学期 代码 学分 状态
-261 DEMO04 3 正选在学
-261 DEMO04 3 正选在学
-261 DEMO07 2 已退选
-261 DEMO08 1 候补
+【有效成绩】
+学期	课程	学分	获得学分
+241	[DEMO01]统计基础	3	3
+242	[DEMO02]管理学导论	3	3
+242	[DEMO03]市场调研	2	2
+251	[DEMO05]公共艺术赏析	2	2
+251	[DEMO06]经济数学	2	0
+252	[DEMO06]经济数学	2	2
 
-发完了。请给我学分总览和课程明细，指出现在该补什么、该等什么。
+【本学期选课结果】
+学期	课程	学分	选课状态
+261	[DEMO04]运营管理	3	正选在学
+261	[DEMO04]运营管理	3	正选在学
+261	[DEMO07]消费者行为	2	已退选
+261	[DEMO08]城市文化	1	候补
+
+发完了。请按上面四份资料核算，生成可下载的 .xlsx，包含学分总览和课程明细。不能导出时直接列两张表。
 ```
 
 示例故意让《运营管理》出现两次，让《经济数学》先未通过、后来通过。这两门都应该各算一次。退选和候补也要排除。真实使用时直接发原表即可，不用手工整理成这种格式。
@@ -365,7 +410,7 @@ DEMO08 城市文化 1 通识选修
 | 教务页面和教程不一样 | 只截遮好身份信息的「主控」菜单局部，问助手下一步点哪。不要发送登录页。[查看操作清单](./references/manual.md) |
 | 一门课出现两次，或者网课和线下课同名 | 同一代码只计一次，重修通过后也只计一次。代码不同先核对对应清单，不能只凭同名合并 |
 | 审核结果与最新选课不一致 | 先看审核表截止日，再核对最新正选、有效成绩和适用培养方案。审核快照只作历史参考 |
-| 没收到 Excel 附件 | 先说「直接把两张表贴在聊天里」。如果安装过技能，再发「检查安装，也测一下 Excel 导出」 |
+| 没收到 Excel 附件 | [按附件、文件路径或纯文字三种情况保存](#拿到自己的表格) |
 
 ## 下载安装
 
@@ -373,21 +418,21 @@ DEMO08 城市文化 1 通识选修
 
 ## 国内助手
 
-**只下载一份**。两种 ZIP 的课程索引、脚本和示例完全相同，区别在于打开压缩包时能否直接看到 `SKILL.md`。下表按官方文档整理，菜单可能随客户端版本和账号权限变化。
+**每个助手只需下载一份 ZIP**。两种 ZIP 的课程索引、脚本和示例完全相同，区别在于打开压缩包时能否直接看到 `SKILL.md`。下表按官方文档整理，菜单可能随客户端版本和账号权限变化。
 
 | 用哪个助手 | 点这里开始 | 从哪个界面进入 |
 | --- | --- | --- |
-| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.4/jxufe-credit-planner-v1.8.4.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.4/jxufe-credit-planner-root-v1.8.4.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.8.4/jxufe-credit-planner-v1.8.4.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
+| [腾讯 WorkBuddy](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-credit-planner-v1.9.0.zip) | 左侧「专家·技能·连接器」→ 技能 → 添加技能 → 上传技能 |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [下载根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-credit-planner-root-v1.9.0.zip) | 插件市场 → 技能 → 右上角「上传技能」→ 选择 ZIP → 确认 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-credit-planner-v1.9.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill → 选择一个 ZIP |
 | [Kimi Agent](https://www.kimi.com/help/plugins-and-skills/use-skills-in-agent) | [复制提问，直接使用](#免安装) | 进入 Agent 模式。已有此技能时，输入 `/` 或点「+」选择它 |
 
 ### 用 WorkBuddy 做第一次自查
 
-1. **导入技能**　在 [WorkBuddy 桌面端](https://www.workbuddy.cn/) 按上表打开「上传技能」，选择刚下载的标准包，保留 ZIP 格式。这里上传的是通用技能。个人成绩在后面的任务对话里单独发。
+1. **下载并导入**　[下载标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v1.9.0/jxufe-credit-planner-v1.9.0.zip)，浏览器下载记录里找到以 `.zip` 结尾的文件，保留压缩包。打开 [WorkBuddy 桌面端](https://www.workbuddy.cn/)，点左侧「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选中刚才的 ZIP。这里上传技能包，个人成绩稍后发到自己的任务对话。[查看官方图示](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
 2. **确认启用**　回到「技能 → 已安装」，搜索 `jxufe-credit-planner`，查看开关是否打开。此项目由 GitHub 分发，无需在技能市场搜索。
-3. **新建任务**　回到主界面点「[新建任务](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)」，在输入区选择刚安装的技能。想生成 Excel 时使用 Agent 模式。先发「开始自查」，再把[第一步](#第一次自查)里的年级、专业和当前学期补齐。
-4. **发材料**　把截图粘贴到任务对话，或将文件拖进输入框。每份前面加上名称，例如「【有效成绩】」。在同一任务里发完后，[复制最后一句](#发完材料)，等助手汇总。双击下载的 Excel，在底部切换两张表。
+3. **试用**　回到主界面点「[新建任务](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Task-Bar)」，在输入区选择刚安装的技能。想生成 Excel 时使用 Agent 模式。先发[试用消息](#生成试用表)。收到并打开示例 Excel 后，另建一个任务，再选一次技能，发[自查开场白](#第一次自查)。
+4. **发材料**　把截图粘贴到任务对话，或将文件拖进输入框。每份前面加上名称，例如「【有效成绩】」。在同一任务里发完后，[复制最后一句](#发完材料)，等助手汇总。[打开并核对自己的两张表](#拿到自己的表格)。
 
 <details>
 <summary>TraeWork、Qoder 和 Kimi Agent 怎么继续？导入报错怎么办？</summary>
@@ -396,14 +441,14 @@ DEMO08 城市文化 1 通识选修
 - **Qoder**　在「已安装」核对名称，回到任务输入框键入 `/` 选择技能。直接上传 ZIP，保留课程库、模板和脚本。
 - **Kimi Agent**　未找到本技能时，用免安装提问并补充适用课程库的对应行。「Office 文档转技能」会根据文档创建新技能，无法据此确认已加载本项目的计算脚本。
 - **提示找不到 SKILL.md**　若客户端要求该文件放在压缩包第一层，改用根目录包。若客户端让你选择文件夹，解压标准包后选择直接含 `SKILL.md` 的那一层。只需启用一份。
-- **只返回文字**　请助手先在对话给出两张表。仅安装技能无法保证当前环境能导出 Excel。请勿为排查安装问题发送真实成绩、登录凭据或完整桌面截图。
+- **只返回文字**　[查看表格保存办法](#拿到自己的表格)。仅安装技能无法保证当前环境能导出 Excel。请勿为排查安装问题发送真实成绩、登录凭据或完整桌面截图。
 
 </details>
 
 ### 从 GitHub 手动下载
 
 1. 打开 [最新发布页](https://github.com/Haoz-code/jxufe-credit-planner/releases/latest)。从项目首页进入时，点 **Releases → Latest**。
-2. 展开 **Assets**。标准包名为 `jxufe-credit-planner-vX.Y.Z.zip`，根目录包名为 `jxufe-credit-planner-root-vX.Y.Z.zip`。其中 `X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
+2. 展开 **Assets**。其中 `jxufe-example.xlsx` 只用来预览结果，安装时选 ZIP。标准包名为 `jxufe-credit-planner-vX.Y.Z.zip`，根目录包名为 `jxufe-credit-planner-root-vX.Y.Z.zip`。其中 `X.Y.Z` 是版本号。`Source code` 两项是 GitHub 自动打包的源码。
 3. 上传技能包时保留 ZIP。若要手动放进项目文件夹，使用标准包，Windows 右键 ZIP →「全部解压缩」，macOS 双击 ZIP。找到下面这一层。
 
 **想离线看图文教程？** 完整解压后双击 `学生登录与截图指南.html`，保留它旁边的 `assets` 文件夹，插图就能一起显示。查看指南不需要联网，登录教务系统时需要联网。
@@ -421,7 +466,7 @@ jxufe-credit-planner/
 
 **经常跨项目使用**　优先按[个人安装指南](./INSTALL.md)选择当前助手的个人技能目录。已装好 Git 和 Node.js 的同学也可以在指南里找到从 GitHub 安装的命令。
 
-**只用一次，助手能读本地文件**　用「打开文件夹」选解压后的 `jxufe-credit-planner`，在该窗口新建对话。发送「请先读当前文件夹的 SKILL.md，按需读取 references。只用虚构示例演示，不访问教务系统」。这次对话即可使用。只能传单个文件时，先传 `SKILL.md` 和与问题有关的已脱敏表格，缺的规则再补。
+**只用一次，助手能读本地文件**　用「打开文件夹」选解压后的 `jxufe-credit-planner`，在该窗口新建对话。发送「请先读当前文件夹的 SKILL.md，按说明生成试用 Excel，保存在技能文件夹外并把文件发给我。不要访问教务系统」。只有文字聊天时，走[免安装提问](#免安装)。
 
 **网页或桌面应用有 Skills 入口**
 
@@ -463,12 +508,9 @@ jxufe-credit-planner/
 告诉我实际验证过什么。如果不能运行脚本，请直接说明。不要打开教务系统。
 ```
 
-这一步调用的是安装包自带的小测试，和上面的虚构同学是两套不同资料。小测试的专业选修要求 4 分，已学 3 分，下期新增 1 分。
+只检查安装时，Excel 是临时文件，检查结束会清理。想保留文件请发[试用消息](#生成试用表)。
 
-手动核对时，打开含 `SKILL.md` 的文件夹，在终端运行 `python -B scripts/check_install.py`。再加 `--excel` 可以实际生成和检查临时工作簿。测试只用虚构材料。对话中能选到技能，才说明当前客户端已经发现它。
-
-**能读说明、能执行脚本、能生成 Excel 是三种不同能力。** 本项目的核算脚本不需要显卡或 CUDA。只有文字功能时可以直接看对话表格。只有 Python 环境时可以生成离线网页。内置 Excel 导出工具另需 Node.js 和 `@oai/artifact-tool`。
-
+助手只需能运行 Python 3.10 或更高版本，就能生成双页 Excel。你无需自己输入代码。只支持文字聊天时，请看[手动保存步骤](#拿到自己的表格)。
 
 </details>
 
@@ -481,12 +523,13 @@ jxufe-credit-planner/
 <details>
 <summary><strong>开发者使用说明与本地自检</strong></summary>
 
-在解压后包含 `SKILL.md` 的目录运行。使用 Python 3.10 及以上版本，可在 Conda 环境中运行。内置 Excel 导出还需 Node.js 和可用的 `@oai/artifact-tool`。读取旧版 XLS 需 `xlrd`，读取文字型 PDF 需 `pypdf`。扫描件和截图需先核对并整理为表格。
+在解压后包含 `SKILL.md` 的目录运行。使用 Python 3.10 及以上版本，可在 Conda 环境中运行。双页 Excel 可以只用 Python 标准库生成。完整复核版和图片预览另需 Node.js 和 `@oai/artifact-tool`。读取旧版 XLS 需 `xlrd`，读取文字型 PDF 需 `pypdf`。扫描件和截图需先核对并整理为表格。
 
-先用虚构数据生成离线网页，输出在技能目录外。
+试用命令保留与本页同款的示例 Excel。第二条用另一套虚构数据演示学期对比，专业选修要求 4 分，已学 3 分，下期新增 1 分。请输出到技能外的新目录。
 
 ```shell
-python -B scripts/plan.py assets/example.json --out ../jxufe-demo --html
+python -B scripts/check_install.py --demo-out ../jxufe-trial
+python -B scripts/plan.py assets/example.json --out ../jxufe-demo --excel --html
 ```
 
 下面是回归测试和可选的 Excel 导出命令。只有 Python 时，可跳过两条以 `node` 开头的命令。
@@ -498,11 +541,12 @@ python -B scripts/test_study.py
 python -B scripts/test_modes.py
 python -B scripts/test_review.py
 python -B scripts/test_term.py
+python -B scripts/test_excel.py
 node scripts/test-visible.mjs
-node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/report.xlsx
+node scripts/book.mjs ../jxufe-demo/audit.json ../jxufe-demo/full.xlsx --full
 ```
 
-在 `plan.py` 后使用 `--mode check` 自查或 `--mode compare` 对比。传入 `--baseline-report ../work/previous.xlsx` 可以读取上次的双页原件。在 `book.mjs` 命令末尾加 `--full` 生成完整复核版。[输入格式和参数说明](./references/input.md)
+在 `plan.py` 后使用 `--mode check` 自查或 `--mode compare` 对比。传入 `--baseline-report ../work/previous.xlsx` 可以读取上次的双页原件。最后一条命令生成完整复核版。[输入格式和参数说明](./references/input.md)
 
 </details>
 

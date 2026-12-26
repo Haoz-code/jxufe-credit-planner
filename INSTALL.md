@@ -1,14 +1,15 @@
 # 把江财学分助手装到自己的电脑
 
-**把下面这条消息发给你平时用的电脑端 AI 助手。** 只发网址时，助手可能会先介绍项目。加上「请安装」就能说明你希望它做什么。
+**电脑上的助手能操作本地文件时，复制下面一段发给它。** 只发网址时，助手可能会先介绍项目。加上「请安装」就能说明你希望它做什么。
 
 ```text
-请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑上的当前 AI 助手，按仓库 INSTALL.md 操作。
-优先装到我的个人技能目录，保留已有修改。装好后用虚构数据自检，再告诉我怎么开始自查。
-如果你只能指导安装，请给我当前客户端的下载链接和点击步骤。不要登录教务系统或读取我的个人资料。
+请把 https://github.com/Haoz-code/jxufe-credit-planner 安装到我这台电脑的当前 AI 助手，按仓库 INSTALL.md 操作。
+保留已有修改。装好后只用包内虚构材料现场生成一份试用 Excel，把能打开的 .xlsx 发给我。
+请说明是否已安装、能否运行和文件在哪里。不能直接安装时，给我适合当前助手的下载链接和点击步骤。
+不要访问我的个人文件或教务系统。
 ```
 
-只想自己点几下？[选择 WorkBuddy、TraeWork、Qoder 等助手并下载](https://github.com/Haoz-code/jxufe-credit-planner#国内助手)。手机或只能聊天的网页可直接[复制免安装提问](https://github.com/Haoz-code/jxufe-credit-planner#免安装)。
+用 WorkBuddy 的同学请直接走[上传技能的步骤](https://github.com/Haoz-code/jxufe-credit-planner#用-workbuddy-做第一次自查)。只想手动下载？[选择 WorkBuddy、TraeWork、Qoder 等助手并下载](https://github.com/Haoz-code/jxufe-credit-planner#国内助手)。手机或只能聊天的网页可直接[复制免安装提问](https://github.com/Haoz-code/jxufe-credit-planner#免安装)。
 
 **想先看图了解怎么用？** 将下载的 ZIP 完整解压，找到和 `SKILL.md` 同一层的 `学生登录与截图指南.html`，双击用浏览器打开。保留旁边的 `assets` 文件夹就能离线看图。从「准备材料」开始，或直接点「读懂结果」看学分算例。查看指南无需登录。
 
@@ -69,17 +70,16 @@ npx skills@1.12.2 add https://github.com/Haoz-code/jxufe-credit-planner --skill 
 ### 3. 确认安装结果
 
 1. 在目标位置核对 `SKILL.md` 的名称为 `jxufe-credit-planner`，并确认 `assets/example.json`、`references/course-library.json` 和 `scripts/check_install.py` 同时存在。界面导入则看「已安装」和开关。只在下载目录或临时目录看到文件时，说明还差哪一步。
-2. 在**装好的技能目录**运行下面的命令。使用已有的 Python 3.10+，有指定 Conda 环境就用该环境。只有界面访问权时，在新对话选择技能，发送「检查安装，只用包内虚构数据」。无法执行脚本要如实说明。
-3. 核算通过后，提示学生新建对话并选中技能，发送「开始自查」。首次需要学生本人登录并提供脱敏材料。不要在安装阶段打开教务系统、搜索个人文件、收集登录信息或要求学生提供成绩。
+2. 学生想拿到试用文件时，在已安装目录运行下方命令。使用已有 Python 3.10+，有指定 Conda 环境就用该环境。把输出换成技能外的全新私有目录。不要让学生在终端输命令。仅能操作界面时，在新对话选择技能，发送「生成试用 Excel」。不要打开教务系统或要求学生提供真实资料。
+3. 打开生成的文件，确认有「学分总览」「课程明细」，虚构同学已获 12 分、已学 15 分，去重后 6 门。把实际文件作为附件交给学生。本机客户端也可给可打开的文件路径。只在远程环境写出了文件时，须明确能否下载。遇到不支持导出时给[首页示例](https://github.com/Haoz-code/jxufe-credit-planner#先看一份结果)，说明是预制示例。
+4. 引导学生另开对话，重新选择技能，发送「开始自查」。这样可以把个人资料和试用数据分开。
 
 ```sh
-python -B scripts/check_install.py
+python -B scripts/check_install.py --demo-out ../jxufe-trial
 ```
 
-虚构示例的「专业选修」要求 4 分，已学 3 分，下期新增 1 分。当前还差 1 分，未来通过并认定后预计差 0 分。核算过程无需访问网络。要验证内置 Excel 导出，可追加 `--excel`。它会在临时目录实际生成并检查两张工作表，结束后清理示例文件。
+只检查安装时，运行 `python -B scripts/check_install.py`。加 `--excel` 会生成再清理临时测试文件，`--demo-out` 才会保留 `jxufe-example.xlsx`。已存在同名文件时换一个新目录。退出码 0 表示所选检查通过，1 表示核算或安装检查未通过，2 表示未能导出或保存。
 
-- 退出码 `0` 表示所选检查通过。未加 `--excel` 时没有验证 Excel。
-- 退出码 `1` 表示核算检查失败，先核对文件是否完整、Python 版本是否合适。
-- 退出码 `2` 表示核算已通过，但内置 Excel 导出不可用。可以用助手已有的表格功能，也可以改用对话表格或离线网页。若助手已自带 `@oai/artifact-tool`，可让它使用自己的 Node.js 运行自检。必要时将当前进程的 `JXUFE_NODE_MODULES` 指向可信运行环境的 `node_modules` 绝对路径再试。无需把依赖复制进技能目录。
+双页 Excel 支持仅用 Python 标准库生成。能加载 `@oai/artifact-tool` 的 Node.js 环境会优先使用原有导出器。没有运行权限时请说明哪些步骤无法验证。不要用预制示例冒充新生成的个人报告。
 
 **最后只回复与当前用户有关的信息**，包括实际安装位置或待完成的导入动作、已验证的能力和下一步。客户端尚未发现技能时，提示刷新或新开会话。读取示例结果不能替代客户端已加载的证据。
