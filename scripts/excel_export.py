@@ -125,7 +125,7 @@ def views(d):
     added='本次新增' if st['baseline'] else '本期新增'
     heading='当前学分自查' if check else '学分变化对比'
     period=('截至 '+st['term']+' 学期' if st['term'] else '按所提供记录')+('   /   前瞻 '+st['next']+' 学期' if forward else '')
-    info=f"{d['year']} 级  {d['major']}   ·   {period}"+('   ·   '+st['date'] if st['date'] else '')
+    info=d['profile'] if d.get('earnedOnly') else f"{d['year']} 级  {d['major']}   ·   {period}"+('   ·   '+st['date'] if st['date'] else '')
     known=f"成绩已获 {d['total']:g} 分" if d['gradeSeen'] else '成绩待查'
     lead=known+f"    /    已学 {st['totals']['studied']['credits']:g} 分"+('（含修读中）' if st['seen'] else '（按现有记录）')
     electives=[m for m in ms if not m['required'] and not m.get('noTarget')]
@@ -192,7 +192,7 @@ def views(d):
     if any(r['module'] not in index for r in rr):notes.append('未标记的课保留在总数中，暂未分配到模块。请先核实「课程明细」顶部的课程。')
     if st['shared']:notes.append(st['shared']['note']+' '+(st['shared'].get('basis') or ''))
     if not d['gradeSeen']:notes.append('缺有效成绩，实得和实得差额待查。')
-    if not st['seen'] and not st['baseline']:notes.append('在学资料不完整，只统计有依据的记录。')
+    if not st['seen'] and not st['baseline'] and not d.get('earnedOnly'):notes.append('在学资料不完整，只统计有依据的记录。')
     if not d.get('statsOnly'):
         notes.append('当前还差按已获且确认计入的学分计算。横线表示未提供或不适用。' if check else '差额按通过并获认定估算。已学含修读中，下学期已选只作前瞻。')
     if d['rejected']:notes.append('待补原表。'+'、'.join(r['ref']+' '+r['reason'] for r in d['rejected'][:3]))

@@ -182,6 +182,12 @@ def explain(audit, focus='audit'):
         parts.extend([f"下期已选 {st['totals']['selectedNext']['credits']:g} 分",
                       f"去重新增 {st['totals']['newNext']['credits']:g} 分"])
     totals='    /    '.join(parts)
+    if audit.get('earnedOnly'):
+        blanks=sum(r['got'] is None for r in audit['rows'])
+        note=f'另有 {blanks} 门未列获得学分，未计入总分。' if blanks else ''
+        return dict(focus='audit',title='已获学分统计',totals=parts[0],
+                    counts=f"去重后 {audit['valid']} 门有学分。"+note,
+                    message='仅汇总有效成绩，不判断毕业要求。'+note,groups=groups,pending=None)
     captions={'本期通过后够':'在学通过后达标','下期通过后够':'下期通过后达标'}
     categories='    '.join(f'{captions.get(key,key)} {len(v)} 项' for key,v in groups.items() if v)
     counts=f'选修及限选 {total} 项    '+categories if total else ''

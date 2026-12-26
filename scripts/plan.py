@@ -48,8 +48,18 @@ def build(cfg,base):
     def many(key):
         v=cfg.get(key,[])
         return v if isinstance(v,list) else [v]
-    year=int(cfg['year']);major=cfg['major'].strip();campus=cfg.get('campus','').strip();semester=canonical_term(cfg.get('term',''))
-    if not major or not 1900<=year<=2099:raise ValueError('请核实入学年份、主修专业与方向')
+    # A transcript can establish the total without a cohort or a curriculum.
+    earned_only=cfg.get('earned_only') is True
+    if earned_only:
+        if (not many('grades') or set(cfg)-{'earned_only','grades','grade_total','grade_count','mode','focus'}
+                or cfg.get('mode','check') not in ('auto','check') or cfg.get('focus','audit')!='audit'):
+            raise ValueError('只查已获总分时只接收有效成绩。核对模块或选课请改用本人入学年和专业。')
+        year=None
+        major=''
+    else:
+        year=int(cfg['year']);major=cfg['major'].strip()
+        if not major or not 1900<=year<=2099:raise ValueError('请核实入学年份、主修专业与方向')
+    campus=cfg.get('campus','').strip();semester=canonical_term(cfg.get('term',''))
     active={canonical_term(x) for x in many('active_terms')} if 'active_terms' in cfg else {semester}
     active.update(canonical_term(cfg.get(k,'')) for k in ('study_term','next_term','term'))
     active.discard('')
@@ -98,7 +108,7 @@ def build(cfg,base):
             prev=mapping.get(k)
             if prev and (norm(prev[0])!=m or (len(prev)>2 and amount(prev[2])!=r['credit']) or (len(prev)>3 and namekey(prev[3])!=namekey(r['name']))):disputed.add(k)
             mapping[k]=[m,r['ref'],r['credit'],r['name']]
-    lib=catalog(path(cfg['library']) if cfg.get('library') else (REF/'course-library.json'),year)
+    lib={} if earned_only else catalog(path(cfg['library']) if cfg.get('library') else (REF/'course-library.json'),year)
     term_lib={canonical_term(term):catalog(path(f),year) for term,f in cfg.get('term_libraries',{}).items()}
     groups=collections.defaultdict(list);hist=[];issues=[]
     if stats_only:
@@ -109,6 +119,8 @@ def build(cfg,base):
                 r['role']=role
                 if role=='selection':r['got']=None
                 hist.append(r)
+    if earned_only and (rejected or not any(x['got'] is not None for x in hist)):
+        raise ValueError('请检查有效成绩的课程代码、课名、学分和右侧「获得学分」列，缺少的记录不能按零分计算。')
     mode,dropped=scope(cfg,hist,rejected)
     checking=mode=='check'
     cfg=dict(cfg,mode=mode)
@@ -154,6 +166,7 @@ def build(cfg,base):
         if k not in mapping:mapping[k]=[m,why,c,n]
         if k not in groups:groups[k].append(dict(id=k,name=n,credit=amount(c),got=None,term=semester,kind='',role='missing',ref=why,teacher='',section='',time='',module=''))
     def match(k,n,c,term=semester):
+        if earned_only:return '', '仅统计有效成绩，未核对毕业模块。',False
         if k in blocked:return '', '源表内存在未解决的课程字段冲突',True
         if k in disputed:return '', '个人方案存在多项归属、不同学分或模块与要求不一致',True
         if k in mapping:
@@ -234,6 +247,7 @@ def build(cfg,base):
             m,why,hold='必修课',(proof[1] if proof else '原表')+'标注必修，仅统计。',False
         elif proof and not override and k not in fixes and k not in cfg.get('pending',{}):
             m,why,hold='','必修计划与课程信息或其他归属有冲突，请核实。',True
+        if earned_only and not m:m='仅统计'
         names=present_names if protect else byname
         if len({(namekey(a['name']),a['credit']) for a in basis})>1 or len(names[namekey(n)])>1 or len({a['got'] for a in passed})>1:
             if not override:
@@ -243,7 +257,7 @@ def build(cfg,base):
             why+='。下期同码记录有差异，保留原修读依据，暂不另加分。'
             issues.append([n,'下期同码信息变化','请核对 '+nxt+' 学期的课程名、学分和适用目录。'])
         if k in uncertain_next:why+='。下期正选字段冲突，仅核对原记录。'
-        if k.startswith('16') and k not in cfg.get('recognized',{}):
+        if not earned_only and k.startswith('16') and k not in cfg.get('recognized',{}):
             hold=True;why+='。外校网课须核实共享上限与分配。'
         if k.startswith('15') and not m:why=why.rstrip('。')+'。校级慕课需对应课程依据。'
         if got is not None and got>c:
@@ -337,7 +351,7 @@ def build(cfg,base):
     if unknown:
         issues.insert(0,[f"未标记 {len(unknown)} 门",'建议核实教务','课程保留在原始总量，暂不分配给模块。核对本人年级及修读学期，提供课程代码、确认的模块及依据后重算。'])
     questions=[]
-    if unknown:
+    if unknown and not earned_only:
         questions.append(f'我是 {year} 级{major}学生。请问以下课程按我的培养方案分别归入哪个毕业模块，各能计多少学分？')
         for r in unknown:
             questions.append(f"{r['term']} 学期　{r['id']}　{r['name']}　{r['credit']:g} 学分")
@@ -359,6 +373,9 @@ def build(cfg,base):
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
         official=cfg.get('official',[]),asof=cfg.get('asof',''),sources=cfg.get('sources',[]),current=current,
         candidates=candidates,options=options,coverage=cfg.get('coverage','成绩覆盖范围待核'),limit=limit,advice=cfg.get('advice',[]))
+    if earned_only:
+        audit['earnedOnly']=True
+        audit['profile']='主修有效成绩'
     audit['overview']=explain(audit,cfg.get('focus','audit'))
     return audit
 

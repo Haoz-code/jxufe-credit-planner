@@ -82,7 +82,7 @@ const lead=overview?[overview.totals,overview.counts].filter(Boolean).join('\n')
 const head=checking?['毕业模块','要求','已获计入',overview?'在学或待分':'已学','当前还差','进度','课程与说明']:['毕业模块','要求',earlier,added,'已学',...(forward?['下期新增']:[]),forward?'预计还差':'学完还差','进度','课程与说明'];
 const widths=checking?[144,65,88,97,90,108,459]:[150,62,82,82,62,...(forward?[82]:[]),85,101,389];
 const letter=i=>String.fromCharCode(65+i),z=letter(head.length),state=letter(head.length-1),gap=letter(head.length-2);
-base(front,widths,end+12,'江财学分统计助手   /   '+title,d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
+base(front,widths,end+12,'江财学分统计助手   /   '+title,d.earnedOnly?d.profile:d.year+' 级  '+d.major+'     ·     '+label+stamp,lead,head);
 const heads=['所属模块','课程名称','学期',...(checking?['课面','已学']:[earlier,added]),'已获','实得计入','占要求','课程代码',...(forward?['下期新增']:[]),'状态与认定依据'];
 const width=[148,232,86,87,86,72,98,80,116,...(forward?[90]:[]),298],dz=letter(heads.length);
 const detailNote='每门课只列一次。占要求按实得计入学分计算。横线表示暂无成绩或暂不适用，待核课程保留原始学分。';
@@ -149,7 +149,8 @@ if(st.shared)info('外校网课    '+st.shared.note+(st.shared.basis?'  参考 '
 if(!d.gradeSeen)info('缺有效成绩，实得和实得差额待查。仅统计有修读依据的课程。',amber);
 if(!seen&&d.enrollment.codes&&!baseOld)info('本学期修读信息不全。只汇总有依据的部分，空缺不能视为未修。',amber);
 if(compare&&forward&&S.selectedNext.credits>S.newNext.credits)info('已去重    下期有 '+(S.selectedNext.codes-S.newNext.codes)+' 门课程已在「已学」中，保留原记录，新增学分只计算其余课程。');
-if(d.statsOnly)info(known+'。已学含修读中，下学期已选仅作前瞻。');
+if(d.earnedOnly)info('同一课程代码只计一次。请核对「课程明细」中的获得学分。');
+else if(d.statsOnly)info(known+'。已学含修读中，下学期已选仅作前瞻。');
 else if(checking)info('当前还差按已获且确认计入的学分计算。横线表示未提供或不适用。');
 else info(known+'。已学含修读中。'+(forward?'下期新增只作前瞻。':'')+'差额按课程通过并获认定估算，待核项目请查「课程明细」。');
 if(d.rejected.length)info('待补原表    '+d.rejected.slice(0,3).map(r=>r.ref+' '+r.reason).join('、'),pink);
