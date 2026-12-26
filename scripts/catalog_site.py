@@ -2,13 +2,53 @@
 import json,re
 from base64 import b64encode
 from collections import defaultdict
+from datetime import datetime,timedelta,timezone
 from pathlib import Path
-from ingest import load,sheets,catalog
+from ingest import load,sheets,catalog,cohort_title
 from online import RULES,title,agreement
 from plan import ROOT,REF,norm
 
 CAMPUSES=('蛟桥园','麦庐园','枫林园')
 DAYS='一二三四五六日'
+BEIJING=timezone(timedelta(hours=8))
+
+def latest_entry(instant=None):
+    """Newest selectable September intake in China, independent of device timezone."""
+    now=(instant or datetime.now(BEIJING)).astimezone(BEIJING)
+    return now.year-int(now.month<9)
+
+def source_years(tables):
+    """Use the sheet's declared entry years, not the workbook revision date."""
+    groups={}
+    labels={}
+    for label,rows in tables:
+        title=label+' '+''.join(map(str,rows[0] if rows else []))
+        if '各年级' in title or '所有年级' in title:
+            labels[label]='E'
+            continue
+        years=[y for y in range(2000,2100) if cohort_title(title,y)]
+        if not years:continue
+        if any(set(years).intersection(v) for v in groups.values()):
+            raise ValueError('Overlapping entry years in the campus catalog')
+        key={2021:'A',2024:'B'}.get(years[0],'Y'+str(years[0]))
+        groups[key]=years
+        labels[label]=key
+    if not groups:raise ValueError('Missing campus catalog entry years')
+    return groups,labels
+
+def cohort_rule(groups,year):
+    """A later intake can browse by reference only. Never use this in a personal audit."""
+    if year is None:return '',None
+    end=latest_entry()
+    if year>end:raise ValueError(f'该年级尚未入学。当前最晚可查 {end} 级，每年 9 月 1 日更新。')
+    known={y:key for key,years in groups.items() for y in years}
+    if year in known:return known[year],None
+    last=max(known)
+    return (known[last],last) if year>last else ('E',None)
+
+def directory():
+    html=(ROOT/'docs/index.html').read_text('utf8')
+    return json.loads(html.split('<script type="application/json" id="data">',1)[1].split('</script>',1)[0])
 
 def campus_name(value):
     text=value.strip().removesuffix('校区')
@@ -70,16 +110,20 @@ def index(library, timetable):
         record['s'][scope]=line
         if duplicate:record.setdefault('conflicts',[]).append(scope)
         if grouped:record['bundle']=True
-    for year,scope in [(2023,'A'),(2025,'B')]:
+    tables=list(sheets(library))
+    groups,labels=source_years(tables)
+    for scope,years in groups.items():
+        year=max(years)
         bank=catalog(library,year)
         for k,items in bank.items():
             for m,n,c,ref in items:
-                group='E' if '各年级' in ref else scope
+                group='E' if '各年级' in ref or '所有年级' in ref else scope
                 add(k,n,m,c,group,int(re.search(r'第(\d+)行',ref)[1]),len(items)>1)
     # Preserve the combined catalog row. Never infer an individual code/level pairing.
     notes=[]
-    for label,rs in sheets(library):
-        scope='A' if '2021' in label else 'B' if '2024' in label else 'E'
+    for label,rs in tables:
+        if label not in labels:continue
+        scope=labels[label]
         module=''
         for line,row in enumerate(rs,1):
             if len(row)<4:continue
@@ -93,7 +137,7 @@ def index(library, timetable):
     assert sum(r['t']=='尔雅' for r in entries)==91 and sum(r['t']=='智慧树' for r in entries)==71
     assert sum('A' in r['s'] for r in entries)==302 and sum('B' in r['s'] for r in entries)==304
     assert len(notes)==2
-    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,campuses=CAMPUSES)
+    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,campuses=CAMPUSES,cohorts=groups)
 
 def render(library,timetable):
     data=index(library,timetable)
@@ -105,13 +149,12 @@ def render(library,timetable):
     tpl=tpl.replace('__CAMPUS__',b64encode(art).decode('ascii'))
     return tpl.replace('__COURSES__',raw).strip()+'\n'
 
-def search(query='',year=None,module='',kind='',credit=None,only262=False,campus='',day=''):
+def search(query='',year=None,module='',kind='',credit=None,only262=False,campus='',day='',*,data=None):
     """Use only the small, pre-built public data block. No HTML execution or schedule scan."""
-    html=(ROOT/'docs/index.html').read_text('utf8')
-    courses=json.loads(html.split('<script type="application/json" id="data">',1)[1].split('</script>',1)[0])['courses']
-    group='A' if year and 2021<=year<=2023 else 'B' if year in (2024,2025) else 'E'
-    for r in courses:
-        if year and not ('E' in r['s'] or group in r['s']):continue
+    if data is None:data=directory()
+    group,reference=cohort_rule(data['cohorts'],year)
+    for r in data['courses']:
+        if year is not None and not ('E' in r['s'] or group in r['s']):continue
         if module and norm(module)!=r['m'] or kind and kind!=r['t']:continue
         if credit is not None and r['c']!=credit or only262 and not r['a']:continue
         if campus or day:
@@ -119,6 +162,8 @@ def search(query='',year=None,module='',kind='',credit=None,only262=False,campus
             if not sections:continue
             r=dict(r,sections=sections)
         if query and query.casefold() not in (r['id']+r['n']+r['t']).casefold():continue
+        if reference and 'E' not in r['s']:
+            r=dict(r,referenceYear=reference)
         yield r
 
 def main():
@@ -138,9 +183,19 @@ def main():
     if not a.build:
         if a.campus and not campus_name(a.campus):p.error('校区未收录，请选蛟桥园、麦庐园或枫林园。')
         if a.day and not re.fullmatch(r'(?:周|星期)?[一二三四五六日]',a.day):p.error('请填写周一至周日。')
-        rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus,a.day))
+        data=directory()
+        groups=data['cohorts']
+        try:
+            group,reference=cohort_rule(groups,a.year)
+            rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus,a.day,data=data))
+        except ValueError as exc:p.error(str(exc))
         start=12*max(0,a.page-1)
-        print(len(rows),'条记录，参考学分以本人教务为准。A 为 2021–2023 级，B 为 2024–2025 级，E 为各年级。')
+        names={k:'、'.join(map(str,v))+' 级校内表' for k,v in groups.items()}
+        names['E']='各年级外校表'
+        print(len(rows),'条记录，学分以本人教务为准。')
+        if reference and a.kind not in ('尔雅','智慧树'):
+            print(f'{a.year} 级校内课程暂参考 {names[group]}，不能直接用于个人学分认定。外校网课按各年级表查询。')
+        if latest_entry()>2026:print('262 为历史课表，班次仅供参考，请核对当期安排。')
         if a.campus or a.day or a.only262:
             print('262 校内公共任选课（按代码、班次分别去重，网课另查）')
             for site in [a.campus] if a.campus else CAMPUSES:
@@ -149,14 +204,15 @@ def main():
             if not a.campus:print('跨校区去重后共 %d 门、%d 个班'%totals(rows))
             print('课表 v4 仅供参考，余量及选课资格看教务。')
         for r in rows[start:start+12]:
-            refs='、'.join(k+' 第'+str(v)+'行' for k,v in r['s'].items())
+            refs='、'.join(names[k]+' 第'+str(v)+'行' for k,v in r['s'].items() if not group or k in (group,'E'))
+            if r.get('referenceYear'):refs='仅供参考 · '+refs
             print(r['id'],r['n'],r['m'],r['t'],r['c'],refs,'同码待核' if r.get('conflicts') else '')
             if r.get('restricted'):print('  课表含非公共任选班次，已排除这些班次。')
             if r.get('punctuation'):print('  课名全半角冒号不同，已按代码和规范课名对应。')
             if a.campus or a.day:
                 for b in r['sections']:
                     print(' ',b['site'],b['no']+'班','、'.join(b['times']) or '时间待核','课表行',*b['lines'])
-        if a.year and not 2021<=a.year<=2025:print('本年级只有适用各年级的外校表。')
+        if group=='E':print('本年级只有适用各年级的外校表。')
         return
     page=render((REF/'course-library.json'),REF/'262.json')
     out=ROOT/'docs/index.html'

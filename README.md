@@ -11,7 +11,7 @@
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和星期找课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-courses.html) |
+| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和星期找课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-courses.html) |
 | 📊 核对本人毕业进度 | [三步拿到 Excel](#三步查学分) · [看示例](#先看一份结果) · [从哪里截图](#教务操作) |
 
 [三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)
@@ -23,6 +23,10 @@
 想发给同学？点开图片就能保存　[项目概览图](./assets/readme/wechat-overview.webp)　·　[校区和星期筛选图解](./assets/readme/beginner-guide.webp)
 
 ## 在线查通识课
+
+**年级按入学年份选。** 每年北京时间 9 月 1 日自动开放新一级。比如 2026 年 9 月至 2027 年 8 月，最多能选 2026 级，2027 年 9 月再开放 2027 级。
+
+当前校内课程库写到 2025 级。2026 级可以先参考 2024–2025 级表，点课名能看来源。标有「各年级」的外校网课仍按外校表查。个人统计不会凭往届分类直接判定达标。年级选项随日期更新，课程库和课表随版本更新，离线使用请下载新版。
 
 **周三在麦庐园能上《创造学》吗？** [打开查询页](https://haoz-code.github.io/jxufe-credit-planner/)，选自己的入学年级，搜课名或代码。在「262 校内任选」里选蛟桥园、麦庐园或枫林园，再选星期。点课名看班次和课表行号，点星星收藏。
 
@@ -100,7 +104,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -123,7 +127,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -140,9 +144,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-credit-planner-v3.2.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-credit-planner-v3.2.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.2.1/jxufe-credit-planner-root-v3.2.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-v3.3.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-v3.3.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-credit-planner-root-v3.3.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到 `jxufe-credit-planner`，确认它已启用。回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 

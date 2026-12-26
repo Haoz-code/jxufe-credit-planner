@@ -1,5 +1,8 @@
 """Quick intake, teaching-record priority, and provenance. All students are fictional."""
 import unittest,io
+from datetime import datetime,timezone
+from unittest.mock import patch
+from catalog_site import latest_entry,cohort_rule,source_years
 from contextlib import redirect_stdout
 from catalog_site import search,render,totals,offerings,matching_sections,CAMPUSES
 from online import catalog_match
@@ -60,11 +63,37 @@ class Quick(unittest.TestCase):
         self.assertFalse(self.audit(f'261\t[{MOOC}]{SONG}\t1.5\t1.5')['creditDifferences'])
     def test_page_data(self):
         self.assertEqual(render((REF/'course-library.json'),REF/'262.json'),(ROOT/'docs/index.html').read_text('utf8'))
-        self.assertEqual([len(list(search(year=y))) for y in (None,2023,2024,2026)],[484,464,466,162])
+        self.assertEqual([len(list(search(year=y))) for y in (None,2023,2024,2020)],[484,464,466,162])
         self.assertEqual([x['m'] for x in search('创造学',2023)],['发展指导'])
         self.assertEqual([x['m'] for x in search('创造学',2024)],['哲学、思维与语言'])
         self.assertEqual(len(list(search(kind='尔雅'))),91)
         self.assertTrue(all(r['a'] and r['c']==1 for r in search(credit=1,only262=True)))
+    def test_intake_rollover(self):
+        for year in (2026,2027,2028):
+            for month,day,hour,expected in [(1,1,0,year-1),(7,1,12,year-1),
+                    (8,31,15,year-1),(8,31,16,year),(12,31,23,year)]:
+                self.assertEqual(latest_entry(datetime(year,month,day,hour,tzinfo=timezone.utc)),expected)
+    @patch('catalog_site.latest_entry',return_value=2026)
+    def test_reference_is_only_for_browsing(self,_):
+        rows=list(search(year=2026))
+        self.assertEqual(len(rows),466)
+        self.assertEqual(sum(r.get('referenceYear')==2025 for r in rows),304)
+        self.assertEqual(sum('E' in r['s'] and 'referenceYear' not in r for r in rows),162)
+        self.assertFalse(any('referenceYear' in r for r in search(year=2025)))
+        self.assertEqual(totals(rows,'麦庐园'),(82,195))
+        r,=search('创造学',year=2026,campus='麦庐',day='周三')
+        self.assertEqual((r['m'],len(r['sections'])),('哲学、思维与语言',3))
+        with self.assertRaisesRegex(ValueError,'2026'):
+            list(search(year=2027))
+        d=self.audit('261\t[1004505561]创造学\t1.5\t1.5',year=2026)
+        self.assertTrue(d['rows'][0]['hold'])
+    @patch('catalog_site.latest_entry',return_value=2028)
+    def test_new_sheet_replaces_reference(self,_):
+        groups,_=source_years([('2026年修订 适用2024-2025级',[]),('校内',[['适用2026级']]),('外校网课（适用各年级）',[])])
+        self.assertEqual(cohort_rule(groups,2026),('Y2026',None))
+        self.assertEqual(cohort_rule(groups,2027),('Y2026',2026))
+        self.assertEqual(cohort_rule(groups,2028),('Y2026',2026))
+        self.assertEqual(cohort_rule(groups,2023),('E',None))
     def test_campus_totals(self):
         rows=list(search())
         self.assertEqual(totals(rows),(99,467))
@@ -83,7 +112,7 @@ class Quick(unittest.TestCase):
         self.assertEqual(r['sections'][0]['lines'],[1135])
         self.assertEqual(list(search('创造学',campus='蛟桥',day='三')),[])
         self.assertFalse(list(search(campus='未收录校区')))
-        self.assertFalse(list(search(year=2026,campus='麦庐')))
+        self.assertFalse(list(search(year=2020,campus='麦庐')))
     def test_campus_restricted_and_online(self):
         for t in ['尔雅','智慧树','校级慕课']:
             self.assertFalse(list(search(campus='蛟桥',kind=t)))

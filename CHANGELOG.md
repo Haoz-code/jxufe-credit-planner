@@ -1,5 +1,12 @@
 # 更新记录
 
+## v3.3.0 · 2026-12-27
+
+- [在线查询](https://haoz-code.github.io/jxufe-credit-planner/)和[新版离线页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.3.0/jxufe-courses.html)每年北京时间 9 月 1 日开放新生年级。跨年、暑假和切换时区都不会提前开放。
+- 2026 级查校内课暂参考 2024–2025 级表，列表、详情和复制的内容均标明参考性质。外校网课按各年级表查询。个人统计仍需本人适用的依据。
+- 年级选项随日期更新，课程库和课表随版本更新。新学年查看 262 班次时会提示核对当期课表。
+- 概览图中小龙娘的手机改为查课和收藏画面，保留查课及安装二维码。
+
 ## v3.2.1 · 2026-12-27
 
 - 更新项目概览图和查课教程。扫码可直接打开[通识课查询页](https://haoz-code.github.io/jxufe-credit-planner/)或 GitHub 项目页。

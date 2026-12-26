@@ -179,6 +179,8 @@ dialog .flex{gap:18px;flex-wrap:wrap}
  .bar>.flex{min-width:0}.bar h2{font-size:15px}#reset{flex:none}.bar{gap:6px}
 }
 @media(max-width:375px){#campusTotal{display:block;margin:0}#sites button{font-size:12px}#sites button:first-child{padding:4px 6px}.period{gap:4px}.period small{font-size:10px}}
+.grade.ref{color:#864a0a;font-weight:600}
+.year-basis{font-size:13px;line-height:1.6;background:#fff2da;color:#79400d;padding:10px 13px;border-radius:9px;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -196,7 +198,7 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 <h1>通识课<span>查询</span></h1>
 <p class="lede">先选入学年级，再查课程归属。<span>实际学分以教务系统为准。</span></p>
 <div class="find">
-<label class="sel year"><select id="year" aria-label="入学年级"><option value="all">全部入学年级</option><option>2021 级</option><option>2022 级</option><option>2023 级</option><option>2024 级</option><option>2025 级</option><option value="other">其他年级</option></select><i data-icon="down"></i></label>
+<label class="sel year"><select id="year" aria-label="入学年级" aria-describedby="note"><option value="all">全部入学年级</option></select><i data-icon="down"></i></label>
 <i data-icon="search"></i><input id="q" aria-label="搜索课程名称或代码" placeholder="搜索课程名称或代码" autocomplete="off" maxlength="80"><button aria-label="清空搜索" id="clear" hidden><i data-icon="x"></i></button>
 </div></section>
 <section class="layout" id="results">
@@ -217,9 +219,9 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 <label class="sel"><select id="day" aria-label="上课星期"><option value="">不限星期</option></select><i data-icon="down"></i></label>
 </div>
 <div class="bar"><div class="flex" aria-live="polite"><h2 id="heading">全部课程</h2><span id="count"></span></div><button class="mini" id="reset"><i data-icon="reset"></i>重置筛选</button></div>
-<div id="note" hidden></div>
+<div id="note" aria-live="polite" hidden></div>
 <div id="more" hidden></div>
-<table aria-label="通识课程查询结果"><thead><tr><th>课程名称 / 代码</th><th>所属模块</th><th>授课类型</th><th>适用年级</th><th><button title="按参考学分排序" id="sort">学分 ↕</button></th><th>收藏</th></tr></thead><tbody id="rows"></tbody></table>
+<table aria-label="通识课程查询结果"><thead><tr><th>课程名称 / 代码</th><th>所属模块</th><th>授课类型</th><th id="gradeTitle">适用年级</th><th><button title="按参考学分排序" id="sort">学分 ↕</button></th><th>收藏</th></tr></thead><tbody id="rows"></tbody></table>
 <div id="empty" hidden><p></p><button class="tool solid">查看全部课程</button></div>
 <nav class="pager" aria-label="结果翻页"></nav>
 </section></section>
@@ -241,9 +243,64 @@ function icon(id){return '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24
 document.querySelectorAll('[data-icon]').forEach(x=>x.outerHTML=icon(x.dataset.icon));
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function role(m){const a=palette[mods.indexOf(m)];return 'style="--m:'+a[1]+';--bg:'+a[2]+'"'}
-function grade(x){return x.s.E?'各年级':x.s.A&&x.s.B?'2021–2025 级':x.s.A?'2021–2023 级':'2024–2025 级'}
-function scope(){const v=$('#year').value;return v=='all'?'':v=='other'?'E':parseInt(v)<=2023?'A':'B'}
+// Use the local academic calendar even when the viewer is in another time zone.
+// A workbook revision date is not a declaration of the entry years it covers.
+const yearMenu=$('#year'),sources=data.cohorts;
+const groupByYear=new Map(Object.entries(sources).flatMap(([k,ys])=>ys.map(y=>[y,k])));
+const firstEntry=Math.min(...groupByYear.keys()),lastCovered=Math.max(...groupByYear.keys());
+const chinaOffset=8*3600000;
+let lastEntry=0,refreshTimer;
+function intake(now=Date.now()){
+ const cn=new Date(now+chinaOffset);
+ return cn.getUTCFullYear()-(cn.getUTCMonth()<8?1:0)
+}
+function refreshYears(){
+ const ceiling=intake();
+ if(ceiling!==lastEntry){
+  const kept=yearMenu.value||'all';
+  lastEntry=ceiling;
+  yearMenu.replaceChildren(new Option('全部入学年级','all'));
+  for(let y=ceiling;y>=firstEntry;y--)yearMenu.add(new Option(y+' 级',String(y)));
+  yearMenu.add(new Option('更早年级','other'));
+  yearMenu.value=Array.from(yearMenu.options).some(o=>o.value===kept)?kept:'all';
+  view()
+ }
+ // Recheck on September 1 even if this tab stays open across the school year.
+ clearTimeout(refreshTimer);
+ const untilSeptember=Date.UTC(ceiling+1,8,1)-chinaOffset-Date.now();
+ refreshTimer=setTimeout(refreshYears,Math.max(1,Math.min(untilSeptember,86400000)))
+}
+function yearLabel(ys){
+ const ranges=[];
+ for(const y of [...ys].sort((a,b)=>a-b)){
+  const tail=ranges[ranges.length-1];
+  if(tail&&tail[1]+1===y)tail[1]=y;else ranges.push([y,y])
+ }
+ return ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join('、')+' 级'
+}
+function grade(x){
+ return x.s.E?'各年级':yearLabel(Object.keys(x.s).flatMap(k=>sources[k]))
+}
+function scope(){
+ const v=yearMenu.value;
+ if(v==='all')return '';
+ if(v==='other')return 'E';
+ return groupByYear.get(Math.min(+v,lastCovered))||'E'
+}
+function provisional(x){
+ return Number(yearMenu.value)>lastCovered&&(!x||!x.s.E)
+}
+function shownGrade(x){
+ return provisional(x)?yearMenu.value+' 级参考':grade(x)
+}
+function referenceNotice(){
+ return '本库中 '+yearMenu.value+' 级暂无专表，校内课暂参考 '+yearLabel(sources[scope()])+' 课程库，归属以本人培养方案为准。'
+}
+function termNotice(){
+ return lastEntry>2026?'班次来自 262 学期历史课表，请核对当期安排。':''
+}
 function norm(s){return s.normalize('NFKC').toLowerCase().replace(/[\s,，.、。—·:：()（）《》【】\[\]-]/g,'')}
+// Favorites identify a catalog entry and never depend on the selected intake.
 function key(x){return [x.id,x.n,x.m,grade(x)].join('|')}
 const favorite=new Set(),storageKey='jxufe-ge-favorites-v1';
 try{const v=JSON.parse(localStorage.getItem(storageKey)||'[]');list.forEach(x=>{if(Array.isArray(v)&&v.includes(key(x)))favorite.add(key(x))})}catch{}
@@ -309,6 +366,7 @@ function view(reset=true){
  if(reset)current=1;
  const y=scope(),c=$('#credits').value,q=norm($('#q').value);
  const hideSites=kind>1||y==='E';
+ $('#gradeTitle').textContent=provisional()&&kind<3?'年级说明':'适用年级';
  $('#campusPanel').hidden=hideSites;
  if(hideSites)clearSite();
  const term=termBox.checked=explicitTerm||scoped();
@@ -333,8 +391,10 @@ function view(reset=true){
  let notes=[];
  if(!y)notes.push('不同年级的课程归属可能不同。请选择入学年级，查看适用记录。');
  if(y=='E')notes.push('校内表暂未覆盖该年级，仅显示标注适用各年级的外校网课。');
- if(y=='B'&&category==1)notes.push('2024–2025 级表未单列发展指导，请按本人培养方案核实。');
- if(scoped())notes.push('只看 262 课表 v4 的校内公共任选班次。点课名查时间，余量和资格看教务。');
+ if(provisional()&&kind<3)notes.push(referenceNotice());
+ if(termNotice())notes.push(termNotice());
+ if(y&&y!=='E'&&category===1&&kind<3&&!list.some(x=>x.s[y]&&x.m===mods[1]))notes.push(yearLabel(sources[y])+' 表未单列发展指导，请查本人培养方案。');
+ if(scoped())notes.push(termNotice()?'仅看校内公共任选班次。':'只看 262 课表 v4 的校内公共任选班次。点课名查时间，余量和资格看教务。');
  else if(term)notes.push('262 课表 v4 有对应记录，含非任选课。请核对班次和选课资格。');
  if(kind>1)notes.push('网课单列，课表登记校区不代表线下上课地点。');
  if(kind>=3)notes.push('外校网课的共享上限和具体抵扣由学校认定。');
@@ -342,11 +402,11 @@ function view(reset=true){
  $('#note').hidden=!notes.length;$('#note').textContent=notes.join(' ');
  const specials=data.notes.filter(([s,n])=>(!y||s===y)&&(!category||category==1)&&(!kind||kind==1)&&!term&&!onlySaved&&!c&&(!q||norm(n).includes(q)));
  $('#more').hidden=!specials.length||(!category&&!q);
- $('#more').textContent='2021–2023 级另列 '+specials.map(([s,n,v])=>n+' '+v+' 分').join('、')+'。这两类未列单课代码，需核实当期获批清单。';
+ $('#more').textContent=specials.map(([s,n,v])=>yearLabel(sources[s])+'另列 '+n+' '+v+' 分').join('、')+'。未列单课代码，需核实当期获批清单。';
  $('#rows').innerHTML=items.slice((current-1)*pageSize,current*pageSize).map(x=>{
  const bad=x.conflicts&&(!y||x.conflicts.includes(y));
  const f=favorite.has(key(x));
- return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button>'+campusLine(x)+'</td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+grade(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
+ return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button>'+campusLine(x)+'</td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade'+(provisional(x)?' ref':'')+'">'+shownGrade(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
  }).join('');
  $('table').hidden=!size;$('#empty').hidden=!!size;
  const elsewhere=scoped()&&base.some(inModule);
@@ -367,9 +427,12 @@ async function copy(text){try{await navigator.clipboard.writeText(text);notify('
 }}
 function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;dialog.showModal();dialog.scrollTop=0}
 function show(x){
- const refs=Object.entries(x.s).map(([k,v])=>({A:'2021–2023 级校内表',B:'2024–2025 级校内表',E:'外校网课表'}[k])+' 第 '+v+' 行').join('、');
+ const selected=scope(),ref=provisional(x);
+ const refs=Object.entries(x.s).filter(([k])=>!selected||k===selected||k==='E')
+  .map(([k,v])=>(k==='E'?'外校网课表':yearLabel(sources[k])+'校内表')+' 第 '+v+' 行').join('、');
+ const basis=(ref?referenceNotice():'')+termNotice();
  const warn=[];
- if(x.conflicts)warn.push('2024–2025 级表中同一代码还对应其他课名，请同时核对名称并咨询教务。');
+ if(x.conflicts&&(!selected||x.conflicts.includes(selected)))warn.push('原表中同一代码还对应其他课名，请同时核对名称并咨询教务。');
  if(x.bundle)warn.push('原表合并列示多个代码，请核对具体课名和对应代码。');
  if(x.restricted)warn.push('课表包含非公共任选班次，未计入校区统计。请向教务核实能否选修。');
  if(x.punctuation)warn.push('原表课名的冒号全半角不同，已按相同代码和规范课名对应。');
@@ -377,11 +440,11 @@ function show(x){
  if(x.t!=='校内课')warn.push('网课的登记校区不代表线下上课地点。');
  if(x.t=='校级慕课')warn.push('核对当学期校内对应课程，避免重复选修。');
  if(x.s.E)warn.push('261、262 学期附件 3 提到外校网课共享 2 学分上限，具体适用范围与额度分配请向教务处核实。');
- const fields=[['课程代码',x.id],['所属模块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],['适用年级',grade(x)],['262 课表',x.a.length?'有对应记录，课表 '+x.a.join(' / ')+' 分':'未找到代码和课名同时匹配的记录'],['课程库来源',refs]];
- modal(x.n,'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+schedule(x)+'<p class="tips">'+warn.join('')+'学分以教务系统实际显示为准。分类按适用课程库展示，具体认定看本人培养方案。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
+ const fields=[['课程代码',x.id],['所属模块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],[ref?'查询年级':'适用年级',shownGrade(x)],['262 课表',x.a.length?'有对应记录，课表 '+x.a.join(' / ')+' 分':'未找到代码和课名同时匹配的记录'],['课程库来源',refs]];
+ modal(x.n,(basis?'<div class="year-basis">'+esc(basis)+'</div>':'')+'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+schedule(x)+'<p class="tips">'+warn.join('')+'学分以教务系统实际显示为准。分类按适用课程库展示，具体认定看本人培养方案。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
  const extra=sections(x).map(b=>classLabel(b)+' · '+timeLabel(b)+'（课表第 '+b.lines.join('、')+' 行）');
  const lines=extra.length?'\n262 课表 v4'+(scoped()?'（已筛选）':'')+'\n'+extra.join('\n'):'';
- $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+grade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+refs+lines+'\n'+warn.join('')+'实际学分及资格以教务系统为准。');
+ $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+shownGrade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+(basis?basis+'\n':'')+refs+lines+'\n'+warn.join('')+'实际学分及资格以教务系统为准。');
 }
 $('#rows').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -419,7 +482,10 @@ $('#download').onclick=()=>{
  const url=URL.createObjectURL(new Blob([original],{type:'text/html;charset=utf-8'})),a=document.createElement('a');
  a.href=url;a.download='江财通识课查询.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);notify('已请求保存，下载后用浏览器打开即可离线查课')
 };
-view();
+window.addEventListener('pageshow',refreshYears);
+window.addEventListener('focus',refreshYears);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshYears()});
+refreshYears();
 </script>
 </body>
 </html>
