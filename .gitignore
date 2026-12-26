@@ -11,6 +11,7 @@ __pycache__/
 *.png
 *.jpg
 *.webp
+!/assets/readme/wechat-overview.webp
 !/assets/readme/download-guide.webp
 !/assets/readme/portal-home.webp
 !/assets/readme/portal-requirements.webp

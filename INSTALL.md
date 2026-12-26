@@ -1,5 +1,7 @@
 # 把江财学分助手装到自己的电脑
 
+第一次从微信群点进来？可以先看[项目概览图](https://github.com/Haoz-code/jxufe-credit-planner/blob/main/assets/readme/wechat-overview.webp)。想先试用的话，把下面这段话发给助手，让它用示例课程生成 Excel，无需提供个人成绩。
+
 **电脑上的助手能操作本地文件时，复制下面一段发给它。** 只发网址时，助手可能会先介绍项目。加上「请安装」就能说明你希望它做什么。
 
 ```text
