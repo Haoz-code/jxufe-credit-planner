@@ -3,6 +3,9 @@
   "major": "示例专业（虚构）",
   "campus": "示例校区",
   "term": "示例下学期",
+  "study_term": "示例本学期",
+  "next_term": "示例下学期",
+  "study_empty": true,
   "active_terms": [
     "示例下学期"
   ],
@@ -36,8 +39,5 @@
       "assets",
       "所有标为 TEST 的记录均为虚构。"
     ]
-  ],
-  "study_term": "示例本学期",
-  "next_term": "示例下学期",
-  "study_empty": true
+  ]
 }

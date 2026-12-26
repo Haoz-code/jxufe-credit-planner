@@ -92,6 +92,12 @@ def screen(data,*,summary,current,skip,byname,match,compulsory,pairs,issues,seme
     order={x['module']:i for i,x in enumerate(summary)}
     stats=collections.Counter()
     used={}
+    # One teaching section may occupy several rows. A clash in any meeting blocks the section.
+    meetings=collections.defaultdict(dict)
+    for i,full,v,no,teacher,time,place,cat,cl in data:
+        code=re.match(r'^[\[【]([\w-]+)[\]】]',full.strip())
+        if code and no and place.strip()==campus:
+            meetings[code[1],str(no)][time or '时间待定']=None
     for i,full,v,no,teacher,time,place,cat,cl in data:
         stats['课表总行数']+=1
         code=re.match(r'^[\[【]([\w-]+)[\]】]\s*(.+)',full.strip())
@@ -106,6 +112,7 @@ def screen(data,*,summary,current,skip,byname,match,compulsory,pairs,issues,seme
         if k.startswith('16'):stats['外校额度需单核']+=1;continue
         if k in blocked or byname.get(namekey(n),set())&blocked:
             stats['已选、等价或已排除']+=1;continue
+        if no and (k,str(no)) in meetings:time='，'.join(meetings[k,str(no)])
         slots,complete,blocks=decode(time)
         clashes=[(x,held&slots) for x,held in slots_held if held&slots]
         if clashes:

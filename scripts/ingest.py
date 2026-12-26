@@ -1,5 +1,6 @@
 """Local readers. No HTTP, accounts, cookies or saved browser profiles."""
 from pathlib import Path
+from datetime import datetime,timedelta
 import csv,io,json,re,zipfile,posixpath,math,unicodedata
 import xml.etree.ElementTree as ET
 
@@ -14,23 +15,49 @@ def text(p):
         try:return b.decode(enc)
         except UnicodeError:pass
     raise ValueError('请转为 UTF-8 文本')
-def sheets(path):
+def display_date(number,use1904=False,has_clock=False):
+    n=float(number)
+    origin=datetime(1904,1,1) if use1904 else datetime(1899,12,30 if n>=60 else 31)
+    when=origin+timedelta(seconds=round(n*86400))
+    return when.strftime('%H:%M' if 0<=n<1 else '%Y-%m-%d %H:%M' if has_clock or n%1 else '%Y-%m-%d')
+def sheets(path, *, merged=False):
     p=Path(path)
     if p.suffix.lower()=='.xls':
         try: import xlrd
         except ImportError:raise ValueError('旧版 .xls 请用 Excel 另存为 .xlsx 或在本地安装 xlrd。内置 262 课表已有索引。')
-        b=xlrd.open_workbook(str(p))
-        for sh in b.sheets():yield sh.name,[sh.row_values(i) for i in range(sh.nrows)]
+        b=xlrd.open_workbook(str(p),formatting_info=merged)
+        for sh in b.sheets():
+            rows=[sh.row_values(i) for i in range(sh.nrows)]
+            if merged:
+                for i,r in enumerate(rows):
+                    for j,typ in enumerate(sh.row_types(i)):
+                        if typ==xlrd.XL_CELL_DATE:r[j]=display_date(r[j],b.datemode)
+                for i,j,a,z in sh.merged_cells:
+                    if z==a+1 and i<len(rows) and a<len(rows[i]):
+                        for ix in range(i+1,min(j,len(rows))):
+                            if a<len(rows[ix]):rows[ix][a]=rows[i][a]
+            yield sh.name,rows
     elif p.suffix.lower()=='.xlsx':
         with zipfile.ZipFile(p) as z:
             def xml(n):return ET.fromstring(z.read(n))
             def full(e):return ''.join(v.text or '' for v in e.findall('.//{*}t'))
             strings=[full(s) for s in xml('xl/sharedStrings.xml')] if 'xl/sharedStrings.xml' in z.namelist() else []
             rel={e.get('Id'):posixpath.normpath(posixpath.join('xl',e.get('Target'))).lstrip('/') for e in xml('xl/_rels/workbook.xml.rels')}
-            for sh in xml('xl/workbook.xml').findall('.//{*}sheet'):
+            book=xml('xl/workbook.xml')
+            dated={};base=book.find('{*}workbookPr')
+            is1904=base is not None and base.get('date1904') in ('1','true')
+            if merged and 'xl/styles.xml' in z.namelist():
+                styles=xml('xl/styles.xml')
+                fmts={int(n.get('numFmtId')):re.sub(r'"[^"]*"|\\.', '',n.get('formatCode','').lower()) for n in styles.findall('.//{*}numFmt')}
+                for j,xf in enumerate(styles.findall('.//{*}cellXfs/{*}xf')):
+                    k=int(xf.get('numFmtId',0));fmt=fmts.get(k,'')
+                    if 14<=k<=22 or 45<=k<=47 or re.search(r'[ydhs]',fmt):
+                        dated[j]=k in (18,19,20,21,22) or 'h' in fmt
+            for sh in book.findall('.//{*}sheet'):
                 target=rel[next(v for k,v in sh.attrib.items() if k.endswith('}id'))]
                 data=[]
-                for row in xml(target).findall('.//{*}sheetData/{*}row'):
+                sheet=xml(target)
+                for row in sheet.findall('.//{*}sheetData/{*}row'):
                     vals=[]
                     for c in row.findall('{*}c'):
                         col=0
@@ -38,10 +65,23 @@ def sheets(path):
                         if col>512:continue
                         vals.extend(['']*(col-len(vals)-1))
                         v=c.findtext('{*}v','')
+                        style=int(c.get('s','0'))
+                        if style in dated and c.get('t','n')=='n' and v:v=display_date(v,is1904,dated[style])
                         vals.append(strings[int(v)] if c.get('t')=='s' else full(c) if c.get('t')=='inlineStr' else v)
                     idx=int(row.get('r',len(data)+1))
                     if idx>100000:raise ValueError('请先移除超长空行')
                     data.extend([[]]*(idx-len(data)-1));data.append(vals)
+                if merged:
+                    for area in sheet.findall('.//{*}mergeCell'):
+                        m=re.fullmatch(r'([A-Z]+)(\d+):([A-Z]+)(\d+)',area.get('ref',''))
+                        if not m or m[1]!=m[3]:continue
+                        col=0
+                        for c in m[1]:col=26*col+ord(c)-64
+                        start=int(m[2])-1
+                        if not 0<=start<len(data) or not 1<=col<=len(data[start]):continue
+                        for j in range(start+1,min(int(m[4]),len(data))):
+                            if len(data[j])<col:data[j].extend(['']*(col-len(data[j])))
+                            data[j][col-1]=data[start][col-1]
                 yield sh.get('name'),data
     elif p.suffix.lower()=='.json':
         x=load(p)
@@ -164,23 +204,58 @@ def catalog(p,year):
                 result.setdefault(k,[]).append((mod,n,amount(c),f'{name} 第{i}行'))
     return result
 
-def schedule(p):
-    seen_header=False
-    for sn,rs in sheets(p):
-        h={}
+
+def term_marks(value):
+    text=re.sub(r'\s+','',unicodedata.normalize('NFKC',str(value))).replace('–','-')
+    tags={v.upper() for v in re.findall(r'(?<!\d)(\d\d[12sS])学期',text)}
+    for yr,period,unit in re.findall(r'20(\d\d)[-~—/至]20\d\d学年(?:第)?([一二12短])(学期|阶段)',text):
+        tags.add(yr+('S' if unit=='阶段' else {'一':'1','二':'2','1':'1','2':'2','短':'S'}[period]))
+    return tags
+
+def check_term(t,terms,source):
+    if t and terms and t not in terms:
+        raise ValueError(f'{source} 标注的学期是 {"/".join(sorted(terms))}，与查询的 {t} 不一致，未使用该材料')
+
+def schedule(p,semester='',*,query=False):
+    """Read a single revision. Never combine rows of other terms with the target term."""
+    seen_header=False;matched=False;skipped=False
+    check_term(semester,term_marks(Path(p).stem),Path(p).name)
+    for sn,rs in sheets(p,merged=True):
+        h={}; tags=term_marks(sn)
+        if re.fullmatch(r'\d\d[12Ss]',sn):tags.add(term(sn))
         for i,raw in enumerate(rs,1):
             r=list(map(plain,raw))
-            normalized=[re.sub(r'\s+','',v) for v in r]
-            if '学分' in normalized and ('课程' in normalized or '课程名称' in normalized):
-                h={k:j for j,k in enumerate(normalized) if k}
-                seen_header=True
+            norm=[re.sub(r'\s+','',unicodedata.normalize('NFKC',v)) for v in r]
+            title=('课程','课程名称','课程名','开课课程','课程(环节)','课程/环节')
+            credits=('学分','课程学分','课面学分')
+            timing=('上课时间地点','上课时间','上课时间及地点','上课时间/上课地点','时间地点','上课时间、地点','排课时间','上课时段','上课时间/地点','时间')
+            if any(k in norm for k in title) and (any(k in norm for k in credits) or (query and any(k in norm for k in timing))):
+                h={k:j for j,k in enumerate(norm) if k};seen_header=True
                 continue
-            if not h:continue
+            if not h:
+                if i<=8:tags.update(term_marks(' '.join(r)))
+                continue
             def col(*fields):return next((r[h[k]] for k in fields if k in h and h[k]<len(r) and r[h[k]]),'')
-            name=col('课程','课程名称')
-            code=re.sub(r'\.0$','',col('课程代码','课程编号','课程编码'))
-            if not name:continue
-            full=name if name.startswith(('[','【')) else '['+code+']'+name
+            name=col(*title)
+            if not name or name in ('合计','总计','备注','小计'):continue
+            rawterm=col('学期','学年学期','开课学期','学期代码')
+            actual=term(rawterm)
+            marks=term_marks(rawterm)
+            if re.fullmatch(r'\d\d[12S]',actual):marks.add(actual)
+            if semester and ((tags and semester not in tags) or (marks and semester not in marks)):
+                skipped=True
+                continue
+            if len(tags)>1 and not marks:raise ValueError(f'{sn} 第 {i} 行包含多学期，须明确课程所属学期')
+            if rawterm and semester and not marks and rawterm!=semester:
+                raise ValueError(f'{sn} 第 {i} 行学期格式待核，请补全年份和学期')
+            code=re.sub(r'\.0$','',col('课程代码','课程编号','课程编码','课号','代码'))
+            m=re.match(r'^[\[【]([\w-]+)[\]】]',name)
+            if m and code and m[1]!=code:raise ValueError(f'{sn} 第 {i} 行课程代码冲突')
+            full=name if m else '['+code+']'+name
             kinds='/'.join(filter(None,(col('课程类别一'),col('课程类别二'),col('课程类别'),col('课程性质'),col('修读性质'))))
-            yield [str(sn)+' '+str(i),full,col('学分'),col('上课班号','班号','上课班级代码','上课班级'),col('任课教师','教师','主讲教师姓名'),col('上课时间地点','上课时间','上课时间及地点','上课时间/上课地点'),col('校区','开课校区'),kinds,col('合班信息','行政班级')]
-    if not seen_header:raise ValueError('课表缺少课程和学分表头，请先核实版本和列名')
+            when=col(*timing)
+            when=' '.join(filter(None,[when or ' '.join(filter(None,[col('周次','上课周次'),col('星期','上课星期'),col('节次','上课节次')])),col('教室','上课地点','地点','上课教室')]))
+            matched=True
+            yield [str(sn)+' '+str(i),full,col(*credits),col('上课班号','班号','上课班级代码','教学班号','教学班编号','上课班级','教学班'),col('任课教师','教师','主讲教师姓名','授课教师','主讲教师'),when,col('校区','开课校区','上课校区','授课校区'),kinds,col('合班信息','行政班级','选课对象','面向专业','适用对象','限选范围','开课对象')]
+    if not seen_header:raise ValueError('课表缺少课程和学分或时间表头。若为选课时间安排，请按通知查询。')
+    if skipped and not matched:raise ValueError(f'没有与 {semester} 学期匹配的课表记录，未沿用其他学期')

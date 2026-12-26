@@ -31,11 +31,11 @@ tr.picked td{background:#ecf9f4}.scroll:focus-visible,button:focus-visible{outli
 <script type="application/json" id="data">___AUDIT___</script><script>
 'use strict';
 const $=s=>document.querySelector(s),d=JSON.parse($('#data').textContent),esc=s=>String(s??'—').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v])),num=n=>Number(n.toFixed(6)),pct=(a,b)=>b?num(100*a/b).toFixed(1)+'%':'—';
-const simulated=new Set, picked=new Set,expanded=new Set([Math.max(0,d.summary.findIndex(x=>x.future&&x.now))]);
-let tab=0,filter='',query='',scope='',search='',showPicked=false;
+const simulated=new Set, picked=new Set,expanded=new Set;
+let more=false,tab=0,filter='',query='',scope='',search='',showPicked=false;
 const unknown=d.rows.filter(r=>r.module==='未标记'),unresolved=d.unmarked.unresolved;
 const names=['模块与课程','历史参考','待核事项','补选模拟','修读记录','依据与联系','未标记 · '+unknown.length,'正选对照','冲突明细 · '+d.conflicts.length];
-const tabOrder=[0,6,7,2,3,8,4,5,1];
+const tabOrder=[0,6,3,8,7,2,4,5,1],primary=[0,6,3];
 $('#profile').textContent=d.profile+'　'+d.scope;
 $('#foot').textContent=d.coverage+'。本页离线运行，模拟仅保留在本窗口中，不会提交选课或更改 Excel。';
 const cell=(s,cls='')=>'<td class="'+cls+'">'+s+'</td>',ncell=s=>cell(esc(s),'num'),row=(arr,cls='')=>'<tr class="'+cls+'">'+arr.join('')+'</tr>';
@@ -62,12 +62,12 @@ function modules(){
  d.summary.map(calc).forEach((x,i)=>{
  if(filter==='gap'&&(!x.planGap||x.required)||filter==='hold'&&!x.possible)return;
  const ratio=Math.min(100,Math.round(x.now/x.target*100)),show=expanded.has(i);
- let tag=d.study.term?(x.required?badge('学校安排','future'):x.possible?badge('认定待核','warn'):!x.studyGap?badge(x.now>=x.target?'已达标':'已学够'):!d.study.seen?badge('待补本期','warn'):d.study.available&&!x.projectedGap?badge('下期已选够','future'):badge('待核实','warn')):x.required?badge('学校安排','future'):!d.enrollment.codes?badge('缺正选','warn'):x.possible?badge('认定待核','warn'):x.planGap?(unresolved?badge('先核实','warn'):badge('还需选课','miss')):badge('已选覆盖');
- html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),ncell(d.study.term?x.studied:(d.enrollment.codes?x.enrolled:'—')),ncell(d.study.term?(d.study.available?x.selectedNext:'—'):x.future),ncell(d.gradeSeen?x.now:'待查'),ncell(x.possible),ncell(x.required||!d.enrollment.codes?'—':x.possible?'待核':num(x.planGap)),cell('<b class="n">'+(d.gradeSeen?num(x.left):'待查')+'</b>','num'),cell(d.gradeSeen?'<span class="bar"><i style="width:'+ratio+'%"></i></span>'+ratio+'%':'待查','num'),cell(tag)],'expand')+(show?detail(x):'')
+ let tag=d.study.term?(x.required?badge('学校安排','future'):x.possible?badge('认定待核','warn'):!x.studyGap?badge(x.now>=x.target?'已达标':'已学够'):!d.study.seen?badge('待补本期','warn'):d.study.available&&!x.projectedGap?badge('下期已选够','future'):!d.study.available||unresolved?badge('待核实','warn'):badge('需补选','miss')):x.required?badge('学校安排','future'):!d.enrollment.codes?badge('缺正选','warn'):x.possible?badge('认定待核','warn'):x.planGap?(unresolved?badge('先核实','warn'):badge('还需选课','miss')):badge('已选覆盖');
+ html+=row([cell('<button class="module" data-i="'+i+'" aria-expanded="'+show+'">'+(show?'−':'＋')+'　'+esc(x.module)+'</button>'),ncell(x.target),ncell(d.study.term?x.studied:(d.enrollment.codes?x.enrolled:'—')),ncell(d.study.term?(d.study.available?x.selectedNext:'—'):x.future),ncell(d.gradeSeen?x.now:'待查'),ncell(x.possible),ncell(x.now>=x.target?0:!d.enrollment.codes||!d.study.seen?'—':x.possible||(!x.required&&unresolved&&x.planGap)?'待核':!d.study.available&&x.planGap?'—':num(x.planGap)),cell('<b class="n">'+(d.gradeSeen?num(x.left):'待查')+'</b>','num'),cell(d.gradeSeen?'<span class="bar"><i style="width:'+ratio+'%"></i></span>'+ratio+'%':'待查','num'),cell(tag)],'expand')+(show?detail(x):'')
  });
  if(unknown.length&&!filter)html+=row([cell('<button class="jump" data-tab="6">↗　未标记 · '+unknown.length+' 门</button>'),ncell('—'),ncell(d.study.term?unknown.reduce((v,r)=>v+r.studied,0):d.unmarked.enrolled),ncell(d.study.available?unknown.reduce((v,r)=>v+r.selectedNext,0):'—'),ncell(0),ncell('—'),ncell('—'),ncell('—'),ncell('—'),cell(badge('建议核实教务','warn'))],'unknown');
- return art('每个模块由哪些课组成？',d.study.brief+'。点击模块查看课程和占比。模拟只改变实得差额。',
- (d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配或模拟 '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+'<div class="tool">'+[['','全部'],['gap','需核实或补选'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(['模块','#要求',d.study.term?'#已学':'#历次正选',d.study.term?'#已选':'#未获分正选','#成绩已计','#待核','#账面差额','#模拟实得差','#实得进度','选课判断'],html)+'<div class="note">各项按课程可定位部分计算，不能将模块缺口相加。选课依据为正选记录。已选和实得分开统计，历史审核仅供参考。</div>')
+ return art('每个模块由哪些课组成？','点击模块查看逐门学分。勾选课程可以模拟通过后的结果。',
+ (d.limit!=null?'<div class="summaryline" id="cap">外校网课参考上限　已分配或模拟 '+externalUsed()+' / '+num(d.limit)+' 分。多个模块共用此上限。</div>':'')+'<div class="tool">'+[['','全部'],['gap','需核实或补选'],['hold','认定待核']].map(([k,n])=>'<button data-filter="'+k+'" class="'+(filter===k?'on':'')+'">'+n+'</button>').join('')+'<button id="expand">'+(expanded.size===d.summary.length?'全部收起':'全部展开')+'</button></div>'+table(['模块','#要求',d.study.term?'#已学':'#历次正选',d.study.term?'#下学期已选':'#未获分正选','#成绩已计','#待核','#预计还差','#模拟实得差','#实得进度','选课判断'],html)+'<div class="note">各项按课程可定位部分计算，不能将模块缺口相加。选课依据为正选记录。已选和实得分开统计，历史审核仅供参考。</div>')
 }
 function overlap(a,b){
  if(a[2]!==b[2]||a[3]>b[4]||a[4]<b[3])return false;
@@ -116,7 +116,7 @@ function overlaps(){
 function render(){
  let sim=d.summary.map(calc).reduce((s,x)=>s+x.add,0);
  $('#stats').innerHTML=(d.study.term?box('已学（含本期）',d.study.totals.studied.credits,'含有成绩和本学期修读的课')+box('已选（下学期）',d.study.available?d.study.totals.selectedNext.credits:'待补','前瞻，不提前算实得'):box('正选去重门数',d.enrollment.codes||'待提供',d.enrollment.records+' 条正选记录')+box('已选课面学分',d.enrollment.codes?d.enrollment.credits:'待提供','含选中后尚未出分的课程'))+box('成绩单实得',d.gradeSeen?d.total:'待查',d.valid+' 门已获分，独立核算')+box('模拟增加',num(sim),'含超出门槛的学分');
- $('#tabs').innerHTML=tabOrder.map(i=>'<button aria-pressed="'+(tab===i)+'" class="'+(tab===i?'on':'')+'" data-tab="'+i+'">'+esc(names[i])+'</button>').join('');
+ $('#tabs').innerHTML=(more?tabOrder:primary).map(i=>'<button aria-pressed="'+(tab===i)+'" class="'+(tab===i?'on':'')+'" data-tab="'+i+'">'+esc(names[i])+'</button>').join('')+'<button id="extraTabs" aria-expanded="'+more+'">'+(more?'收起':'更多核对')+'</button>';
  let first=d.issues[0];$('#status').textContent=unknown.length?'未标记 '+unknown.length+' 门，实得 '+d.unmarked.earned+' 分。保留原始总数，暂不计入模块。请在“未标记”中核实归属，再决定是否补选。':first?first.join('　'):'';
  if(d.rejected.length)$('#status').textContent='有 '+d.rejected.length+' 条关键字段不完整，暂未计入。请查“未标记”末尾的待补原始行。';
  else if(!d.enrollment.codes)$('#status').textContent='暂缺有效正选，先查看成绩。补齐正选后才能判断补选。';
@@ -125,7 +125,7 @@ function render(){
  if(!tab)html=modules();
  if(tab===7)html=ledger();
  if(tab===8)html=overlaps();
- if(tab===6)html=art('未标记课程','旧课、新课或慕课没有找到适用于本人年级的对应记录，或课程信息有冲突。已选学分与实得学分照常保留，不抵扣任何模块。',plainTable(['课程代码','课程名称','学期','课面','实得','未标记原因'],unknown.map(r=>[r.id,r.name,r.term,r.credit,r.got,r.why])))+(unknown.length?art('如何补充归属？','先看主控 → 培养方案 → 理论课程或实践环节。查不到时，请向学院教务办核实修读学期、模块及可计学分。','<p>核实后可以填 Excel 的“未标记”黄色栏，或直接把下面的内容补充完整，发给助手重算。只更新本人的数据。没有结论的课程继续留空。</p>'+unknown.map(r=>'<p class="note">'+esc(r.id)+'　'+esc(r.name)+'（'+esc(r.term)+' 学期）归入 ____，依据 ____。如有限额请注明。</p>').join('')):'');
+ if(tab===6)html=art('未标记课程','旧课、新课或慕课没有找到适用于本人年级的对应记录，或课程信息有冲突。已选学分与实得学分照常保留，不抵扣任何模块。',plainTable(['课程代码','课程名称','学期','课面','实得','未标记原因'],unknown.map(r=>[r.id,r.name,r.term,r.credit,r.got,r.why])))+(unknown.length?art('如何补充归属？','先看主控 → 培养方案 → 理论课程或实践环节。查不到时，请向学院教务办核实修读学期、模块及可计学分。','<p>核实后可以填完整复核版 Excel 的“未标记”黄色栏，或直接把下面的内容补充完整，发给助手重算。只更新本人的数据。没有结论的课程继续留空。</p>'+unknown.map(r=>'<p class="note">'+esc(r.id)+'　'+esc(r.name)+'（'+esc(r.term)+' 学期）归入 ____，依据 ____。如有限额请注明。</p>').join('')):'');
  if(tab===6&&d.questions.length)html+=art('给学院教务办的咨询内容','可复制所需文字。请自行核对后再发送。',d.questions.map(x=>'<p class="'+(x.startsWith('我是 ')?'note':'')+'">'+esc(x)+'</p>').join(''));
  if(tab===6&&d.rejected.length)html+=art('资料待补','以下行尚未计算。补齐原始记录后再重算，无须猜测代码。',plainTable(['课程代码','课程','学期','课面学分','原始位置','原因'],d.rejected.map(x=>[x.id||'缺代码',x.name,x.term,x.credit,x.ref,x.reason])));
  if(tab===1)html=art('毕业审核记录 '+d.asof,'仅保留当时数据，可能滞后，不用于当前选课和缺口判断。',table(['项目','#应修','#实修','说明'],d.official.map(([m,x,y,z])=>row([cell(esc(m)),ncell(x),ncell(y),cell(esc(z),'wrap')])).join('')));
@@ -138,8 +138,15 @@ function render(){
   const parent=document.querySelector('#app article>.scroll');
   if(parent){
    parent.classList.add('matrix');
-   const captions=['','要求',d.study.term?'已学':'历次正选',d.study.term?'已选':'未获分正选','成绩已计','待核','账面差额','模拟实得差','实得进度',''];
+   const captions=['','要求',d.study.term?'已学':'历次正选',d.study.term?'下学期已选':'未获分正选','成绩已计','待核','预计还差','模拟实得差','实得进度',''];
    parent.querySelectorAll('tr.expand').forEach(tr=>[...tr.cells].forEach((c,i)=>{if(captions[i])c.dataset.caption=captions[i]}));
+   if(!more){
+    const hide=simulated.size||picked.size?[8,5,4]:[8,7,5,4];
+    for(const tr of parent.querySelector('table').rows){
+      if(tr.cells.length===1)tr.cells[0].colSpan=10-hide.length;
+      else for(const col of hide)tr.deleteCell(col);
+    }
+   }
   }
  }
  const activeTab=$('#tabs [aria-pressed="true"]');
@@ -149,12 +156,13 @@ function render(){
 }
 document.addEventListener('click',ev=>{
  let b=ev.target.closest('button');if(!b)return;let z=b.dataset;
- if(z.tab!=null)tab=+z.tab;
+ if(z.tab!=null){tab=+z.tab;if(!primary.includes(tab))more=true}
+ if(b.id==='extraTabs'){more=!more;if(!more&&!primary.includes(tab))tab=0}
  if(z.remove!=null)picked.delete(+z.remove);
  if(z.i!=null){let i=+z.i;expanded.has(i)?expanded.delete(i):expanded.add(i)}
  if(z.filter!=null)filter=z.filter;
  if(b.id==='expand'){if(expanded.size===d.summary.length)expanded.clear();else d.summary.forEach((x,i)=>expanded.add(i))}
- if(b.id==='reset'){picked.clear();simulated.clear();filter=scope=query=search='';showPicked=false;tab=0;expanded.clear();expanded.add(Math.max(0,d.summary.findIndex(x=>x.future&&x.now)))}
+ if(b.id==='reset'){picked.clear();simulated.clear();filter=scope=query=search='';showPicked=false;tab=0;expanded.clear();more=false}
  render()
 });
 document.addEventListener('change',ev=>{

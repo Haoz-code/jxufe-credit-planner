@@ -241,7 +241,10 @@ def build(cfg,base):
         if cfg.get('schedule_term') and canonical_term(cfg['schedule_term'])!=semester:
             issues.append(['排课','课表学期不符','没有使用其他学期的班次，请核实课表文件与学期。'])
         elif cfg.get('schedule'):
-            data=list(schedule(path(cfg['schedule'])))
+            try:data=list(schedule(path(cfg['schedule']),semester))
+            except ValueError as error:
+                issues.append(['排课','课表未采用',str(error)])
+                data=[]
         elif semester=='262':data=load(REF/'262.json')
     doubtful=any(r['role']=='selection' and r['term'] in ('',semester) for r in rejected)
     doubtful=doubtful or any(term==semester for term,k in ambiguous)
@@ -264,7 +267,7 @@ def build(cfg,base):
             questions.append(f"{r['term']} 学期　{r['id']}　{r['name']}　{r['credit']:g} 学分　课程库列为{r['module']}")
     if len(good) and not semester:
         issues.append(['目标学期未指定','仅作统计','未核实学期，不能筛选当期课程与时间。'])
-    return dict(study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
+    return dict(scheduleSource=Path(cfg['schedule']).name if cfg.get('schedule') and data else '262.json' if data else '',study=study,questions=questions,ledger=ledger,gradeSeen=grade_seen,operations=operation_counts,screening=screening,
         rejected=rejected,conflicts=conflicts,externalUsed=budget,profile=f'{year}级 {major}   {campus}   {semester}',scope=cfg.get('scope','已提供的毕业要求'),semester=semester,
         summary=summary,enrollment=enrollment,rows=rows,history=hist,valid=valid,total=earned_total,issues=issues+cfg.get('alerts',[]),unmarked=unmarked,year=year,major=major,
         official=cfg.get('official',[]),asof=cfg.get('asof',''),sources=cfg.get('sources',[]),current=current,
