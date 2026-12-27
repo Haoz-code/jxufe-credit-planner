@@ -8,13 +8,13 @@
 
 ## 项目简介
 
-**这门课算哪类？周三在我的校区有课吗？离毕业还差几分？**
+**这门课算哪个板块？有几分？离毕业还差几分？**
 
 江财学分通是江西财经大学同学为本科生做的免费开源工具。查通识课，打开网页就能用。想核对毕业进度，把毕业要求、成绩和选课记录发给支持运行 Skill 和生成文件的 AI 助手，就能拿到一份分模块统计的 Excel。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和星期找课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-courses.html) |
+| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按类型和板块查课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-courses.html) |
 | 📊 核对本人毕业进度 | [三步拿到 Excel](#三步查学分) · [看示例](#先看一份结果) · [从哪里截图](#教务操作) |
 
 ## 江财学分通能帮你做什么
@@ -22,7 +22,7 @@
 | 功能 | 你能看到什么 |
 | --- | --- |
 | **通识课查询** | 输入课名或代码，看所属模块、参考学分和适用年级。校级慕课、尔雅、智慧树都能查，支持收藏和离线使用。 |
-| **选课参考** | 按校区和星期筛选校内班次，看上课周次和节次。发来当期课表和自己的上课时段，还能让 AI 帮你查冲突。 |
+| **选课参考** | 先看还缺哪个板块，再筛选校内课、校级慕课、尔雅或智慧树。要核对当期安排，把当期课表单独发给 AI。 |
 | **学分统计** | 同一门课的重复记录只算一次。已获、在学或待分、下期已选分开列，点开「课程明细」能看每门课计入了几分。 |
 | **毕业要求核对** | 逐项看哪些已达标、哪些还差几分，预估在学及下期课程通过后的进度。归属不明确的课单列，方便找教务核实。 |
 | **新手引导** | 发「新手引导」，跟着提示找教务页面。截图、粘贴表格或上传文件都可以，常见网课可直接查内置课程库。 |
@@ -32,25 +32,26 @@
 [三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)
 
 <p align="center">
-  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分通，通识课查询与毕业学分统计助手。在线查通识课，按校区和星期看班次。用 AI 导出学分总览和课程明细。图中两个二维码分别打开查询页和 GitHub 项目页。"></a>
+  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分通，通识课查询与毕业学分统计助手。在线查通识课，按入学年级查所属板块和参考学分。用 AI 导出学分总览和课程明细。图中两个二维码分别打开查询页和 GitHub 项目页。"></a>
 </p>
 
-想发给同学？点开图片就能保存　[项目概览图](./assets/readme/wechat-overview.webp)　·　[校区和星期筛选图解](./assets/readme/beginner-guide.webp)
+想发给同学？点开图片就能保存　[项目概览图](./assets/readme/wechat-overview.webp)　·　[按年级查课程板块图解](./assets/readme/beginner-guide.webp)
 
 ## 在线查通识课
 
-**年级按入学年份选。** 每年北京时间 9 月 1 日自动开放新一级。比如 2026 年 9 月至 2027 年 8 月，最多能选 2026 级，2027 年 9 月再开放 2027 级。
+[打开查询页](https://haoz-code.github.io/jxufe-credit-planner/)，选**入学年级**，再搜课名或代码。可以直接点「校内课」「校级慕课」「尔雅」「智慧树」，再按所属板块或参考学分筛选。点课名看课程库原表和行号，点星星收藏。
 
-当前校内课程库写到 2025 级。2026 级可以先参考 2024–2025 级表，点课名能看来源。标有「各年级」的外校网课仍按外校表查。个人统计不会凭往届分类直接判定达标。年级选项随日期更新，课程库和课表随版本更新，离线使用请下载新版。
+> **小贴士**　所属板块按学校通识课程库标注。学分仅供参考，实际学分以教务处公布为准。个人统计优先使用本人教务记录中的学分。
 
-**周三在麦庐园能上《创造学》吗？** [打开查询页](https://haoz-code.github.io/jxufe-credit-planner/)，选自己的入学年级，搜课名或代码。在「262 校内任选」里选蛟桥园、麦庐园或枫林园，再选星期。点课名看班次和课表行号，点星星收藏。
+**为什么同一门课会有两个板块？** 以《创造学》（1004505561）为例。2021–2023 级表列在「发展指导」，2024–2025 级表列在「哲学、思维与语言」。两张表的参考学分都是 1.5 分。选择自己的入学年级后，就能看到对应的记录。
 
 <p align="center">
-  <a href="./assets/readme/beginner-guide.webp"><img src="./assets/readme/beginner-guide.webp" width="500" alt="江财学分通按校区和星期查课示例。2023 级选择麦庐园、周三，点《创造学》。262 学期第 1 至 12 周，019 和 029 班上第 1 至 2 节，020 班上第 3 至 4 节。"></a>
+  <a href="./assets/readme/beginner-guide.webp"><img src="./assets/readme/beginner-guide.webp" width="500" alt="江财学分通查课示例。选择 2026 级，搜《创造学》，选择校内课，查看所属板块、参考学分和原表依据。"></a>
 </p>
 
-- **只想看课程归属**　取消校区和星期限制，按模块、授课类型或学分筛选。查网课直接点「校级慕课」「尔雅」或「智慧树」。
-- **校区旁的数字怎么算**　只统计 262 课表 v4 中匹配的校内公共任选课。同一门课跨校区只算一门，班次分开统计。选课资格、余量、实际安排和学分以本人教务系统为准。
+- **2026 级怎么看**　默认列表也显示「2026 级参考」。当前收录的校内表写到 2025 级，2026 级可以先参考 2024–2025 级表。校级慕课同样按校内表查。标明适用各年级的外校网课包含 2026 级。个人统计不会仅凭往届分类判定达标。
+- **年级怎么更新**　每年北京时间 9 月 1 日自动开放新一级。课程库随版本更新，离线使用请下载新版。
+- **这学期开不开**　排课每学期都可能变化，课程库只说明课程归属和参考学分。开课安排以当期教务通知为准。想查时间或撞课，可以把当期课表发给 AI 助手。
 - **网页打不开**　让同学在网页点「保存离线版」，把 HTML 发给你。用浏览器打开，聊天软件预览可能不支持交互。安装包里的 `docs/index.html` 也能单独用。换设备或换文件前请记下收藏的课程代码。
 
 查询页不接收个人成绩，不加载外部资源。想看自己还差几分，点网页顶部的「学分统计」（手机上是「查学分」），复制请求发给自己电脑上的 AI 助手。也可以按下面三步操作。
@@ -119,7 +120,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -142,7 +143,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -159,9 +160,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-v3.4.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-v3.4.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.4.0/jxufe-credit-planner-root-v3.4.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-credit-planner-v3.5.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-credit-planner-v3.5.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.0/jxufe-credit-planner-root-v3.5.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到「江财学分通」。有些助手会显示安装标识 `jxufe-credit-planner`，两者是同一个技能。确认它已启用，回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 

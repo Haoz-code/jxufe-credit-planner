@@ -62,7 +62,7 @@ class Quick(unittest.TestCase):
         self.assertIn('教务 2 分',txt)
         self.assertFalse(self.audit(f'261\t[{MOOC}]{SONG}\t1.5\t1.5')['creditDifferences'])
     def test_page_data(self):
-        self.assertEqual(render((REF/'course-library.json'),REF/'262.json'),(ROOT/'docs/index.html').read_text('utf8'))
+        self.assertEqual(render((REF/'course-library.json')),(ROOT/'docs/index.html').read_text('utf8'))
         self.assertEqual([len(list(search(year=y))) for y in (None,2023,2024,2020)],[484,464,466,162])
         self.assertEqual([x['m'] for x in search('创造学',2023)],['发展指导'])
         self.assertEqual([x['m'] for x in search('创造学',2024)],['哲学、思维与语言'])
@@ -80,7 +80,7 @@ class Quick(unittest.TestCase):
         self.assertEqual(sum(r.get('referenceYear')==2025 for r in rows),304)
         self.assertEqual(sum('E' in r['s'] and 'referenceYear' not in r for r in rows),162)
         self.assertFalse(any('referenceYear' in r for r in search(year=2025)))
-        self.assertEqual(totals(rows,'麦庐园'),(82,195))
+        self.assertEqual(totals(search(year=2026,only262=True),'麦庐园'),(82,195))
         r,=search('创造学',year=2026,campus='麦庐',day='周三')
         self.assertEqual((r['m'],len(r['sections'])),('哲学、思维与语言',3))
         with self.assertRaisesRegex(ValueError,'2026'):
@@ -94,17 +94,30 @@ class Quick(unittest.TestCase):
         self.assertEqual(cohort_rule(groups,2027),('Y2026',2026))
         self.assertEqual(cohort_rule(groups,2028),('Y2026',2026))
         self.assertEqual(cohort_rule(groups,2023),('E',None))
+    @patch('catalog_site.load',side_effect=AssertionError('term data read in catalog'))
+    def test_independent_catalog(self,_):
+        from catalog_site import directory
+        data=directory()
+        self.assertNotIn('campuses',data)
+        self.assertTrue(all(set(x)<={'id','n','m','c','t','s','conflicts','bundle'} for x in data['courses']))
+        types=['校内课','校级慕课','尔雅','智慧树']
+        self.assertEqual([len(list(search(kind=t))) for t in types],[310,12,91,71])
+        page=(ROOT/'docs/index.html').read_text('utf8')
+        for label in ('星期','仅看 262','上课校区','campusPanel','termBox','class-list','课表行'):
+            self.assertNotIn(label,page)
+        for label in ('实际学分以教务处公布为准','所属板块','参考学分','referenceYears','gradeInfo'):
+            self.assertIn(label,page)
     def test_campus_totals(self):
-        rows=list(search())
+        rows=list(search(only262=True))
         self.assertEqual(totals(rows),(99,467))
         self.assertEqual([totals(rows,c) for c in CAMPUSES],[(84,224),(82,195),(33,48)])
-        cohort=list(search(year=2023))
+        cohort=list(search(year=2023,only262=True))
         self.assertEqual(totals(cohort),(97,463))
         self.assertEqual([totals(cohort,c) for c in CAMPUSES],[(82,222),(80,193),(33,48)])
         self.assertEqual(totals(search(year=2024,campus='麦庐园校区')),(82,195))
         self.assertEqual(totals(search(year=2023,campus='麦庐',day='周三')),(11,16))
     def test_campus_scope(self):
-        self.assertEqual(totals(search('创造学')),(1,39))
+        self.assertEqual(totals(search('创造学',only262=True)),(1,39))
         self.assertEqual(totals(search('创造学',campus='枫林园',day='星期二')),(1,3))
         r,=search('创造学',year=2023,campus='麦庐',day='周三')
         self.assertEqual([s['no'] for s in r['sections']],['019','020','029'])

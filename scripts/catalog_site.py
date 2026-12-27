@@ -88,25 +88,32 @@ def totals(rows,campus='',day=''):
     groups={(r['id'],b['site'],b['no']) for r in rows for b in matching_sections(r,campus,day)}
     return len({key[0] for key in groups}),len(groups)
 
-def index(library, timetable):
+def historical_rows(courses):
+    """Load the archived term only for an explicit timetable request, never in the site."""
     classes=defaultdict(list)
-    for row in load(timetable):
+    for row in load(REF/'262.json'):
         match=re.match(r'^\[(\d+)\]\s*(.+)$',row[1].strip())
         if match:classes[match[1]].append((match[2],row))
+    for item in courses:
+        k,n,via=item['id'],item['n'],item['t']
+        hits=[row for nm,row in classes[k] if schedule_title(k,n,nm)]
+        amounts=sorted({float(row[2]) for row in hits})
+        record=dict(item,a=amounts)
+        if hits and via=='校内课':
+            record['sections']=offerings(hits)
+            if any(r[7].strip()!='任选课/公共课' for r in hits):record['restricted']=True
+        if any(nm!=n and nm.replace('：',':')==n.replace('：',':') for nm,_ in classes[k]):
+            record['punctuation']=True
+        yield record
+
+def index(library):
     rows={}
     def add(k,n,module,credit,scope,line,duplicate=False,grouped=False):
         if not grouped and not re.fullmatch(r'\d{10}',k):raise ValueError('Unexpected course ID '+k)
         key=k,n,module,credit
         tag=title(n)[1]
         via=tag if tag in ('尔雅','智慧树') else '校级慕课' if tag=='慕课' or k.startswith('15') else '校内课'
-        hits=[row for nm,row in classes[k] if schedule_title(k,n,nm)]
-        amounts=sorted({float(row[2]) for row in hits})
-        record=rows.setdefault(key,dict(id=k,n=n,m=norm(module),c=credit,t=via,s={},a=amounts))
-        if hits and via=='校内课':
-            record['sections']=offerings(hits)
-            if any(r[7].strip()!='任选课/公共课' for r in hits):record['restricted']=True
-        if any(nm!=n and nm.replace('：',':')==n.replace('：',':') for nm,_ in classes[k]):
-            record['punctuation']=True
+        record=rows.setdefault(key,dict(id=k,n=n,m=norm(module),c=credit,t=via,s={}))
         record['s'][scope]=line
         if duplicate:record.setdefault('conflicts',[]).append(scope)
         if grouped:record['bundle']=True
@@ -137,10 +144,10 @@ def index(library, timetable):
     assert sum(r['t']=='尔雅' for r in entries)==91 and sum(r['t']=='智慧树' for r in entries)==71
     assert sum('A' in r['s'] for r in entries)==302 and sum('B' in r['s'] for r in entries)==304
     assert len(notes)==2
-    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,campuses=CAMPUSES,cohorts=groups)
+    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,cohorts=groups)
 
-def render(library,timetable):
-    data=index(library,timetable)
+def render(library):
+    data=index(library)
     raw=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     tpl=(ROOT/'assets/catalog.html').read_text('utf8')
     assert tpl.count('__COURSES__')==1 and tpl.count('__CAMPUS__')==1
@@ -150,10 +157,12 @@ def render(library,timetable):
     return tpl.replace('__COURSES__',raw).strip()+'\n'
 
 def search(query='',year=None,module='',kind='',credit=None,only262=False,campus='',day='',*,data=None):
-    """Use only the small, pre-built public data block. No HTML execution or schedule scan."""
+    """Regular lookups only use the public data block. Timetable flags request a historical lookup."""
     if data is None:data=directory()
     group,reference=cohort_rule(data['cohorts'],year)
-    for r in data['courses']:
+    courses=data['courses']
+    if only262 or campus or day:courses=historical_rows(courses)
+    for r in courses:
         if year is not None and not ('E' in r['s'] or group in r['s']):continue
         if module and norm(module)!=r['m'] or kind and kind!=r['t']:continue
         if credit is not None and r['c']!=credit or only262 and not r['a']:continue
@@ -175,12 +184,15 @@ def main():
     p.add_argument('--module',default='')
     p.add_argument('--kind',default='')
     p.add_argument('--credit',type=float)
-    p.add_argument('--only262',action='store_true')
-    p.add_argument('--campus',default='',help='262 校内公共任选课，可填蛟桥、麦庐、枫林或校区全称')
-    p.add_argument('--day',default='',help='上课日，如周三或星期三')
+    archive=p.add_argument_group('262 学期历史课表，仅供复核该学期的记录')
+    archive.add_argument('--only262',action='store_true',help='单独查询 262 学期历史记录')
+    archive.add_argument('--campus',default='',help='仅与 --only262 一起使用')
+    archive.add_argument('--day',default='',help='仅与 --only262 一起使用')
     p.add_argument('--page',type=int,default=1)
     a=p.parse_args()
     if not a.build:
+        if (a.campus or a.day) and not a.only262:
+            p.error('通识课程库不按排课筛选。请核对当期课表。仅复核 262 学期历史安排时可指定 --only262。')
         if a.campus and not campus_name(a.campus):p.error('校区未收录，请选蛟桥园、麦庐园或枫林园。')
         if a.day and not re.fullmatch(r'(?:周|星期)?[一二三四五六日]',a.day):p.error('请填写周一至周日。')
         data=directory()
@@ -192,12 +204,14 @@ def main():
         start=12*max(0,a.page-1)
         names={k:'、'.join(map(str,v))+' 级校内表' for k,v in groups.items()}
         names['E']='各年级外校表'
-        print(len(rows),'条记录，学分以本人教务为准。')
-        if reference and a.kind not in ('尔雅','智慧树'):
+        print(len(rows),'条记录。所属板块按学校通识课程库标注，实际学分以教务处公布为准。')
+        if a.year is None and latest_entry()>max(map(max,groups.values())) and any('E' not in row['s'] for row in rows):
+            latest=max(groups,key=lambda k:max(groups[k]))
+            print(f'{latest_entry()} 级暂参考 {names[latest]}，核算个人学分前需核实。')
+        if reference and any('E' not in row['s'] for row in rows):
             print(f'{a.year} 级校内课程暂参考 {names[group]}，不能直接用于个人学分认定。外校网课按各年级表查询。')
-        if latest_entry()>2026:print('262 为历史课表，班次仅供参考，请核对当期安排。')
         if a.campus or a.day or a.only262:
-            print('262 校内公共任选课（按代码、班次分别去重，网课另查）')
+            print('以下仅为 262 学期历史课表，不能推断其他学期的安排。校内公共任选课按代码、班次分别去重。')
             for site in [a.campus] if a.campus else CAMPUSES:
                 courses,sections=totals(rows,site)
                 print(campus_name(site),courses,'门',sections,'个班')
@@ -205,8 +219,8 @@ def main():
             print('课表 v4 仅供参考，余量及选课资格看教务。')
         for r in rows[start:start+12]:
             refs='、'.join(names[k]+' 第'+str(v)+'行' for k,v in r['s'].items() if not group or k in (group,'E'))
-            if r.get('referenceYear'):refs='仅供参考 · '+refs
-            print(r['id'],r['n'],r['m'],r['t'],r['c'],refs,'同码待核' if r.get('conflicts') else '')
+            if r.get('referenceYear'):refs=f'{a.year} 级仅供参考 · '+refs
+            print(r['id'],r['n'],r['m'],r['t'],f"参考 {r['c']:g} 学分",refs,'同码待核' if r.get('conflicts') else '')
             if r.get('restricted'):print('  课表含非公共任选班次，已排除这些班次。')
             if r.get('punctuation'):print('  课名全半角冒号不同，已按代码和规范课名对应。')
             if a.campus or a.day:
@@ -214,7 +228,7 @@ def main():
                     print(' ',b['site'],b['no']+'班','、'.join(b['times']) or '时间待核','课表行',*b['lines'])
         if group=='E':print('本年级只有适用各年级的外校表。')
         return
-    page=render((REF/'course-library.json'),REF/'262.json')
+    page=render((REF/'course-library.json'))
     out=ROOT/'docs/index.html'
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(page.encode('utf8'))

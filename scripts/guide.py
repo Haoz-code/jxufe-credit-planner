@@ -110,7 +110,7 @@ SITE="https://haoz-code.github.io/jxufe-credit-planner/"
 def quick(goal="quick",have=(),partial=(),skip=(),*,done=False,new=False,missing_field=None):
     """One checklist from the missing evidence. Reuse the guided report decisions."""
     if goal=="courses":
-        return dict(step="courses",message="打开江财学分通，选择入学年级，按模块、课名或代码查通识课。查校内班次还可以选校区和星期。查网课直接选校级慕课、尔雅或智慧树。实际学分以教务系统为准。",
+        return dict(step="courses",message="打开江财学分通，选择入学年级，输入课名或代码。按校内课、校级慕课、尔雅或智慧树筛选，查看所属板块和参考学分。标注参考的年级请再核对本人培养方案。实际学分以教务处公布为准。",
                     site=SITE,offline="docs/index.html",need=[])
     goal="2" if goal=="quick" else str(goal)
     have,partial,skip=set(have),set(partial),set(skip)

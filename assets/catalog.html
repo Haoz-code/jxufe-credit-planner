@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>江财学分通｜通识课查询与毕业学分统计助手</title>
 <meta name="application-name" content="江财学分通">
-<meta name="description" content="江财学分通面向江西财经大学本科生。按入学年级、校区和星期查通识课，了解课程模块、参考学分和班次。用 AI 技能核对毕业学分，生成 Excel。">
+<meta name="description" content="江财学分通面向江西财经大学本科生。按入学年级和课程类型查通识课，了解所属板块、课程代码及参考学分。用 AI 技能核对毕业学分，生成 Excel。">
 <meta property="og:title" content="江财学分通｜通识课查询与毕业学分统计助手">
 <meta property="og:description" content="查通识课，算毕业学分，让选课更有方向。在线查课免安装，个人学分可用 AI 技能核对。">
 <style>
@@ -80,8 +80,8 @@ hr{height:1px;background:var(--line);border:0;margin:14px 7px}
 .tabs button{border-radius:8px;font-size:14px;padding:8px 13px;white-space:nowrap;color:#58434b}
 .tabs button[aria-pressed=true]{background:var(--accent);color:white;font-weight:600}
 .filters .flex{gap:15px}
-.switch{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer;white-space:nowrap}
-.switch input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+
+
 .bar{padding:16px 24px 13px;gap:8px;flex-wrap:wrap}
 .bar h2{font-size:18px;line-height:1.35}
 .bar h2 span{color:var(--accent)}
@@ -112,7 +112,7 @@ tr:hover td{background:#fffaf7}
 .grade{color:var(--muted);font-size:13px}
 .hint,.flag{color:#855815;font-size:12px}
 .flag{margin-left:5px;background:#fff4cc;padding:1px 4px;border-radius:4px}
-#note{margin:0 23px 12px;background:#fff7dd;border-radius:8px;padding:9px 12px;font-size:13px;color:#75571d}
+
 #more{margin:0 22px 15px;font-size:13px;color:var(--muted)}
 .pager{display:flex;justify-content:center;align-items:center;gap:6px;padding:19px 8px}
 .pager button{min-width:34px;height:34px;border-radius:8px;padding:0 7px;font-size:14px}
@@ -136,12 +136,12 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 .shell{padding:0 20px}.layout{grid-template-columns:202px minmax(0,1fr);gap:15px}.side{padding:14px 6px}.side button{font-size:13px;gap:6px;padding:0 7px}.hero{padding-left:24px}
 .filters{gap:10px;padding:13px 15px}.tabs button{padding:8px 9px}.filters .flex{gap:8px}td:first-child,th:first-child{padding-left:14px}.tag{font-size:12px;padding:3px 6px}td{font-size:13px}.bar{padding:12px 15px}}
 @media(max-width:910px){
-.layout{display:block}.side,.tips.sidehint{display:none}.mobile{display:flex}.hero{margin-top:14px}.nav .flex{gap:14px}.find{width:65%}.layout{margin-top:15px}.filters .flex{width:100%;gap:14px}.filters .flex>.sel:first-child{flex:1}.tabs{width:100%;justify-content:space-between}.tabs button{flex:1}.brand{font-size:17px}.brand svg{width:33px}.nav{height:62px}.nav .tool{font-size:13px}
+.layout{display:block}.side{display:none}.mobile{display:flex}.hero{margin-top:14px}.nav .flex{gap:14px}.find{width:65%}.layout{margin-top:15px}.filters .flex{width:100%;gap:14px}.filters .flex>.sel:first-child{flex:1}.tabs{width:100%;justify-content:space-between}.tabs button{flex:1}.brand{font-size:17px}.brand svg{width:33px}.nav{height:62px}.nav .tool{font-size:13px}
 }
 @media(max-width:690px){
-.shell{padding:0 12px}.nav .flex{gap:7px}.brand{font-size:16px;gap:5px}.brand svg{width:29px}.nav .tool{min-width:35px;gap:3px}.nav .desktxt{display:none}.nav .solid{padding:0 9px;min-height:35px}.hero{height:195px;padding:18px 15px;border-radius:16px}h1{font-size:29px;letter-spacing:.5px}.eyebrow{font-size:11px;gap:5px}.lede{font-size:12px;max-width:65%;line-height:1.45}.find{position:absolute;bottom:14px;left:12px;right:12px;margin:0;width:auto;height:50px;padding-left:4px;gap:8px}.year{min-width:110px}.year select{padding-left:8px;font-size:13px;height:39px}.find input{height:38px;font-size:14px}.find>.ico{width:16px}.filters{padding:12px 11px;gap:12px}.filters .flex{gap:6px}.sel{font-size:13px}.sel select{padding-left:8px;padding-right:23px;height:36px}.sel svg{width:13px;right:6px}.switch{font-size:12px;gap:4px}.switch input{width:14px;height:14px}.filters .flex>.sel:first-child{min-width:0}.tabs{gap:2px}.tabs button{padding:7px 5px;font-size:13px}.bar{padding:9px 13px}.bar h2{font-size:16px}#count{font-size:12px;margin-left:5px}.mini{font-size:12px}#note{margin:0 12px 10px}table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px 10px;padding:13px 14px;border-top:1px solid #efe4df}td,td:first-child{padding:0;width:auto;border:0;font-size:12px}td:first-child{grid-column:1/3;grid-row:1}td:nth-child(5){grid-column:3;grid-row:1;justify-self:end}td:nth-child(6){grid-row:1;grid-column:4}td:nth-child(2){grid-column:1;grid-row:2}td:nth-child(3){grid-column:2;grid-row:2}td:nth-child(4){grid-column:3/5;grid-row:2;text-align:right}.fav{width:28px;height:35px}.grade,.tag{font-size:12px}.score:after{content:" 分";font-size:12px}.course{font-size:15px}.code{font-size:12px}.pager{gap:2px}.pager button{min-width:27px;padding:0 5px}#more{margin:0 13px 15px}footer{font-size:12px}.nav em{padding:0 5px}
+.shell{padding:0 12px}.nav .flex{gap:7px}.brand{font-size:16px;gap:5px}.brand svg{width:29px}.nav .tool{min-width:35px;gap:3px}.nav .desktxt{display:none}.nav .solid{padding:0 9px;min-height:35px}.hero{height:195px;padding:18px 15px;border-radius:16px}h1{font-size:29px;letter-spacing:.5px}.eyebrow{font-size:11px;gap:5px}.lede{font-size:12px;max-width:65%;line-height:1.45}.find{position:absolute;bottom:14px;left:12px;right:12px;margin:0;width:auto;height:50px;padding-left:4px;gap:8px}.year{min-width:110px}.year select{padding-left:8px;font-size:13px;height:39px}.find input{height:38px;font-size:14px}.find>.ico{width:16px}.filters{padding:12px 11px;gap:12px}.filters .flex{gap:6px}.sel{font-size:13px}.sel select{padding-left:8px;padding-right:23px;height:36px}.sel svg{width:13px;right:6px}.filters .flex>.sel:first-child{min-width:0}.tabs{gap:2px}.tabs button{padding:7px 5px;font-size:13px}.bar{padding:9px 13px}.bar h2{font-size:16px}#count{font-size:12px;margin-left:5px}.mini{font-size:12px}table,tbody,td{display:block}thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px 10px;padding:13px 14px;border-top:1px solid #efe4df}td,td:first-child{padding:0;width:auto;border:0;font-size:12px}td:first-child{grid-column:1/3;grid-row:1}td:nth-child(5){grid-column:3;grid-row:1;justify-self:end}td:nth-child(6){grid-row:1;grid-column:4}td:nth-child(2){grid-column:1;grid-row:2}td:nth-child(3){grid-column:2;grid-row:2}td:nth-child(4){grid-column:3/5;grid-row:2;text-align:right}.fav{width:28px;height:35px}.grade,.tag{font-size:12px}.score:after{content:" 分";font-size:12px}.course{font-size:15px}.code{font-size:12px}.pager{gap:2px}.pager button{min-width:27px;padding:0 5px}#more{margin:0 13px 15px}footer{font-size:12px}.nav em{padding:0 5px}
 }
-@media(max-width:389px){.brand{font-size:14px}.eyebrow{font-size:10px}.nav .flex{gap:3px}.filters .flex{flex-wrap:wrap}.switch{min-height:25px}.hero{height:191px}.nav .solid{padding:0 6px}.tabs button{font-size:12px;padding:7px 3px}tr{gap:8px 6px;padding:12px}}
+@media(max-width:389px){.brand{font-size:14px}.eyebrow{font-size:10px}.nav .flex{gap:3px}.filters .flex{flex-wrap:wrap}.hero{height:191px}.nav .solid{padding:0 6px}.tabs button{font-size:12px;padding:7px 3px}tr{gap:8px 6px;padding:12px}}
 @media(min-width:691px) and (max-width:1080px){.scene{right:-17px;mask-image:linear-gradient(to right,transparent 16%,black 51%)}.find{width:58%}}
 @media(max-width:690px){.scene{right:-15px;bottom:54px;height:141px;mask-image:linear-gradient(to right,transparent 38%,black 64%)}.lede span{display:block}.lede{max-width:none}.find input{font-size:16px}.find input::placeholder{font-size:13px}}
 @media(max-width:359px){.scene{height:125px;bottom:66px;right:-22px}.lede{font-size:11px}.year{min-width:96px}.find{gap:5px}}
@@ -150,40 +150,19 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 @media(max-width:389px){.scene{right:-22px}.lede{font-size:11px}}
 @media(max-width:359px){dialog{padding:19px}dialog h2{font-size:18px;margin-right:27px}.scene{mask-image:linear-gradient(to right,transparent 45%,black 68%)}tr{gap:8px 10px}td:nth-child(4){white-space:nowrap}.grade,.tag{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){button,.find{transition:color .14s,background-color .14s,box-shadow .14s}}
-.campuses{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#fffcf8;padding:12px 21px}
-.campus-label{color:var(--ink);font-size:14px;font-weight:700;line-height:1.45}
-#campusTotal{display:block;color:var(--muted);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
-#sites{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
-#sites button{font-size:14px;border:1px solid transparent;padding:6px 11px;border-radius:9px;white-space:nowrap;min-height:37px}
-#sites button[aria-pressed=true]{background:var(--blush);border-color:#edc4cb;color:var(--accent);font-weight:bold}
-#sites small{font-size:12px;color:var(--muted);padding-left:5px;font-variant-numeric:tabular-nums}
-#sites button:hover{color:var(--accent);background:#fef1ec}
-#sites [aria-pressed=true] small{color:inherit}
-.site-info{display:block;color:#77533a;font-size:12px;line-height:1.5;margin-top:3px}
-.site-info.restricted{color:#9a3c21}
-.schedule{margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.schedule h3{font-size:14px;padding:9px 12px;color:var(--accent);background:#fdf2ef}
-.class-list{max-height:245px;overflow:auto;overscroll-behavior:contain}
-.period{font-size:13px;padding:10px 12px;line-height:1.55;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.period+.period{border-top:1px solid var(--line)}
-.period small{font-size:11px;color:var(--muted);white-space:nowrap}
-.period b{font-size:13px;display:block}
 #empty p{max-width:36em;margin:auto}
-#empty button{max-width:95%}
-.bar>.flex{flex-wrap:wrap}
-@media(max-width:1080px){.campuses{padding:11px 15px;gap:10px}#sites{gap:3px}#sites button{padding:5px 7px}}
-@media(max-width:690px){
- .campuses{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px 11px 10px}
- .campus-label{font-size:13px}#campusTotal{display:inline-block;font-size:12px;margin-left:8px}
- #sites{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:3px}
- #sites button{font-size:13px;padding:4px 2px;min-height:34px}#sites button:first-child{padding:4px 9px}
- #sites small{font-size:11px;padding-left:4px}
- .campuses .sel{min-height:32px;font-size:12px}.campuses select{height:30px}
- .site-info{font-size:11px}.period{padding:9px}.class-list{max-height:204px}
- .bar>.flex{min-width:0}.bar h2{font-size:15px}#reset{flex:none}.bar{gap:6px}
-}
-@media(max-width:375px){#campusTotal{display:block;margin:0}#sites button{font-size:12px}#sites button:first-child{padding:4px 6px}.period{gap:4px}.period small{font-size:10px}}
-.grade.ref{color:#864a0a;font-weight:600}
+.bar>.flex{flex-wrap:wrap;min-width:0}
+#reset{flex:none}
+.lookup-tip{display:flex;align-items:flex-start;gap:9px;padding:12px 22px;background:#fff8ec;color:#74471c;border-bottom:1px solid #f6e8d5;font-size:13px;line-height:1.65}
+.lookup-tip b{color:#82400e}
+.lookup-tip .ico{width:18px;height:18px;color:#ad6615;flex:none;margin-top:2px}
+#note{font-size:13px;color:#795338;margin-top:2px}
+.grade small{display:block;font-size:12px;line-height:1.55;color:#834b10;font-weight:600}
+.grade small.included{color:var(--muted);font-weight:400}
+@media(min-width:691px){td:first-child,th:first-child{width:31%}th:nth-child(2){width:20%}th:nth-child(3){width:13%}th:nth-child(4){width:16%}th:nth-child(5){width:13%}#sort{white-space:nowrap}}
+@media(max-width:910px){.filters .flex>.sel:last-child{min-width:32%}.lookup-tip{padding:11px 15px}}
+@media(max-width:690px){.bar{gap:5px}.bar h2{font-size:15px}.lookup-tip{padding:10px 12px;gap:6px}.lookup-tip,#note,.grade small{font-size:12px}.lookup-tip .ico{width:16px;height:16px}.filters .flex{flex-wrap:nowrap;gap:10px}.filters .flex>.sel:last-child{min-width:35%}.grade{white-space:nowrap}.score:after{content:" 学分"}}
+@media(max-width:359px){.grade small{font-size:11px}.filters .flex>.sel:last-child{min-width:82px}}
 .year-basis{font-size:13px;line-height:1.6;background:#fff2da;color:#79400d;padding:10px 13px;border-radius:9px;margin:0 0 14px}
 .brand .tagline{margin-left:6px;border-left:1px solid #e4d4d9;padding-left:15px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
 @media(max-width:960px){.brand .tagline{display:none}}
@@ -210,36 +189,29 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 <img class="scene" alt="" src="data:image/webp;base64,__CAMPUS__" width="1240" height="519">
 <div class="eyebrow">江西财经大学<i></i>2026.12.23 修订</div>
 <h1>通识课<span>查询</span></h1>
-<p class="lede">先选入学年级，再查课程归属。<span>实际学分以教务系统为准。</span></p>
+<p class="lede">先选入学年级，再查课程所属板块。<span>点课名可查看分类依据。</span></p>
 <div class="find">
 <label class="sel year"><select id="year" aria-label="入学年级" aria-describedby="note"><option value="all">全部入学年级</option></select><i data-icon="down"></i></label>
 <i data-icon="search"></i><input id="q" aria-label="搜索课程名称或代码" placeholder="搜索课程名称或代码" autocomplete="off" maxlength="80"><button aria-label="清空搜索" id="clear" hidden><i data-icon="x"></i></button>
 </div></section>
 <section class="layout" id="results">
 <aside>
-<section class="panel side"><h2>课程模块</h2><div id="modules"></div></section>
-<section class="tips sidehint"><h3><i data-icon="bulb"></i>选课小提示</h3>校区旁是课程门数。同一门课可在多个校区开班，合计只算一门。点课名看班号、上课时间和课表行号。</section>
+<section class="panel side"><h2>课程板块</h2><div id="modules"></div></section>
 </aside>
 <section class="panel">
 <div class="filters"><div class="tabs" id="types" role="group" aria-label="授课类型"></div>
 <div class="flex">
-<label class="sel mobile"><select id="module" aria-label="课程模块"></select><i data-icon="down"></i></label>
+<label class="sel mobile"><select id="module" aria-label="课程板块"></select><i data-icon="down"></i></label>
 <label class="sel"><select id="credits" aria-label="参考学分"><option value="">全部学分</option></select><i data-icon="down"></i></label>
-<label class="switch"><input type="checkbox" id="term">仅看 262 课表</label>
 </div></div>
-<div class="campuses" id="campusPanel">
-<div class="campus-label">262 校内任选<span id="campusTotal" aria-live="polite"></span></div>
-<div id="sites" role="group" aria-label="上课校区"></div>
-<label class="sel"><select id="day" aria-label="上课星期"><option value="">不限星期</option></select><i data-icon="down"></i></label>
-</div>
+<section class="lookup-tip" aria-label="小贴士"><i data-icon="bulb"></i><div><b>小贴士</b>　所属板块按学校通识课程库标注。学分仅供参考，实际学分以教务处公布为准。<div id="note" aria-live="polite" hidden></div></div></section>
 <div class="bar"><div class="flex" aria-live="polite"><h2 id="heading">全部课程</h2><span id="count"></span></div><button class="mini" id="reset"><i data-icon="reset"></i>重置筛选</button></div>
-<div id="note" aria-live="polite" hidden></div>
 <div id="more" hidden></div>
-<table aria-label="通识课程查询结果"><thead><tr><th>课程名称 / 代码</th><th>所属模块</th><th>授课类型</th><th id="gradeTitle">适用年级</th><th><button title="按参考学分排序" id="sort">学分 ↕</button></th><th>收藏</th></tr></thead><tbody id="rows"></tbody></table>
+<table aria-label="通识课程查询结果"><thead><tr><th>课程名称 / 代码</th><th>所属板块</th><th>授课类型</th><th id="gradeTitle">适用年级</th><th><button title="按参考学分排序" id="sort">参考学分 ↕</button></th><th>收藏</th></tr></thead><tbody id="rows"></tbody></table>
 <div id="empty" hidden><p></p><button class="tool solid">查看全部课程</button></div>
 <nav class="pager" aria-label="结果翻页"></nav>
 </section></section>
-<footer>学生制作 · 课程归属参考学校通识课程库<br>实际开课、学分与认定以本人教务系统为准。有疑问请联系学校教务处。</footer>
+<footer>学生制作 · 本页仅供查询课程库<br>当期开课以教务处通知为准，个人学分认定请核对本专业培养方案。</footer>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><button id="close" class="fav" aria-label="关闭"><i data-icon="x"></i></button><section id="content"></section><p id="status" role="status" hidden></p></dialog>
 <div id="toast" role="status" hidden></div>
@@ -301,17 +273,29 @@ function scope(){
  if(v==='other')return 'E';
  return groupByYear.get(Math.min(+v,lastCovered))||'E'
 }
-function provisional(x){
- return Number(yearMenu.value)>lastCovered&&(!x||!x.s.E)
+// Keep original catalog coverage separate from the year used for browsing.
+function referenceYears(x){
+ const v=yearMenu.value;
+ if(x.s.E||!x.s[groupByYear.get(lastCovered)]||lastEntry<=lastCovered)return [];
+ if(v==='all')return Array.from({length:lastEntry-lastCovered},(_,i)=>lastCovered+i+1);
+ return Number(v)>lastCovered?[Number(v)]:[]
 }
-function shownGrade(x){
- return provisional(x)?yearMenu.value+' 级参考':grade(x)
+function gradeInfo(x){
+ const years=referenceYears(x),selected=Number(yearMenu.value);
+ if(x.s.E){
+  const included=yearMenu.value==='all'?lastEntry:selected;
+  return ['各年级',included?'含 '+included+' 级':'']
+ }
+ if(years.length)return [selected?'':grade(x),yearLabel(years)+'参考'];
+ return [selected?selected+' 级':grade(x),'']
 }
-function referenceNotice(){
- return '本库中 '+yearMenu.value+' 级暂无专表，校内课暂参考 '+yearLabel(sources[scope()])+' 课程库，归属以本人培养方案为准。'
+function gradeHtml(x){
+ const [main,extra]=gradeInfo(x);
+ return esc(main)+(extra?'<small'+(x.s.E?' class="included"':'')+'>'+esc(extra)+'</small>':'')
 }
-function termNotice(){
- return lastEntry>2026?'班次来自 262 学期历史课表，请核对当期安排。':''
+function shownGrade(x){return gradeInfo(x).filter(Boolean).join('，')}
+function referenceNotice(years){
+ return yearLabel(years)+'暂参考 '+yearLabel(sources[groupByYear.get(lastCovered)])+' 校内表，具体归属请核对本人培养方案。'
 }
 function norm(s){return s.normalize('NFKC').toLowerCase().replace(/[\s,，.、。—·:：()（）《》【】\[\]-]/g,'')}
 // Favorites identify a catalog entry and never depend on the selected intake.
@@ -326,68 +310,11 @@ mods.forEach((m,i)=>{menu.add(new Option(m,i));group.insertAdjacentHTML('beforee
 tabs.innerHTML=kinds.map((m,i)=>'<button data-kind="'+i+'">'+m+'</button>').join('');
 let category=0,kind=0,onlySaved=false,current=1,order=0;
 const pageSize=15;
-const sites=$('#sites'),day=$('#day'),termBox=$('#term');
-let campus='',explicitTerm=false;
-for(const d of '一二三四五六日'){
- if(list.some(x=>(x.sections||[]).some(b=>onDay(b,d))))day.add(new Option('周'+d,d));
-}
-for(const name of ['',...data.campuses]){
- const b=document.createElement('button');b.dataset.site=name;b.textContent=name||'不限';
- if(name)b.append(document.createElement('small'));sites.append(b);
-}
-function onDay(b,d){return !d||b.times.some(t=>t.includes('周'+d+' '))}
-function sections(x,site=campus,d=day.value){
- return (x.sections||[]).filter(b=>b.site&&(!site||site===b.site)&&onDay(b,d));
-}
-function counts(rows,site){
- const courses=new Set(),classes=new Set();
- for(const x of rows)for(const b of sections(x,site)){
-  courses.add(x.id);classes.add([x.id,b.site,b.no].join('|'));
- }
- return [courses.size,classes.size];
-}
-function scoped(){return !!(campus||day.value)}
-function clearSite(){campus='';day.value=''}
-function updateSites(rows){
- const [n,k]=counts(rows,campus);
- $('#campusTotal').textContent=n+' 门 · '+k+' 个班';
- sites.querySelectorAll('button').forEach(b=>{
-  const name=b.dataset.site;
-  b.setAttribute('aria-pressed',name===campus);
-  if(!name)return;
-  const [a,z]=counts(rows,name),label=name+'校区，'+a+' 门，'+z+' 个班';
-  b.querySelector('small').textContent=a+'门';b.title=label;b.setAttribute('aria-label',label)
- });
-}
-function campusLine(x){
- if(x.t!=='校内课')return '';
- const bs=sections(x);
- if(!bs.length)return x.restricted?'<span class="site-info restricted">非公共任选班次 · 请核实</span>':x.a.length?'<span class="site-info">校区待核</span>':'';
- const names=data.campuses.filter(n=>bs.some(b=>b.site===n)).join(' / ');
- return '<span class="site-info">'+esc(names)+' · '+bs.length+' 个班</span>';
-}
-function classLabel(b){
- return b.site+' '+b.no+' 班';
-}
-function timeLabel(b){return b.times.join('、')||'上课时间待核'}
-function schedule(x){
- const bs=sections(x);
- if(!bs.length)return '';
- const rows=bs.map(b=>'<div class="period"><div><b>'+esc(classLabel(b))+'</b>'+esc(timeLabel(b))+'</div><small>第 '+esc(b.lines.join('、'))+' 行</small></div>').join('');
- return '<section class="schedule"><h3>262 课表 v4 · '+(scoped()?'符合筛选的':'公共任选')+' '+bs.length+' 个班</h3><div class="class-list" tabindex="0" aria-label="上课班次">'+rows+'</div></section>';
-}
 function view(reset=true){
  if(reset)current=1;
  const y=scope(),c=$('#credits').value,q=norm($('#q').value);
- const hideSites=kind>1||y==='E';
- $('#gradeTitle').textContent=provisional()&&kind<3?'年级说明':'适用年级';
- $('#campusPanel').hidden=hideSites;
- if(hideSites)clearSite();
- const term=termBox.checked=explicitTerm||scoped();
- const base=list.filter(x=>(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t==kinds[kind])&&(!c||x.c==Number(c))&&(!onlySaved||favorite.has(key(x)))&&(!term||x.a.length));
+ const pool=list.filter(x=>(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t===kinds[kind])&&(!c||x.c===Number(c))&&(!onlySaved||favorite.has(key(x))));
  const inModule=x=>!category||x.m===mods[category];
- if(!hideSites)updateSites(base.filter(inModule));
- const pool=scoped()?base.filter(x=>sections(x).length):base;
  const items=pool.filter(inModule);
  if(order)items.sort((a,b)=>order*(a.c-b.c));
  const size=items.length,pages=Math.max(1,Math.ceil(size/pageSize));
@@ -395,38 +322,36 @@ function view(reset=true){
  $('#clear').hidden=!$('#q').value;
  $('#saved').setAttribute('aria-pressed',onlySaved);
  $('#saved em').textContent=favorite.size;
- $('#sort').textContent='学分 '+(order==1?'↑':order==-1?'↓':'↕');
+ $('#sort').textContent='参考学分 '+(order==1?'↑':order==-1?'↓':'↕');
  $('#sort').parentElement.setAttribute('aria-sort',order==1?'ascending':order==-1?'descending':'none');
  group.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',category===i);b.querySelector('small').textContent=i?pool.filter(x=>x.m===mods[i]).length:pool.length});
  tabs.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',kind===i));
  menu.value=category;
  $('#heading').textContent=onlySaved?'我的收藏':mods[category];
  $('#count').textContent='共 '+size+' 条';
- let notes=[];
- if(!y)notes.push('不同年级的课程归属可能不同。请选择入学年级，查看适用记录。');
- if(y=='E')notes.push('校内表暂未覆盖该年级，仅显示标注适用各年级的外校网课。');
- if(provisional()&&kind<3)notes.push(referenceNotice());
- if(termNotice())notes.push(termNotice());
- if(y&&y!=='E'&&category===1&&kind<3&&!list.some(x=>x.s[y]&&x.m===mods[1]))notes.push(yearLabel(sources[y])+' 表未单列发展指导，请查本人培养方案。');
- if(scoped())notes.push(termNotice()?'仅看校内公共任选班次。':'只看 262 课表 v4 的校内公共任选班次。点课名查时间，余量和资格看教务。');
- else if(term)notes.push('262 课表 v4 有对应记录，含非任选课。请核对班次和选课资格。');
- if(kind>1)notes.push('网课单列，课表登记校区不代表线下上课地点。');
- if(kind>=3)notes.push('外校网课的共享上限和具体抵扣由学校认定。');
+ const notes=[];
+ if(y==='E')notes.push('本库暂未覆盖该年级的校内课程，仅显示适用各年级的外校网课。');
+ const externalOnly=kind>=3||(items.length>0&&items.every(x=>x.s.E));
+ if(!externalOnly&&y!=='E'){
+  if(Number(yearMenu.value)>lastCovered)notes.push(referenceNotice([Number(yearMenu.value)]));
+  else if(!y&&lastEntry>lastCovered)notes.push(yearLabel(Array.from({length:lastEntry-lastCovered},(_,i)=>lastCovered+i+1))+'暂参考 '+yearLabel(sources[groupByYear.get(lastCovered)])+' 校内表，请先选入学年级。');
+  else if(!y)notes.push('不同年级的板块可能不同，请先选入学年级。');
+  if(y&&category===1&&!list.some(x=>x.s[y]&&x.m===mods[1]))notes.push(yearLabel(sources[y])+' 表未单列发展指导，请查本人培养方案。')
+ }
+ if(externalOnly)notes.push('外校网课的抵扣范围与共享上限请核对本专业培养方案。');
  if(onlySaved)notes.push('收藏保存在当前浏览器，仍受筛选条件限制，不代表已选课。');
  $('#note').hidden=!notes.length;$('#note').textContent=notes.join(' ');
- const specials=data.notes.filter(([s,n])=>(!y||s===y)&&(!category||category==1)&&(!kind||kind==1)&&!term&&!onlySaved&&!c&&(!q||norm(n).includes(q)));
+ const specials=data.notes.filter(([s,n])=>(!y||s===y)&&(!category||category==1)&&(!kind||kind==1)&&!onlySaved&&!c&&(!q||norm(n).includes(q)));
  $('#more').hidden=!specials.length||(!category&&!q);
  $('#more').textContent=specials.map(([s,n,v])=>yearLabel(sources[s])+'另列 '+n+' '+v+' 分').join('、')+'。未列单课代码，需核实当期获批清单。';
  $('#rows').innerHTML=items.slice((current-1)*pageSize,current*pageSize).map(x=>{
  const bad=x.conflicts&&(!y||x.conflicts.includes(y));
  const f=favorite.has(key(x));
- return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button>'+campusLine(x)+'</td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade'+(provisional(x)?' ref':'')+'">'+shownGrade(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
+ return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button></td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+gradeHtml(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
  }).join('');
  $('table').hidden=!size;$('#empty').hidden=!!size;
- const elsewhere=scoped()&&base.some(inModule);
- $('#empty p').textContent=onlySaved&&!favorite.size?'暂无收藏，点课程旁的星星即可收藏。':elsewhere?'当前校区或星期没有匹配的校内任选班次。可取消校区和星期限制，继续查这门课的归属。':'没有符合条件的课程，可以换个关键词或重置筛选。';
- $('#empty button').dataset.action=elsewhere?'clearSite':'reset';
- $('#empty button').textContent=elsewhere?'取消校区和星期限制':'重置筛选';
+ $('#empty p').textContent=onlySaved&&!favorite.size?'暂无收藏，点课程旁的星星即可收藏。':onlySaved?'当前条件下没有匹配的收藏，试试其他年级或类型。':'没有符合条件的课程，可以换个关键词或重置筛选。';
+ $('#empty button').textContent='重置筛选';
  let btn=(i,s,d=false)=>'<button data-page="'+i+'" '+(i===current?'aria-current="page"':'')+(d?' disabled':'')+'>'+s+'</button>';
  let html=btn(current-1,'上一页',current===1);
  for(let i=1,prev=0;i<=pages;i++){if(i!==1&&i!==pages&&Math.abs(i-current)>1)continue;if(i>prev+1)html+='<span>…</span>';html+=btn(i,i);prev=i}
@@ -441,24 +366,18 @@ async function copy(text){try{await navigator.clipboard.writeText(text);notify('
 }}
 function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;dialog.showModal();dialog.scrollTop=0}
 function show(x){
- const selected=scope(),ref=provisional(x);
+ const selected=scope(),years=referenceYears(x);
  const refs=Object.entries(x.s).filter(([k])=>!selected||k===selected||k==='E')
   .map(([k,v])=>(k==='E'?'外校网课表':yearLabel(sources[k])+'校内表')+' 第 '+v+' 行').join('、');
- const basis=(ref?referenceNotice():'')+termNotice();
+ const basis=years.length?referenceNotice(years):'';
  const warn=[];
  if(x.conflicts&&(!selected||x.conflicts.includes(selected)))warn.push('原表中同一代码还对应其他课名，请同时核对名称并咨询教务。');
  if(x.bundle)warn.push('原表合并列示多个代码，请核对具体课名和对应代码。');
- if(x.restricted)warn.push('课表包含非公共任选班次，未计入校区统计。请向教务核实能否选修。');
- if(x.punctuation)warn.push('原表课名的冒号全半角不同，已按相同代码和规范课名对应。');
- if(x.sections?.some(b=>!b.site))warn.push('校区不明确的班次未计入校区统计。');
- if(x.t!=='校内课')warn.push('网课的登记校区不代表线下上课地点。');
  if(x.t=='校级慕课')warn.push('核对当学期校内对应课程，避免重复选修。');
- if(x.s.E)warn.push('261、262 学期附件 3 提到外校网课共享 2 学分上限，具体适用范围与额度分配请向教务处核实。');
- const fields=[['课程代码',x.id],['所属模块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],[ref?'查询年级':'适用年级',shownGrade(x)],['262 课表',x.a.length?'有对应记录，课表 '+x.a.join(' / ')+' 分':'未找到代码和课名同时匹配的记录'],['课程库来源',refs]];
- modal(x.n,(basis?'<div class="year-basis">'+esc(basis)+'</div>':'')+'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+schedule(x)+'<p class="tips">'+warn.join('')+'学分以教务系统实际显示为准。分类按适用课程库展示，具体认定看本人培养方案。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
- const extra=sections(x).map(b=>classLabel(b)+' · '+timeLabel(b)+'（课表第 '+b.lines.join('、')+' 行）');
- const lines=extra.length?'\n262 课表 v4'+(scoped()?'（已筛选）':'')+'\n'+extra.join('\n'):'';
- $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+shownGrade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+(basis?basis+'\n':'')+refs+lines+'\n'+warn.join('')+'实际学分及资格以教务系统为准。');
+ if(x.s.E)warn.push('外校网课的抵扣范围和共享上限请核对本专业培养方案。');
+ const fields=[['课程代码',x.id],['所属板块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],['适用年级',shownGrade(x)],['课程库来源',refs]];
+ modal(x.n,(basis?'<div class="year-basis">'+esc(basis)+'</div>':'')+'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p class="tips">'+warn.join('')+'所属板块按学校通识课程库标注，实际学分以教务处公布为准。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
+ $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+shownGrade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+(basis?basis+'\n':'') +refs+'\n'+warn.join('')+'实际学分以教务处公布为准。');
 }
 $('#rows').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -471,20 +390,15 @@ $('#rows').onclick=e=>{
 };
 $('#q').oninput=()=>view();
 $('#clear').onclick=()=>{$('#q').value='';view();$('#q').focus()};
-$('#credits').onchange=day.onchange=$('#year').onchange=()=>view();
-termBox.onchange=()=>{explicitTerm=termBox.checked;if(!explicitTerm)clearSite();view()};
-sites.onclick=e=>{const b=e.target.closest('[data-site]');if(b){campus=b.dataset.site;view()}};
+$('#credits').onchange=$('#year').onchange=()=>view();
 menu.onchange=()=>{category=+menu.value;view()};
 group.onclick=e=>{const b=e.target.closest('button');if(b){category=+b.dataset.module;view()}};
 tabs.onclick=e=>{const b=e.target.closest('button');if(b){kind=+b.dataset.kind;view()}};
 $('#saved').onclick=()=>{onlySaved=!onlySaved;view()};
 $('#sort').onclick=()=>{order=order===0?1:order===1?-1:0;view()};
 $('.pager').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;current=+b.dataset.page;view(false);$('#results').scrollIntoView({block:'start'})};
-$('#reset').onclick=()=>{$('#q').value=$('#credits').value='';category=kind=order=0;onlySaved=explicitTerm=false;clearSite();view()};
-$('#empty button').onclick=()=>{
- if($('#empty button').dataset.action==='clearSite'){clearSite();view()}
- else $('#reset').click()
-};
+$('#reset').onclick=()=>{$('#q').value=$('#credits').value='';category=kind=order=0;onlySaved=false;view()};
+$('#empty button').onclick=()=>$('#reset').click();
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 $('#audit').onclick=()=>{
