@@ -10,11 +10,11 @@
 
 **这门课算哪个板块？有几分？离毕业还差几分？**
 
-江财学分通是江西财经大学同学为本科生做的免费开源工具。查通识课，打开网页就能用。想核对毕业进度，把毕业要求、成绩和选课记录发给支持运行 Skill 和生成文件的 AI 助手，就能拿到一份分模块统计的 Excel。
+江财学分通是面向江西财经大学本科生的免费开源工具。打开网页就能按校区、板块或课程类型查通识课。想核对毕业进度，把毕业要求、成绩和选课记录发给支持运行 Skill 和导出 Excel 的 AI 助手，就能看到每个板块已获多少学分、还差几分。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
-| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和板块查课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-courses.html) |
+| 📚 查通识课，不用装 AI | [打开在线查询页](https://haoz-code.github.io/jxufe-credit-planner/) · [按校区和板块查课](#在线查通识课) · [下载离线 HTML](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-courses.html) |
 | 📊 核对本人毕业进度 | [三步拿到 Excel](#三步查学分) · [看示例](#先看一份结果) · [从哪里截图](#教务操作) |
 
 ## 江财学分通能帮你做什么
@@ -32,7 +32,7 @@
 [三步查学分](#三步查学分)　·　[看示例](#先看一份结果)　·　[教务截图指南](#教务操作)　·　[手动安装](#第一次怎么用)　·　[复制提问](#第一次自查)
 
 <p align="center">
-  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分通，通识课查询与毕业学分统计助手。在线查通识课，按校区和类型查所属板块与参考学分。用 AI 导出学分总览和课程明细。图中两个二维码分别打开查询页和 GitHub 项目页。"></a>
+  <a href="./assets/readme/wechat-overview.webp"><img src="./assets/readme/wechat-overview.webp" width="500" alt="江财学分通项目概览，made by Hhhhz。按校区和类型查通识课的板块与参考学分，用 AI 导出学分总览和课程明细。两个二维码分别打开查询页和 GitHub 项目页。"></a>
 </p>
 
 想发给同学？点开图片就能保存　[项目概览图](./assets/readme/wechat-overview.webp)　·　[按校区查课图解](./assets/readme/beginner-guide.webp)
@@ -122,7 +122,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 ## 先看一份结果
 
-**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
+**[下载海报对应的 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-overview.xlsx)**　用 Excel 或 WPS 打开即可，无需安装技能或登录教务。
 
 假设一位同学只核对三项要求，已获 **6 分**，正在修 **2 分**。下面是虚构教学示例，课程和分值仅用于演示。
 
@@ -145,7 +145,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 <details>
 <summary>用真实课程库试算，为什么同一门课在不同年级可能算不同类别？</summary>
 
-[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
+[下载课程库试算 Excel](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-example.xlsx)。这也是安装后试用的例子。假设美育和发展指导各要求 2 分，按 2023 级适用课程库核对。
 
 - 《中国书法》已计入美育 1.5 分，占要求的 75%，还差 0.5 分。
 - 《创造学》正在修，发展指导当前还差 2 分。通过并获认定后仍差 0.5 分。
@@ -162,9 +162,9 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 | 你的 AI 助手 | 下载 | 打开助手，依次点击 |
 | --- | --- | --- |
-| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-credit-planner-v3.6.0.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
-| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-credit-planner-v3.6.0.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
-| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.0/jxufe-credit-planner-root-v3.6.0.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
+| [WorkBuddy 电脑版](https://www.workbuddy.cn/) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-credit-planner-v3.6.1.zip) | 专家·技能·连接器 → 技能 → 添加技能 → 上传技能 |
+| [Qoder](https://docs.qoder.com/zh/qoder/skills) | [标准包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-credit-planner-v3.6.1.zip) | 扩展 → 技能 → 添加技能 → 上传 Skill |
+| [TraeWork](https://docs.trae.cn/work_skills?_lang=zh) | [根目录包](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.6.1/jxufe-credit-planner-root-v3.6.1.zip) | 插件市场 → 技能 → 上传技能 → 确认 |
 
 上传后，在「已安装」里找到「江财学分通」。有些助手会显示安装标识 `jxufe-credit-planner`，两者是同一个技能。确认它已启用，回到首页，新建任务或对话，选择这个技能。用 WorkBuddy 导出 Excel 时，选 Agent 模式。
 
@@ -308,7 +308,7 @@ https://github.com/Haoz-code/jxufe-credit-planner
 
 [选课附件怎么挑](./references/manual.md#选课附件怎么挑)　·　[常见问题](./references/manual.md#常见问题)
 
-校园版白龙娘插图受 [ZipZipPipe《大AI和小AI们》](https://www.bilibili.com/video/BV1tE9XBbErS/) 中的 GPT 拟人形象启发，使用 AI 重新绘制。本项目由同学自制，与学校及 OpenAI 无官方关联。
+校园版白龙娘插图受 [ZipZipPipe《大AI和小AI们》](https://www.bilibili.com/video/BV1tE9XBbErS/) 中的 GPT 拟人形象启发，使用 AI 重新绘制。本项目与江西财经大学及 OpenAI 无官方关联。
 
 <!-- project-page-only -->
 ## 试用反馈
