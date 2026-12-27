@@ -1,4 +1,4 @@
-"""Compile the public course directory. Only catalog fields and timetable matches are emitted."""
+"""Compile the public course directory. Only catalog fields and verified campus names enter the browser."""
 import json,re
 from base64 import b64encode
 from collections import defaultdict
@@ -103,7 +103,7 @@ def totals(rows,campus='',day=''):
     return len({key[0] for key in groups}),len(groups)
 
 def historical_rows(courses):
-    """Load the archived term only for an explicit timetable request, never in the site."""
+    """Join verified public electives by code and name, excluding other class types."""
     classes=defaultdict(list)
     for row in load(REF/'262.json'):
         match=re.match(r'^\[(\d+)\]\s*(.+)$',row[1].strip())
@@ -119,6 +119,20 @@ def historical_rows(courses):
         if any(nm!=n and nm.replace('：',':')==n.replace('：',':') for nm,_ in classes[k]):
             record['punctuation']=True
         yield record
+
+def unique_courses(rows):
+    """Preserve distinct titles that share a code and all cohort-specific variants."""
+    matches={}
+    for x in rows:
+        matches.setdefault((x['id'],x['n'],x['t']),[]).append(x)
+    return list(matches.values())
+
+def campus_index(entries):
+    """Project only the names of campuses. No times, classrooms or people in the HTML."""
+    for entry,row in zip(entries,historical_rows(entries),strict=True):
+        if entry['t']=='校内课':
+            sites={section['site'] for section in matching_sections(row)}
+            entry['sites']=[site for site in CAMPUSES if site in sites]
 
 def index(library):
     rows={}
@@ -158,7 +172,8 @@ def index(library):
     assert sum(r['t']=='尔雅' for r in entries)==91 and sum(r['t']=='智慧树' for r in entries)==71
     assert sum('A' in r['s'] for r in entries)==302 and sum('B' in r['s'] for r in entries)==304
     assert len(notes)==2
-    return dict(date=RULES['catalog_date'],courses=entries,notes=notes,cohorts=groups)
+    campus_index(entries)
+    return dict(term='262',campuses=list(CAMPUSES),date=RULES['catalog_date'],courses=entries,notes=notes,cohorts=groups)
 
 def render(library):
     data=index(library)
@@ -191,7 +206,7 @@ def search(query='',year=None,module='',kind='',credit=None,only262=False,campus
 
 def main():
     import argparse
-    p=argparse.ArgumentParser(description='按年级、模块、类型或课名查表')
+    p=argparse.ArgumentParser(description='按校区、板块、类型或课名查通识课程，可按入学年级核对归属')
     p.add_argument('--build',action='store_true')
     p.add_argument('--year',type=int)
     p.add_argument('--find',default='')
@@ -200,40 +215,55 @@ def main():
     p.add_argument('--credit',type=float)
     archive=p.add_argument_group('262 学期历史课表，仅供复核该学期的记录')
     archive.add_argument('--only262',action='store_true',help='单独查询 262 学期历史记录')
-    archive.add_argument('--campus',default='',help='仅与 --only262 一起使用')
+    p.add_argument('--campus',default='',help='校内课可选蛟桥园、麦庐园或枫林园，参考 262 学期课表')
     archive.add_argument('--day',default='',help='仅与 --only262 一起使用')
     p.add_argument('--page',type=int,default=1)
     a=p.parse_args()
     if not a.build:
-        if (a.campus or a.day) and not a.only262:
-            p.error('通识课程库不按排课筛选。请核对当期课表。仅复核 262 学期历史安排时可指定 --only262。')
+        if a.day and not a.only262:p.error('查星期请核对当期课表。复核 262 学期历史安排时可指定 --only262。')
+        if a.kind in ('校级慕课','尔雅','智慧树') and not a.only262:a.campus=''
         if a.campus and not campus_name(a.campus):p.error('校区未收录，请选蛟桥园、麦庐园或枫林园。')
         if a.day and not re.fullmatch(r'(?:周|星期)?[一二三四五六日]',a.day):p.error('请填写周一至周日。')
         data=directory()
         groups=data['cohorts']
         try:
             group,reference=cohort_rule(groups,a.year)
-            rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus,a.day,data=data))
+            rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus if a.only262 else '',a.day,data=data))
+            if a.campus and not a.only262:
+                rows=[r for r in rows if campus_name(a.campus) in r.get('sites',())]
         except ValueError as exc:p.error(str(exc))
+        results=unique_courses(rows)
         start=12*max(0,a.page-1)
         names={k:year_label(v)+'校内表' for k,v in groups.items()}
         names['E']='各年级外校表'
-        print(len(rows),'条记录。所属板块按学校通识课程库标注，实际学分以教务处公布为准。')
-        if a.year is None and latest_entry()>max(map(max,groups.values())) and any('E' not in row['s'] for row in rows):
-            latest=max(groups,key=lambda k:max(groups[k]))
+        print(len(results),'门课程。所属板块按学校通识课程库标注，实际学分以教务处公布为准。')
+        latest=max(groups,key=lambda k:max(groups[k]))
+        if a.year is None and latest_entry()>max(groups[latest]) and any(latest in row['s'] for row in rows):
             print(f'{latest_entry()} 级暂参考 {names[latest]}，核算个人学分前需核实。')
         if reference and any('E' not in row['s'] for row in rows):
             print(f'{a.year} 级校内课程暂参考 {names[group]}，不能直接用于个人学分认定。外校网课按各年级表查询。')
-        if a.campus or a.day or a.only262:
+        if not a.only262 and any(r['t']=='校内课' for r in rows):
+            print(f"校区参考 {data['term']} 学期课表，未匹配时标为校区待确认。当期开课以教务系统为准。")
+        if a.only262:
             print('以下仅为 262 学期历史课表，不能推断其他学期的安排。校内公共任选课按代码、班次分别去重。')
             for site in [a.campus] if a.campus else CAMPUSES:
                 courses,sections=totals(rows,site)
                 print(campus_name(site),courses,'门',sections,'个班')
             if not a.campus:print('跨校区去重后共 %d 门、%d 个班'%totals(rows))
             print('课表 v4 仅供参考，余量及选课资格看教务。')
-        for r in rows[start:start+12]:
-            refs='、'.join(names[k]+' 第'+str(v)+'行' for k,v in r['s'].items() if not group or k in (group,'E'))
-            print(r['id'],r['n'],r['m'],r['t'],display_years(groups,r['s']),f"参考 {r['c']:g} 学分",refs,'同码待核' if r.get('conflicts') else '')
+        variants={(v[0]['id'],v[0]['n'],v[0]['t']):v for v in unique_courses(data['courses'])}
+        for chosen in results[start:start+12]:
+            r=chosen[0]
+            versions=variants[r['id'],r['n'],r['t']]
+            shown=chosen if a.year else versions
+            labels=['年级有差异'] if len(versions)>1 else []
+            if any(v.get('conflicts') for v in versions):labels.append('同码待核')
+            if r['t']=='校内课':labels.append('、'.join(r['sites']) or '校区待确认')
+            print(r['id'],r['n'],r['t'],*labels)
+            for v in shown:
+                refs='、'.join(names[k]+' 第'+str(line)+'行' for k,line in v['s'].items() if not group or k in (group,'E'))
+                print(' ',v['m'],f"参考 {v['c']:g} 学分",refs)
+            if not a.only262:continue
             if r.get('restricted'):print('  课表含非公共任选班次，已排除这些班次。')
             if r.get('punctuation'):print('  课名全半角冒号不同，已按代码和规范课名对应。')
             if a.campus or a.day:

@@ -108,19 +108,36 @@ class Quick(unittest.TestCase):
         self.assertEqual(cohort_rule(groups,2027),('Y2026',2026))
         self.assertEqual(cohort_rule(groups,2028),('Y2026',2026))
         self.assertEqual(cohort_rule(groups,2023),('E',None))
-    @patch('catalog_site.load',side_effect=AssertionError('term data read in catalog'))
-    def test_independent_catalog(self,_):
-        from catalog_site import directory
+    @patch('catalog_site.load',side_effect=AssertionError('unexpected runtime schedule load'))
+    def test_offline_directory(self,_):
+        from catalog_site import directory,unique_courses
         data=directory()
-        self.assertNotIn('campuses',data)
-        self.assertTrue(all(set(x)<={'id','n','m','c','t','s','conflicts','bundle'} for x in data['courses']))
-        types=['校内课','校级慕课','尔雅','智慧树']
-        self.assertEqual([len(list(search(kind=t))) for t in types],[310,12,91,71])
+        self.assertEqual((data['term'],data['campuses']),('262',list(CAMPUSES)))
+        entries=unique_courses(data['courses'])
+        self.assertEqual(len(entries),475)
+        self.assertEqual(sum(len(v)>1 for v in entries),9)
+        for x in data['courses']:
+            self.assertLessEqual(set(x),{'id','n','m','c','t','s','conflicts','bundle','sites'})
+            self.assertEqual('sites' in x,x['t']=='校内课')
+            self.assertLessEqual(set(x.get('sites',[])),set(CAMPUSES))
+        self.assertEqual([len(unique_courses(search(kind=t))) for t in ['校内课','校级慕课','尔雅','智慧树']],[301,12,91,71])
+        self.assertEqual([len(v) for v in unique_courses(search('1004706251'))],[1,1])
         page=(ROOT/'docs/index.html').read_text('utf8')
-        for label in ('gradeInfo(','gradeHtml(','星期','仅看 262','上课校区','campusPanel','termBox','class-list','课表行'):
+        for label in ('id="year"','id="gradeTitle"','星期','termBox','class-list','课表行'):
             self.assertNotIn(label,page)
-        for label in ('实际学分以教务处公布为准','所属板块','参考学分','referenceYears','shownGrade','sourceGrade'):
+        for label in ('实际学分以教务处公布为准','所属板块','参考学分','年级有差异','校区待确认'):
             self.assertIn(label,page)
+    def test_published_campuses(self):
+        from catalog_site import unique_courses
+        for module,counts in [('',[84,82,33]),('发展指导',[3,5,2])]:
+            rows=unique_courses(search(module=module,kind='校内课'))
+            self.assertEqual([sum(c in v[0]['sites'] for v in rows) for c in CAMPUSES],counts)
+            self.assertEqual(sum(bool(v[0]['sites']) for v in rows),99 if not module else 5)
+        versions,=unique_courses(search('创造学'))
+        self.assertEqual([x['m'] for x in versions],['发展指导','哲学、思维与语言'])
+        self.assertTrue(all(x['sites']==list(CAMPUSES) for x in versions))
+        for item in search('习近平党建思想'):
+            self.assertEqual(item['sites'],[])
     def test_campus_totals(self):
         rows=list(search(only262=True))
         self.assertEqual(totals(rows),(99,467))
