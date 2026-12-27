@@ -157,12 +157,10 @@ dialog .flex{gap:18px;flex-wrap:wrap}
 .lookup-tip b{color:#82400e}
 .lookup-tip .ico{width:18px;height:18px;color:#ad6615;flex:none;margin-top:2px}
 #note{font-size:13px;color:#795338;margin-top:2px}
-.grade small{display:block;font-size:12px;line-height:1.55;color:#834b10;font-weight:600}
-.grade small.included{color:var(--muted);font-weight:400}
 @media(min-width:691px){td:first-child,th:first-child{width:31%}th:nth-child(2){width:20%}th:nth-child(3){width:13%}th:nth-child(4){width:16%}th:nth-child(5){width:13%}#sort{white-space:nowrap}}
 @media(max-width:910px){.filters .flex>.sel:last-child{min-width:32%}.lookup-tip{padding:11px 15px}}
-@media(max-width:690px){.bar{gap:5px}.bar h2{font-size:15px}.lookup-tip{padding:10px 12px;gap:6px}.lookup-tip,#note,.grade small{font-size:12px}.lookup-tip .ico{width:16px;height:16px}.filters .flex{flex-wrap:nowrap;gap:10px}.filters .flex>.sel:last-child{min-width:35%}.grade{white-space:nowrap}.score:after{content:" 学分"}}
-@media(max-width:359px){.grade small{font-size:11px}.filters .flex>.sel:last-child{min-width:82px}}
+@media(max-width:690px){.bar{gap:5px}.bar h2{font-size:15px}.lookup-tip{padding:10px 12px;gap:6px}.lookup-tip,#note{font-size:12px}.lookup-tip .ico{width:16px;height:16px}.filters .flex{flex-wrap:nowrap;gap:10px}.filters .flex>.sel:last-child{min-width:35%}.grade{white-space:nowrap}.score:after{content:" 学分"}}
+@media(max-width:359px){.filters .flex>.sel:last-child{min-width:82px}}
 .year-basis{font-size:13px;line-height:1.6;background:#fff2da;color:#79400d;padding:10px 13px;border-radius:9px;margin:0 0 14px}
 .brand .tagline{margin-left:6px;border-left:1px solid #e4d4d9;padding-left:15px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
 @media(max-width:960px){.brand .tagline{display:none}}
@@ -236,6 +234,7 @@ const groupByYear=new Map(Object.entries(sources).flatMap(([k,ys])=>ys.map(y=>[y
 const firstEntry=Math.min(...groupByYear.keys()),lastCovered=Math.max(...groupByYear.keys());
 const chinaOffset=8*3600000;
 let lastEntry=0,refreshTimer;
+const gradeLabels=new Map();
 function intake(now=Date.now()){
  const cn=new Date(now+chinaOffset);
  return cn.getUTCFullYear()-(cn.getUTCMonth()<8?1:0)
@@ -246,10 +245,20 @@ function refreshYears(){
   const kept=yearMenu.value||'all';
   lastEntry=ceiling;
   yearMenu.replaceChildren(new Option('全部入学年级','all'));
-  for(let y=ceiling;y>=firstEntry;y--)yearMenu.add(new Option(y+' 级',String(y)));
+  const years=[];
+  for(let y=ceiling;y>=firstEntry;y--){
+   yearMenu.add(new Option(y+' 级',String(y)));
+   years.push([y,scope(String(y))])
+  }
+  // The menu, filters and labels must use the same September cutoff and catalog group.
+  for(const x of list){
+   const matches=years.filter(([,group])=>x.s[group]).map(([y])=>y);
+   gradeLabels.set(x,x.s.E?'各年级':matches.length?yearLabel(matches):'')
+  }
   yearMenu.add(new Option('更早年级','other'));
   yearMenu.value=Array.from(yearMenu.options).some(o=>o.value===kept)?kept:'all';
-  view()
+  view(false);
+  if(dialog.open&&$('#copyline'))show(list[Number($('#copyline').dataset.course)])
  }
  // Recheck on September 1 even if this tab stays open across the school year.
  clearTimeout(refreshTimer);
@@ -264,11 +273,10 @@ function yearLabel(ys){
  }
  return ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join('、')+' 级'
 }
-function grade(x){
+function sourceGrade(x){
  return x.s.E?'各年级':yearLabel(Object.keys(x.s).flatMap(k=>sources[k]))
 }
-function scope(){
- const v=yearMenu.value;
+function scope(v=yearMenu.value){
  if(v==='all')return '';
  if(v==='other')return 'E';
  return groupByYear.get(Math.min(+v,lastCovered))||'E'
@@ -280,26 +288,13 @@ function referenceYears(x){
  if(v==='all')return Array.from({length:lastEntry-lastCovered},(_,i)=>lastCovered+i+1);
  return Number(v)>lastCovered?[Number(v)]:[]
 }
-function gradeInfo(x){
- const years=referenceYears(x),selected=Number(yearMenu.value);
- if(x.s.E){
-  const included=yearMenu.value==='all'?lastEntry:selected;
-  return ['各年级',included?'含 '+included+' 级':'']
- }
- if(years.length)return [selected?'':grade(x),yearLabel(years)+'参考'];
- return [selected?selected+' 级':grade(x),'']
-}
-function gradeHtml(x){
- const [main,extra]=gradeInfo(x);
- return esc(main)+(extra?'<small'+(x.s.E?' class="included"':'')+'>'+esc(extra)+'</small>':'')
-}
-function shownGrade(x){return gradeInfo(x).filter(Boolean).join('，')}
+function shownGrade(x){return gradeLabels.get(x)}
 function referenceNotice(years){
  return yearLabel(years)+'暂参考 '+yearLabel(sources[groupByYear.get(lastCovered)])+' 校内表，具体归属请核对本人培养方案。'
 }
 function norm(s){return s.normalize('NFKC').toLowerCase().replace(/[\s,，.、。—·:：()（）《》【】\[\]-]/g,'')}
 // Favorites identify a catalog entry and never depend on the selected intake.
-function key(x){return [x.id,x.n,x.m,grade(x)].join('|')}
+function key(x){return [x.id,x.n,x.m,sourceGrade(x)].join('|')}
 const favorite=new Set(),storageKey='jxufe-ge-favorites-v1';
 try{const v=JSON.parse(localStorage.getItem(storageKey)||'[]');list.forEach(x=>{if(Array.isArray(v)&&v.includes(key(x)))favorite.add(key(x))})}catch{}
 const kinds=['全部类型','校内课','校级慕课','尔雅','智慧树'];
@@ -313,7 +308,7 @@ const pageSize=15;
 function view(reset=true){
  if(reset)current=1;
  const y=scope(),c=$('#credits').value,q=norm($('#q').value);
- const pool=list.filter(x=>(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t===kinds[kind])&&(!c||x.c===Number(c))&&(!onlySaved||favorite.has(key(x))));
+ const pool=list.filter(x=>shownGrade(x)&&(!y||x.s.E||x.s[y])&&(!q||x.text.includes(q))&&(!kind||x.t===kinds[kind])&&(!c||x.c===Number(c))&&(!onlySaved||favorite.has(key(x))));
  const inModule=x=>!category||x.m===mods[category];
  const items=pool.filter(inModule);
  if(order)items.sort((a,b)=>order*(a.c-b.c));
@@ -333,9 +328,8 @@ function view(reset=true){
  if(y==='E')notes.push('本库暂未覆盖该年级的校内课程，仅显示适用各年级的外校网课。');
  const externalOnly=kind>=3||(items.length>0&&items.every(x=>x.s.E));
  if(!externalOnly&&y!=='E'){
-  if(Number(yearMenu.value)>lastCovered)notes.push(referenceNotice([Number(yearMenu.value)]));
-  else if(!y&&lastEntry>lastCovered)notes.push(yearLabel(Array.from({length:lastEntry-lastCovered},(_,i)=>lastCovered+i+1))+'暂参考 '+yearLabel(sources[groupByYear.get(lastCovered)])+' 校内表，请先选入学年级。');
-  else if(!y)notes.push('不同年级的板块可能不同，请先选入学年级。');
+  if(Number(yearMenu.value)>lastCovered)notes.push(yearMenu.value+' 级暂按 '+yearLabel(sources[y])+' 校内表查询。');
+  else if(!y&&lastEntry>lastCovered&&items.some(x=>x.s[groupByYear.get(lastCovered)]))notes.push('新生暂按最新校内表查询，点课名看依据。');
   if(y&&category===1&&!list.some(x=>x.s[y]&&x.m===mods[1]))notes.push(yearLabel(sources[y])+' 表未单列发展指导，请查本人培养方案。')
  }
  if(externalOnly)notes.push('外校网课的抵扣范围与共享上限请核对本专业培养方案。');
@@ -347,7 +341,7 @@ function view(reset=true){
  $('#rows').innerHTML=items.slice((current-1)*pageSize,current*pageSize).map(x=>{
  const bad=x.conflicts&&(!y||x.conflicts.includes(y));
  const f=favorite.has(key(x));
- return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button></td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+gradeHtml(x)+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
+ return '<tr><td><button data-id="'+x.i+'" class="course">'+esc(x.n)+(bad?'<span class="flag">同码待核</span>':'')+'</button><button class="code" data-copy="'+x.i+'" aria-label="复制课程代码 '+x.id+'" title="复制课程代码"><span>'+esc(x.id)+'</span>'+icon('copy')+'</button></td><td><span class="tag" '+role(x.m)+'>'+esc(x.m)+'</span></td><td>'+x.t+'</td><td class="grade">'+esc(shownGrade(x))+'</td><td class="score">'+x.c+'</td><td><button class="fav" aria-label="'+(f?'取消收藏':'收藏')+esc(x.n)+'" data-fav="'+x.i+'" aria-pressed="'+f+'">'+icon('star')+'</button></td></tr>'
  }).join('');
  $('table').hidden=!size;$('#empty').hidden=!!size;
  $('#empty p').textContent=onlySaved&&!favorite.size?'暂无收藏，点课程旁的星星即可收藏。':onlySaved?'当前条件下没有匹配的收藏，试试其他年级或类型。':'没有符合条件的课程，可以换个关键词或重置筛选。';
@@ -364,7 +358,7 @@ async function copy(text){try{await navigator.clipboard.writeText(text);notify('
  const el=document.createElement('textarea');el.value=text;el.style.cssText='position:fixed;left:0;bottom:0';(dialog.open?dialog:document.body).appendChild(el);el.select();
  try{if(!document.execCommand('copy'))throw Error();notify('已复制')}catch{window.prompt('请手动复制',text)}finally{el.remove()}
 }}
-function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;dialog.showModal();dialog.scrollTop=0}
+function modal(title,html){$('#content').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+html;$('#status').hidden=true;$('#toast').hidden=true;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
 function show(x){
  const selected=scope(),years=referenceYears(x);
  const refs=Object.entries(x.s).filter(([k])=>!selected||k===selected||k==='E')
@@ -377,6 +371,7 @@ function show(x){
  if(x.s.E)warn.push('外校网课的抵扣范围和共享上限请核对本专业培养方案。');
  const fields=[['课程代码',x.id],['所属板块',x.m],['参考学分',x.c+' 分'],['授课类型',x.t],['适用年级',shownGrade(x)],['课程库来源',refs]];
  modal(x.n,(basis?'<div class="year-basis">'+esc(basis)+'</div>':'')+'<dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p class="tips">'+warn.join('')+'所属板块按学校通识课程库标注，实际学分以教务处公布为准。</p><div class="flex"><button class="tool solid" id="copyid">复制课程代码</button><button class="tool" id="copyline">复制课程信息</button></div>');
+ $('#copyline').dataset.course=x.i;
  $('#copyid').onclick=()=>copy(x.id);$('#copyline').onclick=()=>copy(x.n+'  ['+x.id+']\n'+x.m+' · '+shownGrade(x)+' · '+x.t+' · 参考 '+x.c+' 学分\n'+(basis?basis+'\n':'') +refs+'\n'+warn.join('')+'实际学分以教务处公布为准。');
 }
 $('#rows').onclick=e=>{

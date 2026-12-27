@@ -1,5 +1,11 @@
 # 更新记录
 
+## v3.5.1 · 2026-12-27
+
+- 适用年级合并为一行，每年 9 月 1 日自动更新到当年新生。
+- [在线查询](https://haoz-code.github.io/jxufe-credit-planner/)和[离线网页](https://github.com/Haoz-code/jxufe-credit-planner/releases/download/v3.5.1/jxufe-courses.html)按北京时间更新。不同年级的板块或学分有差异时仍分开列，标明通用的外校网课显示「各年级」。
+- 点课名查看原表和参考依据。保留已有收藏，个人学分核算规则不变。新手图解与安装说明同步更新。
+
 ## v3.5.0 · 2026-12-27
 
 - 通识课查询按课程类型和板块展示，补充 2026 级参考标记。

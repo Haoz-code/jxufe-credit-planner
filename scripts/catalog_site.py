@@ -46,6 +46,20 @@ def cohort_rule(groups,year):
     last=max(known)
     return (known[last],last) if year>last else ('E',None)
 
+def year_label(years):
+    """Merge adjacent intakes without filling gaps in the evidence."""
+    ranges=[]
+    for y in sorted(set(years)):
+        if ranges and y==ranges[-1][1]+1:ranges[-1][1]=y
+        else:ranges.append([y,y])
+    return '、'.join(str(a) if a==b else f'{a}–{b}' for a,b in ranges)+' 级' if ranges else ''
+
+def display_years(groups,scopes):
+    """Browsing labels only. Keep original group keys for source citations and audits."""
+    if 'E' in scopes:return '各年级'
+    first=min(map(min,groups.values()))
+    return year_label(y for y in range(first,latest_entry()+1) if cohort_rule(groups,y)[0] in scopes)
+
 def directory():
     html=(ROOT/'docs/index.html').read_text('utf8')
     return json.loads(html.split('<script type="application/json" id="data">',1)[1].split('</script>',1)[0])
@@ -202,7 +216,7 @@ def main():
             rows=list(search(a.find,a.year,a.module,a.kind,a.credit,a.only262,a.campus,a.day,data=data))
         except ValueError as exc:p.error(str(exc))
         start=12*max(0,a.page-1)
-        names={k:'、'.join(map(str,v))+' 级校内表' for k,v in groups.items()}
+        names={k:year_label(v)+'校内表' for k,v in groups.items()}
         names['E']='各年级外校表'
         print(len(rows),'条记录。所属板块按学校通识课程库标注，实际学分以教务处公布为准。')
         if a.year is None and latest_entry()>max(map(max,groups.values())) and any('E' not in row['s'] for row in rows):
@@ -219,8 +233,7 @@ def main():
             print('课表 v4 仅供参考，余量及选课资格看教务。')
         for r in rows[start:start+12]:
             refs='、'.join(names[k]+' 第'+str(v)+'行' for k,v in r['s'].items() if not group or k in (group,'E'))
-            if r.get('referenceYear'):refs=f'{a.year} 级仅供参考 · '+refs
-            print(r['id'],r['n'],r['m'],r['t'],f"参考 {r['c']:g} 学分",refs,'同码待核' if r.get('conflicts') else '')
+            print(r['id'],r['n'],r['m'],r['t'],display_years(groups,r['s']),f"参考 {r['c']:g} 学分",refs,'同码待核' if r.get('conflicts') else '')
             if r.get('restricted'):print('  课表含非公共任选班次，已排除这些班次。')
             if r.get('punctuation'):print('  课名全半角冒号不同，已按代码和规范课名对应。')
             if a.campus or a.day:

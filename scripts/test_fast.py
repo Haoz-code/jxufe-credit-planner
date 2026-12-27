@@ -2,7 +2,7 @@
 import unittest,io
 from datetime import datetime,timezone
 from unittest.mock import patch
-from catalog_site import latest_entry,cohort_rule,source_years
+from catalog_site import latest_entry,cohort_rule,source_years,display_years
 from contextlib import redirect_stdout
 from catalog_site import search,render,totals,offerings,matching_sections,CAMPUSES
 from online import catalog_match
@@ -74,6 +74,20 @@ class Quick(unittest.TestCase):
                     (8,31,15,year-1),(8,31,16,year),(12,31,23,year)]:
                 self.assertEqual(latest_entry(datetime(year,month,day,hour,tzinfo=timezone.utc)),expected)
     @patch('catalog_site.latest_entry',return_value=2026)
+    def test_single_range_per_catalog_record(self,now):
+        groups={'A':[2021,2022,2023],'B':[2024,2025]}
+        self.assertEqual(display_years(groups,{'A':2,'B':3}),'2021–2026 级')
+        self.assertEqual(display_years(groups,{'A':2}),'2021–2023 级')
+        self.assertEqual(display_years(groups,{'B':3}),'2024–2026 级')
+        self.assertEqual(display_years(groups,{'E':4}),'各年级')
+        now.return_value=2024
+        self.assertEqual(display_years(groups,{'B':3}),'2024 级')
+        now.return_value=2028
+        self.assertEqual(display_years(groups,{'B':3}),'2024–2028 级')
+        groups['C']=[2027]
+        self.assertEqual(display_years(groups,{'B':3}),'2024–2025 级')
+        self.assertEqual(display_years(groups,{'B':3,'C':5}),'2024–2025、2027–2028 级')
+    @patch('catalog_site.latest_entry',return_value=2026)
     def test_reference_is_only_for_browsing(self,_):
         rows=list(search(year=2026))
         self.assertEqual(len(rows),466)
@@ -103,9 +117,9 @@ class Quick(unittest.TestCase):
         types=['校内课','校级慕课','尔雅','智慧树']
         self.assertEqual([len(list(search(kind=t))) for t in types],[310,12,91,71])
         page=(ROOT/'docs/index.html').read_text('utf8')
-        for label in ('星期','仅看 262','上课校区','campusPanel','termBox','class-list','课表行'):
+        for label in ('gradeInfo(','gradeHtml(','星期','仅看 262','上课校区','campusPanel','termBox','class-list','课表行'):
             self.assertNotIn(label,page)
-        for label in ('实际学分以教务处公布为准','所属板块','参考学分','referenceYears','gradeInfo'):
+        for label in ('实际学分以教务处公布为准','所属板块','参考学分','referenceYears','shownGrade','sourceGrade'):
             self.assertIn(label,page)
     def test_campus_totals(self):
         rows=list(search(only262=True))
